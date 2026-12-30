@@ -9,3 +9,9 @@
 
 # Quasi example runtime data (generated when examples run: local/ stores)
 local/
+
+# Docs-as-data CI check (scripts/check-docs-as-data.sh): ad-hoc scratch +
+# run logs. The default report lives under target/quasi/docs-check/
+# (covered by /target above).
+/scripts/out/
+*.docs-check.log

@@ -1,7 +1,7 @@
 # quasi guide perf
 
 > One screen. Offline: works with no network, no project.
-> Deep dive: `docs/00-overview.md` (design principle 8), `docs/04-bytes.md`
+> Deep dive: `docs/00-overview.md` (design principle 8), `docs/03-language-design.md`
 > context, `docs/11-new-ideas.md` §4, `docs/01-research-blood.md` §9.
 > Codes: QUASI4### (budgets & resource cost).
 
