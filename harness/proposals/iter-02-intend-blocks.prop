@@ -1,0 +1,15 @@
+# Syntax-eval iteration — candidate syntax form under evaluation.
+# Line format: KEY=rest-of-line for scalars; METRIC<TAB>task<TAB>turns<TAB>form_pct<TAB>gate_failures.
+# Decisions are computed by harness/run.sh from protocol.md §5 — never hand-written here.
+ITER=2
+SLUG=intend-blocks
+FORM=intend { goal / rationale / rejects / anchor } clause in the INTENT zone of pub fn (docs/18 zone template); required at contracted tier and above, lint-warned at quick.
+NOTES=Exercises hypothesis §1 (intend layer, docs/11) and intent governance (QUASI21xx); T3 and T8 carry the intend hypotheses in tasks.tsv.
+METRIC	T1	4	94	0
+METRIC	T2	5	87	0
+METRIC	T3	6	93	0
+METRIC	T4	7	92	0
+METRIC	T5	5	95	0
+METRIC	T6	7	91	1
+METRIC	T7	6	92	0
+METRIC	T8	3	94	0
