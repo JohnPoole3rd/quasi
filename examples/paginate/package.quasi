@@ -1,7 +1,8 @@
 # package.quasi — the paginate package manifest (see docs/10-pseudocode.md §15)
 name    = "paginate"
 version = "0.1.0"
-quasi   = "1.0"            # toolchain pin
+quasi   = "1.2"            # toolchain pin
 
 [deps]
-std = "1.0"                # std ships with the toolchain; pinned like any dep
+http    = "1.4"
+std     = "1.2"            # std ships with the toolchain; pinned like any dep

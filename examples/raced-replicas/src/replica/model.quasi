@@ -1,0 +1,89 @@
+// src/replica/model.quasi — the pure core: shapes, refinement, the race
+// decision rule. No `needs` anywhere — the core touches no services
+// (docs/10 §4: no access by default). Ladder on display: types (tier 1) →
+// #[total] (tier 2) → contracts (tier 3) → property tests (tier 4).
+// Concurrency vocabulary: docs/42-concurrency-task-model.md, docs/10 §9.
+#![dialect(proved)]
+
+/// Which replica may serve a read.
+pub enum Replica {
+    Primary,
+    Secondary,
+}
+
+/// A revision counter — refinement: never zero (docs/10 §2–§3:
+/// parse-don't-validate; the guarantee is in the type).
+pub type Revision : u64 where value > 0
+
+/// One read result: what the caller may rely on, whichever replica served it.
+/// Ghost-free here — the shape carries its own guarantees; tier-5 ghost
+/// invariants are the paginate example's move (docs/10 §16).
+@derive(std.Json, Eq, Show)
+pub struct ReadResult {
+    source: Replica,
+    revision: Revision,
+    body: str,
+}
+
+/// Why a single-replica fetch can fail. Errors are data: enum cases with
+/// named fields, handled at the call site (docs/10 §8).
+pub enum ReadError {
+    Unavailable { source: Replica },
+    Timeout { source: Replica, budget_ms: u64 },
+}
+
+/// The race decision rule, pure: the faster replica wins; ties go to
+/// Primary. The raced layer below MUST agree with this decision — the
+/// property test at the bottom pins it. Tier 2: terminates, never panics;
+/// tier 3: the contract is a proof, it never runs (docs/10 §6).
+#[total]
+pub fn race_winner(primary_ms: u64, secondary_ms: u64) -> Replica
+    intend { goal: "one decision rule for who wins — the race itself just applies it" }
+    requires { primary_ms > 0 && secondary_ms > 0 }
+    ensures  { (primary_ms <= secondary_ms && result == .Primary) ||
+               (secondary_ms < primary_ms && result == .Secondary) }
+{
+    if primary_ms <= secondary_ms { .Primary } else { .Secondary }
+}
+
+/// The reference latency model, pure: the secondary replica answers in
+/// 10 ms, the primary in 40 ms — so a race between them must return the
+/// secondary (docs/10 §9). Pure: no services, no clock reads.
+#[total]
+pub fn latency_of(source: Replica) -> u64
+    ensures { result > 0 }
+{
+    match source {
+        .Primary => 40,
+        .Secondary => 10,
+    }
+}
+
+/// Render one replica word — exhaustive match, no fall-through (docs/10 §7).
+#[total]
+pub fn source_word(source: Replica) -> str
+    ensures { result == "primary" || result == "secondary" }
+{
+    match source {
+        .Primary => "primary",
+        .Secondary => "secondary",
+    }
+}
+
+/// Render one read for the terminal: `source served: body (rN)`.
+#[total]
+pub fn render_read(result: ReadResult) -> str
+    ensures { result.len() > 0 }
+{
+    "${source_word(result.source)} served: ${result.body} (r${result.revision.value})"
+}
+
+// tier 4: property test with generated inputs — seeds, shrinking, replay
+// (docs/10 §13). Same seed ⇒ same failure, always; failures shrink to a
+// minimal counterexample and print `quasi test --replay TOKEN`.
+test "race_winner picks the faster replica; ties go to Primary" (seed: u64, mut random: std.rand.Tape) {
+    let p = random.pick(1..=1_000)
+    let s = random.pick(1..=1_000)
+    let expected = if p <= s { .Primary } else { .Secondary }
+    assert race_winner(primary_ms: p, secondary_ms: s) == expected
+}

@@ -1,0 +1,13 @@
+// src/main.quasi — binary entry point (see docs/10-pseudocode.md §1).
+// Wiring only: serve reads through the race layer — first completion wins.
+#![dialect(contracted)]
+
+pub fn main() -> void
+    needs { std.sys.Fs, std.sys.Stdio, std.tasks.Tasks }
+    fails { ReadError, std.sys.IoError }
+{
+    // The Race layer composes the two single-replica fetches; tests swap the
+    // envelope with `provide` doubles (docs/10 §4) — no registry, no mocks.
+    let result = ReadApi.Race.fetch(key: "greeting")?
+    std.sys.Stdio.println(render_read(result))
+}

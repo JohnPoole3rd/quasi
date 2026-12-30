@@ -1,4 +1,82 @@
 // src/page/mod.quasi — the module surface for `page` (what `use page` exposes).
-// A directory's mod file is the module's public face; implementation lives in
-// sibling modules (see docs/10-pseudocode.md §1).
-pub use api
+// Types + the pure core; the service and layers live in `api`
+// (see docs/10-pseudocode.md §1, §16).
+#![dialect(proved)]
+
+/// One row of a paginated result.
+@derive(std.Json, Eq, Show)
+pub struct Row {
+    id: u64,
+    title: str,
+}
+
+/// A pagination query: 1-based page, 1..=100 rows per page.
+/// The ghost invariant vanishes at runtime — proof-time only; every
+/// function accepting `PageQuery` inherits it, no re-checking downstream
+/// (docs/10 §16).
+pub struct PageQuery {
+    page: u64,          // 1-based
+    per_page: u64,      // 1..=100
+    ghost in_range: { 1 <= per_page && per_page <= 100 && page >= 1 },
+}
+
+/// One page of results, with the invariants a consumer may rely on.
+pub struct Page {
+    index: u64,         // 1-based page number
+    per_page: u64,      // 1..=100
+    total: u64,         // rows in the source
+    items: Vec<Row>,
+    ghost sized: {      // vanishes at runtime — proof-time only
+        per_page >= 1 && per_page <= 100 &&
+        items.len() <= per_page &&
+        index >= 1 &&
+        index <= (total + per_page - 1) / per_page
+    },
+}
+
+/// How many 25-row pages cover `rows`. Tier 2: terminates, never panics;
+/// tier 3: the contracts below are proofs, they never run (docs/10 §6).
+#[total]
+pub fn page_count(rows: u64) -> u64
+    intend { goal: "how many pages 25-rows-per-page covers" }
+    requires { rows >= 0 }
+    ensures  { result * 25 >= rows && (rows == 0 || result > 0) }
+{
+    (rows + 24) / 25                     // obligation: no overflow — discharged
+}
+
+/// Cut one page out of `rows`. Caller proves `requires`; callee proves
+/// `ensures` — zero runtime cost (docs/10 §6).
+pub fn paginate(rows: Vec<Row>, query: PageQuery) -> Page
+    requires {
+        rows.len() > 0 &&
+        query.page <= (rows.len() + query.per_page - 1) / query.per_page
+    }
+    ensures  {
+        result.items.len() <= query.per_page &&
+        result.items.len() > 0 &&
+        result.total == rows.len() &&
+        result.index == query.page
+    }
+{
+    let start = (query.page - 1) * query.per_page       // obligations: no overflow,
+    let end = std.num.min(start + query.per_page, rows.len())   // nonzero divisor
+    Page {
+        index: query.page,
+        per_page: query.per_page,
+        total: rows.len(),
+        items: rows.slice(start..end),                  // obligation: range in bounds
+    }
+}
+
+/// Every page of `rows`, in order.
+pub fn paginate_all(rows: Vec<Row>, per_page: u64) -> Vec<Page>
+    requires { rows.len() > 0 && per_page >= 1 && per_page <= 100 }
+    ensures  { result.len() == (rows.len() + per_page - 1) / per_page }
+{
+    let n = (rows.len() + per_page - 1) / per_page
+    (1..=n).map(|i| paginate(rows, PageQuery { page: i, per_page: per_page }))
+}
+
+// The service, layers, and tests live in the sibling `api` module
+// (reachable as `page.api`; re-exported by `lib.quasi`).

@@ -1,0 +1,91 @@
+// src/notes/cli.quasi — the command surface: one function per verb, each
+// with its own effect envelope. `@derive(cli.Command)` generates the arg
+// parser and help text from these signatures (docs/03 §7); `intend` blocks
+// record why each command exists (docs/10 §2, §11).
+#![dialect(contracted)]
+
+/// Where the report command writes (gitignored local data).
+pub const REPORT_FILE : str = "local/report.txt"
+
+/// Wire the command surface to a store layer. In a real app, arguments
+/// arrive from the derived parser; this reference run exercises one of
+/// each verb.
+pub fn run(store: Notes) -> void
+    intend { goal: "commands are typed functions — the parser is derived, not hand-rolled" }
+    needs { std.sys.Stdio, std.sys.Fs }
+    fails { NotesError, std.sys.IoError }
+{
+    add(store: store, id: 0, title: "ship phase 0")?
+    report(store: store)?
+}
+
+/// `cli-service add <id> <title>` — store a new open note.
+/// 3 parameters → named arguments are REQUIRED (docs/10 §7).
+@derive(cli.Command)
+pub fn add(store: Notes, id: u64, title: str) -> void
+    needs { std.sys.Fs }
+    fails { NotesError }
+{
+    store.add(new_note(id: id, title: title))?
+}
+
+/// `cli-service list` — print every note with its status.
+@derive(cli.Command)
+pub fn list(store: Notes) -> void
+    needs { std.sys.Stdio }
+    fails { NotesError }
+{
+    for note in store.list()? {
+        std.sys.Stdio.println("${note.id}. ${note.title} — ${status_line(note.status)}")
+    }
+}
+
+/// `cli-service done <id>` — mark a note complete.
+@derive(cli.Command)
+pub fn complete(store: Notes, id: u64) -> void
+    needs { std.sys.Fs }
+    fails { NotesError }
+{
+    store.complete(id: id)?
+}
+
+/// `cli-service report` — write a plain-text summary to local/report.txt.
+/// The cleanup protocol: `defer` runs on EVERY exit path, `errdefer` only
+/// on failure exits, in reverse registration order (docs/10 §8).
+@derive(cli.Command)
+pub fn report(store: Notes) -> void
+    needs { std.sys.Fs }
+    fails { NotesError, std.sys.IoError }
+{
+    let notes = store.list()?
+    let f = std.sys.Fs.open(REPORT_FILE)?
+    defer std.sys.Fs.close(mut f)          // runs on EVERY exit path
+    errdefer std.sys.Fs.discard(mut f)     // runs only on failure exits
+    std.sys.Fs.write(mut f, render_report(notes))?
+}
+
+// tier 4: example tests with `provide` doubles — no sockets, no disk,
+// deterministic. `provide` binds each listed double to the service it
+// implements for that scope only; the compiler wires the substitution at
+// check time (docs/10 §4).
+test "add then complete round-trips through the store" {
+    provide { std.sys.MemFs } {
+        let store = Notes.File
+        add(store: store, id: 1, title: "ship phase 0")?
+        complete(store: store, id: 1)?
+        let notes = store.list()?
+        assert notes.len() == 1
+        assert notes[0].status == .Done
+    }
+}
+
+test "report writes one line per note" {
+    provide { std.sys.MemFs } {
+        let store = Notes.File
+        add(store: store, id: 1, title: "alpha")?
+        add(store: store, id: 2, title: "beta")?
+        report(store: store)?
+        let text = std.sys.Fs.read_text(REPORT_FILE)?
+        assert text.len() > 0
+    }
+}

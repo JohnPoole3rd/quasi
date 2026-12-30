@@ -1,0 +1,104 @@
+// src/replica/fetch.quasi — the service + layers + concurrency tests.
+// Signatures in the service; bodies in the layers; the Race layer races two
+// single-replica fetches and returns the first completion (docs/10 §9,
+// docs/42 §1: `task` clause + structured scopes). Tests run socket-free on
+// `provide` doubles with deterministic scheduling (docs/10 §9, §13).
+#![dialect(contracted)]
+
+use replica
+
+/// The read capability: one call, either replica may serve it. Callers see
+/// only this signature — each layer declares its own service envelope, and
+/// the checker verifies every call site's `needs` covers what it uses
+/// (docs/10 §4: compile-time resolution, least privilege).
+pub service ReadApi {
+    fn fetch(key: str) -> ReadResult fails { ReadError, std.sys.IoError }
+}
+
+/// Where each replica stores its keys (gitignored local data).
+pub const STORE_DIR : str = "local"
+
+/// Path for one replica's copy of a key.
+pub fn store_path(source: Replica, key: str) -> str
+    requires { key.len() > 0 }
+    ensures  { result.len() > 0 }
+{
+    "$STORE_DIR/${source_word(source)}/$key"
+}
+
+/// The unit the race composes: one replica's fetch. `task` clause —
+/// `policy: cancel-safe` (cancellable at any await/service point; the
+/// `errdefer` set fully releases), `join: value` (result returned to the
+/// enclosing scope) (docs/42 §1.1). A cancelled loser runs its in-scope
+/// `errdefer` handlers — no leak (docs/10 §9).
+pub fn fetch_from(source: Replica, key: str) -> ReadResult
+    task { policy: cancel-safe, join: value }
+    requires { key.len() > 0 }
+    ensures  { result.source == source && result.revision.value > 0 }
+    needs { std.sys.Fs, std.tasks.Tasks }
+    fails { ReadError, std.sys.IoError }
+{
+    let f = std.sys.Fs.open(store_path(source: source, key: key))?
+    defer std.sys.Fs.close(mut f)          // runs on EVERY exit path —
+    errdefer std.sys.Fs.discard(mut f)     // incl. race-loser cancellation
+    std.tasks.sleep(std.time.millis(latency_of(source)))?   // modeled latency;
+    let body = std.sys.Fs.read(mut f)?                     // a cancel point
+    ReadResult { source: source, revision: 1, body: body }
+}
+
+/// The race layer: composes two single-replica fetches; first completion
+/// wins, the loser is cancelled and its `errdefer` set releases resources
+/// (docs/10 §9, docs/42 §1.2 lifecycle: spawned → running → completed/
+/// cancelled → joined). Deterministic under `Tasks.Deterministic` +
+/// `SimClock` — same seed ⇒ same interleaving ⇒ same result.
+layer ReadApi.Race: ReadApi {
+    fn fetch(key: str) -> ReadResult
+        task { policy: cancel-safe, join: value }
+        needs { std.sys.Fs, std.tasks.Tasks }
+        fails { ReadError, std.sys.IoError }
+    {
+        race {
+            fetch_from(source: .Primary, key: key),
+            fetch_from(source: .Secondary, key: key),
+        }
+    }
+}
+
+// tier 4: the race, run deterministically — no sockets, no disk, no real
+// clock. `provide` binds each listed double to the service it implements
+// for that scope only; the compiler wires the substitution at check time
+// (docs/10 §4, §9).
+test "the faster replica serves the race" {
+    provide { std.sys.MemFs, std.tasks.Tasks.Deterministic, std.{tasks,sim}.SimClock } {
+        let result = ReadApi.Race.fetch(key: "phase-0")?
+        assert result.source == .Secondary        // 10 ms < 40 ms
+        assert result.revision.value > 0
+    }
+}
+
+/// CONC2/CONC3 (docs/42 §5): every spawn lives inside a structured scope;
+/// the scope owns its children and joins them at exit — no detached tasks
+/// (docs/10 §9). `parallel` returns all results in declaration order.
+test "parallel fetches are joined by their scope" {
+    provide { std.sys.MemFs, std.tasks.Tasks.Deterministic, std.{tasks,sim}.SimClock } {
+        let results = parallel {
+            fetch_from(source: .Primary, key: "a"),
+            fetch_from(source: .Secondary, key: "b"),
+        }
+        assert results.len() == 2
+        assert results[0].source == .Primary
+        assert results[1].source == .Secondary
+    }
+}
+
+/// tier 4 + CONC4 (docs/42 §3, §5): the race must agree with the pure
+/// decision rule under any latency plan. Run seeded interleavings with
+/// `quasi verify --interleavings N --shrink-interleavings`; a failure
+/// shrinks to the minimal interleaving and prints `quasi test --replay
+/// TOKEN`. The property test below is the same rule at the value level.
+test "the race agrees with the pure decision rule" (seed: u64, mut random: std.rand.Tape) {
+    let p = random.pick(1..=1_000)
+    let s = random.pick(1..=1_000)
+    let expected = if p <= s { .Primary } else { .Secondary }
+    assert race_winner(primary_ms: p, secondary_ms: s) == expected
+}

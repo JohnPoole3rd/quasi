@@ -1,0 +1,12 @@
+// src/main.quasi — binary entry point (see docs/10-pseudocode.md §1).
+// Wiring only: pick the real store layer, hand it to the command surface.
+#![dialect(contracted)]
+
+pub fn main() -> void
+    needs { std.sys.Stdio, std.sys.Fs }
+    fails { NotesError, std.sys.IoError }
+{
+    // The real store is the file-backed layer; tests swap the envelope with
+    // `provide` doubles (docs/10 §4) — no registry, no mock objects.
+    cli.run(store: Notes.File)?
+}

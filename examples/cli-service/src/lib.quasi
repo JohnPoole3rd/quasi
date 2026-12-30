@@ -1,0 +1,3 @@
+// src/lib.quasi — the package's public surface (see docs/10-pseudocode.md §1).
+// `use cli_service` exposes this module's public items.
+pub use notes

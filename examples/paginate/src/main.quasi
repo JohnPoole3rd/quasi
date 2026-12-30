@@ -1,4 +1,10 @@
-// src/main.quasi — the binary entry point (see docs/10-pseudocode.md §1)
-pub fn main() -> void {
-    std.sys.Stdio.println("hello, quasi")
+// src/main.quasi — server entry (see docs/10-pseudocode.md §16).
+// Wiring only: serve the derived router on the real layer.
+#![dialect(contracted)]
+
+pub fn main() -> void
+    needs { std.sys.Net }
+    fails { std.sys.IoError }
+{
+    std.sys.Net.serve(layer: PageApi.Live, port: 8080)?
 }
