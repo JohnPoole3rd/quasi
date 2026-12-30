@@ -19,38 +19,50 @@ pub service Notes {
 /// The real store: notes persist as JSON on the file system.
 /// Envelope: `std.sys.Fs` — the caller still only sees `Notes`.
 layer Notes.File: Notes {
-    fn add(entry: Note) -> void fails { NotesError, std.sys.IoError } {
+    fn add(entry: Note) -> void
+        needs { std.sys.Fs }
+        fails { NotesError, std.sys.IoError }
+    {
         let notes = list()?
         std.sys.Fs.write_json(NOTES_FILE, with_note(notes, entry))?
     }
 
-    fn list() -> Vec<Note> fails { NotesError, std.sys.IoError } {
+    fn list() -> Vec<Note>
+        needs { std.sys.Fs }
+        fails { NotesError, std.sys.IoError }
+    {
         std.sys.Fs.read_json<Vec<Note>>(NOTES_FILE) ?? Vec.new()
     }
 
-    fn complete(id: u64) -> void fails { NotesError, std.sys.IoError } {
+    fn complete(id: u64) -> void
+        needs { std.sys.Fs }
+        fails { NotesError, std.sys.IoError }
+    {
         let notes = list()?
         std.sys.Fs.write_json(NOTES_FILE, mark_done(notes, id))?
     }
 }
 
 /// The deterministic double (docs/10 §4: every service ships at least one).
-/// Same call sequence ⇒ same state, always: no clock, no real disk, no
-/// hidden services. Conformance to the `Notes` contract is proved at
-/// tier 3+ (docs/03 §3, docs/07 §1) — swapping a service can't silently
-/// change semantics.
+/// Its own state lives in the module-level `mut` binding below — `mut` is
+/// the single mutation marker (docs/10 §2). Same call sequence ⇒ same
+/// state, always: no clock, no real disk, no hidden services. The body
+/// touches no service, so the layer declares no `needs`; `fails` narrows
+/// to `NotesError` — no `IoError`, because nothing touches a disk.
+/// Conformance to the `Notes` contract is proved at tier 3+ (docs/03 §3,
+/// docs/07 §1) — swapping a service can't silently change semantics.
+mut mem_entries: Vec<Note> = Vec.new()
+
 layer Notes.Memory: Notes {
     fn add(entry: Note) -> void fails { NotesError } {
-        let notes = list()?
-        std.sys.Fs.write_json(NOTES_FILE, with_note(notes, entry))?
+        mem_entries = with_note(mem_entries, entry)
     }
 
     fn list() -> Vec<Note> fails { NotesError } {
-        std.sys.Fs.read_json<Vec<Note>>(NOTES_FILE) ?? Vec.new()
+        mem_entries
     }
 
     fn complete(id: u64) -> void fails { NotesError } {
-        let notes = list()?
-        std.sys.Fs.write_json(NOTES_FILE, mark_done(notes, id))?
+        mem_entries = mark_done(mem_entries, id)
     }
 }

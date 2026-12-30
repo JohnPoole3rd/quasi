@@ -16,6 +16,8 @@ pub fn run(store: Notes) -> void
     fails { NotesError, std.sys.IoError }
 {
     add(store: store, id: 0, title: "ship phase 0")?
+    list(store: store)?
+    complete(store: store, id: 0)?
     report(store: store)?
 }
 
@@ -88,4 +90,16 @@ test "report writes one line per note" {
         let text = std.sys.Fs.read_text(REPORT_FILE)?
         assert text.len() > 0
     }
+}
+
+/// The deterministic double runs with zero services — no `provide` needed:
+/// `Notes.Memory`'s state is the module-level `mut` binding in store.quasi,
+/// and same call sequence ⇒ same state (docs/10 §2, §4).
+test "the deterministic double runs with zero services" {
+    let store = Notes.Memory
+    store.add(new_note(id: 1, title: "phase 0 double"))?
+    store.complete(id: 1)?
+    let notes = store.list()?
+    assert notes.len() == 1
+    assert notes[0].status == .Done
 }

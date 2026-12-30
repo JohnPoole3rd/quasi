@@ -78,5 +78,6 @@ pub fn paginate_all(rows: Vec<Row>, per_page: u64) -> Vec<Page>
     (1..=n).map(|i| paginate(rows, PageQuery { page: i, per_page: per_page }))
 }
 
-// The service, layers, and tests live in the sibling `api` module
-// (reachable as `page.api`; re-exported by `lib.quasi`).
+// The service, layers, and tests live in the sibling `api` module —
+// re-exported here so `use page` exposes them (docs/10-pseudocode.md §1).
+pub use api

@@ -95,7 +95,7 @@ pub fn render_report(notes: Vec<Note>) -> str
 // minimal counterexample and print `quasi test --replay TOKEN`.
 test "mark_done preserves length and flips the target note" (seed: u64, mut random: std.rand.Tape) {
     let n = random.pick(1..=50)
-    let mut notes: Vec<Note> = Vec.new()
+    mut notes: Vec<Note> = Vec.new()
     for i in 0..n {
         notes.push(new_note(id: i, title: "note"))
     }

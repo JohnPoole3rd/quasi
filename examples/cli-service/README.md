@@ -17,6 +17,7 @@ no runtime dependency injection (docs/10-pseudocode.md §4).
 | `@derive(cli.Command)` command surface | `src/notes/cli.quasi` |
 | `defer` / `errdefer` cleanup protocol | `src/notes/cli.quasi` |
 | `provide` doubles in tests (`MemFs`) | `src/notes/cli.quasi` |
+| Deterministic double used directly (`Notes.Memory` — zero services, no `provide`) | `src/notes/cli.quasi` |
 | Property test with seed + shrink + replay | `src/notes/model.quasi` |
 
 ## Layout

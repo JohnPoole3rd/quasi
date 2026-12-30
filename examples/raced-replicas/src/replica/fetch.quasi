@@ -32,9 +32,9 @@ pub fn store_path(source: Replica, key: str) -> str
 /// enclosing scope) (docs/42 §1.1). A cancelled loser runs its in-scope
 /// `errdefer` handlers — no leak (docs/10 §9).
 pub fn fetch_from(source: Replica, key: str) -> ReadResult
-    task { policy: cancel-safe, join: value }
     requires { key.len() > 0 }
     ensures  { result.source == source && result.revision.value > 0 }
+    task { policy: cancel-safe, join: value }
     needs { std.sys.Fs, std.tasks.Tasks }
     fails { ReadError, std.sys.IoError }
 {
@@ -92,13 +92,18 @@ test "parallel fetches are joined by their scope" {
 }
 
 /// tier 4 + CONC4 (docs/42 §3, §5): the race must agree with the pure
-/// decision rule under any latency plan. Run seeded interleavings with
+/// decision rule — the layer applies `race_winner` to the latency plan,
+/// it does not invent its own. Run seeded interleavings with
 /// `quasi verify --interleavings N --shrink-interleavings`; a failure
 /// shrinks to the minimal interleaving and prints `quasi test --replay
-/// TOKEN`. The property test below is the same rule at the value level.
+/// TOKEN`. The seeded key keeps the run reproducible end-to-end: same
+/// seed ⇒ same interleaving ⇒ same served source.
 test "the race agrees with the pure decision rule" (seed: u64, mut random: std.rand.Tape) {
-    let p = random.pick(1..=1_000)
-    let s = random.pick(1..=1_000)
-    let expected = if p <= s { .Primary } else { .Secondary }
-    assert race_winner(primary_ms: p, secondary_ms: s) == expected
+    let key = random.str(8)                            // seeded key — nonempty
+    provide { std.sys.MemFs, std.tasks.Tasks.Deterministic, std.{tasks,sim}.SimClock } {
+        let result = ReadApi.Race.fetch(key: key)?
+        // the layer must apply the pure rule to the plan, not invent one
+        let expected = race_winner(primary_ms: latency_of(.Primary), secondary_ms: latency_of(.Secondary))
+        assert result.source == expected
+    }
 }
