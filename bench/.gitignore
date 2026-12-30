@@ -1,0 +1,5 @@
+# bench-local generated artifacts (not committed).
+# Recorded runs under results/ are committed by design (baseline data).
+.tmp/
+.cache/
+*.log
