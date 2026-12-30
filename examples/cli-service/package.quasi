@@ -1,0 +1,7 @@
+# package.quasi — the cli-service package manifest (see docs/10-pseudocode.md §15)
+name    = "cli-service"
+version = "0.1.0"
+quasi   = "1.2"            # toolchain pin
+
+[deps]
+std = "1.2"                # std ships with the toolchain; pinned like any dep

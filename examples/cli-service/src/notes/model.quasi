@@ -1,0 +1,105 @@
+// src/notes/model.quasi — the pure core: shapes, refinement, contracts.
+// No `needs` anywhere — the core touches no services (docs/10 §4: no access
+// by default). Ladder on display: types (tier 1) → #[total] (tier 2) →
+// contracts (tier 3) → property tests (tier 4).
+#![dialect(proved)]
+
+/// Where a note stands in its lifecycle.
+pub enum Status {
+    Open,
+    Done,
+}
+
+/// A refinement type: a note title is never empty (docs/10 §2–§3).
+pub type Title : str where len > 0
+
+/// One note. `title` carries the refinement, so no caller can store an
+/// empty title — the guarantee is in the type (docs/03 §2:
+/// parse-don't-validate).
+@derive(std.Json, Eq, Show)
+pub struct Note {
+    id: u64,
+    title: Title,
+    status: Status,
+}
+
+/// Why a store operation can fail.
+pub enum NotesError {
+    NotFound { id: u64 },
+    Corrupt { at: u64 },
+}
+
+/// Build a note. Pure — no services, no hidden IO (docs/10 §4).
+#[total]
+pub fn new_note(id: u64, title: str) -> Note
+    intend { goal: "the one constructor every layer reuses — a double cannot drift" }
+    requires { title.len() > 0 }
+    ensures  { result.id == id && result.status == .Open }
+{
+    Note { id: id, title: title, status: .Open }
+}
+
+/// Pure state transitions — every layer reuses these, so a double cannot
+/// drift from the real store (docs/03 §3: a fake satisfies the same
+/// `requires`/`ensures` as the real service).
+#[total]
+pub fn with_note(notes: Vec<Note>, entry: Note) -> Vec<Note>
+    ensures { result.len() == notes.len() + 1 }
+{
+    mut out: Vec<Note> = notes
+    out.push(entry)
+    out
+}
+
+#[total]
+pub fn mark_done(notes: Vec<Note>, id: u64) -> Vec<Note>
+    ensures { result.len() == notes.len() }
+{
+    mut out: Vec<Note> = Vec.new()
+    for note in notes {
+        if note.id == id {
+            out.push(Note { id: note.id, title: note.title, status: .Done })
+        } else {
+            out.push(note)
+        }
+    }
+    out
+}
+
+/// Render one status word — exhaustive match, no fall-through (docs/10 §7).
+#[total]
+pub fn status_line(status: Status) -> str
+    ensures { result == "open" || result == "done" }
+{
+    match status {
+        .Open => "open",
+        .Done => "done",
+    }
+}
+
+/// Render the whole report: one line per note (docs/10 §7: one statement
+/// per line; string interpolation is `"… $name (${expr})"`).
+#[total]
+pub fn render_report(notes: Vec<Note>) -> str
+    ensures { notes.len() == 0 || result.len() > 0 }
+{
+    mut out: str = ""
+    for note in notes {
+        out += "${note.id}. ${note.title} — ${status_line(note.status)}\n"
+    }
+    out
+}
+
+// tier 4: property tests with generated inputs — seeds, shrinking, replay
+// (docs/10 §13). Same seed ⇒ same failure, always; failures shrink to a
+// minimal counterexample and print `quasi test --replay TOKEN`.
+test "mark_done preserves length and flips the target note" (seed: u64, mut random: std.rand.Tape) {
+    let n = random.pick(1..=50)
+    mut notes: Vec<Note> = Vec.new()
+    for i in 0..n {
+        notes.push(new_note(id: i, title: "note"))
+    }
+    let after = mark_done(notes: notes, id: 0)
+    assert after.len() == n
+    assert after[0].status == .Done
+}
