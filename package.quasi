@@ -1,0 +1,9 @@
+# package.quasi — the Quasi project's own manifest, in Quasi's package
+# format (see docs/10-pseudocode.md §15).
+#
+# The stage-0 toolchain is implemented in Rust (Cargo.toml + crates/); this
+# manifest describes the project in Quasi's own vocabulary.
+name    = "quasi"
+version = "0.1.0"
+quasi   = "1.0"            # toolchain pin — the language version targeted
+license = "GPL-3.0-or-later"

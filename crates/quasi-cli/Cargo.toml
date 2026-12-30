@@ -1,0 +1,12 @@
+[package]
+name    = "quasi-cli"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+# stage-0 scaffold: add crates as the implementation grows
+
+[[bin]]
+name = "quasi"
+path = "src/main.rs"

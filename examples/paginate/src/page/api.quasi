@@ -1,0 +1,23 @@
+// src/page/api.quasi — implementation module, reachable as `page.api`
+// (see docs/10-pseudocode.md §1).
+
+/// One row of a paginated result.
+pub struct Row {
+    pub id: u64,
+    pub title: str,
+}
+
+/// Why a page failed to load.
+pub enum Malformed {
+    NotJson,
+    MissingField,
+}
+
+/// Load page `i` from the file system and decode it.
+pub fn load_page(i: u64) -> Vec<Row>
+    needs { std.sys.Fs }
+    fails { std.sys.IoError, Malformed }
+{
+    let text = std.sys.Fs.read_text("page-$i.txt")?
+    std.json.decode<Vec<Row>>(text)?
+}

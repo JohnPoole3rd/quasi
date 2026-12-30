@@ -1,0 +1,4 @@
+// src/lib.quasi — the package's public surface.
+// `use paginate` exposes this module's public items. Re-export the package's
+// public modules here (see docs/10-pseudocode.md §1).
+pub use page

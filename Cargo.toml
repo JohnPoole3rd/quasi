@@ -1,0 +1,21 @@
+# Cargo workspace for the Quasi stage-0 host (Rust).
+# The stage-0 compiler is implemented in Rust — see docs/15-rust-bootstrap.md.
+# The Quasi package format (package.quasi) is described in docs/10-pseudocode.md §15.
+
+[workspace]
+resolver = "2"
+members = [
+    "crates/quasi-parse",
+    "crates/quasi-hir",
+    "crates/quasi-mir",
+    "crates/quasi-store",
+    "crates/quasi-prove",
+    "crates/quasi-codegen",
+    "crates/quasi-cli",
+    "crates/quasi-lsp",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+license = "GPL-3.0-or-later"
