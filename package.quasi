@@ -1,9 +1,19 @@
-# package.quasi — the Quasi project's own manifest, in Quasi's package
-# format (see docs/10-pseudocode.md §15).
+# package.quasi — the quasi package manifest (see docs/10-pseudocode.md §15)
 #
 # The stage-0 toolchain is implemented in Rust (Cargo.toml + crates/); this
-# manifest describes the project in Quasi's own vocabulary.
+# manifest describes the project in Quasi's own vocabulary, following the
+# phase-0 package/module model (docs/10 §1–§2 + §15, docs/20 §1b): the repo
+# root is a workspace whose member packages (examples/) each carry their own
+# package.quasi + src/ skeleton (main.quasi / lib.quasi / mod.quasi surfaces).
 name    = "quasi"
 version = "0.1.0"
-quasi   = "1.0"            # toolchain pin — the language version targeted
+quasi   = "1.2"            # toolchain pin — phase-0 language freeze; matches examples/
 license = "GPL-3.0-or-later"
+
+[deps]
+std     = "1.2"            # std ships with the toolchain; pinned like any dep
+
+[project]
+kind    = "workspace"      # multi-package repo — members live under examples/ (§15)
+dialect = "contracted"     # default dialect for new files (docs/03 §9; examples follow)
+surface = "lib.quasi"      # conventional package surface (docs/10 §2 skeleton)
