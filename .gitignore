@@ -6,3 +6,6 @@
 # The committed benchmark tree lives at fixtures/monorepo/ (tracked by
 # design); only ad-hoc generator runs via MONOREPO_OUT are scratch.
 /fixtures/monorepo-*
+
+# Quasi example runtime data (generated when examples run: local/ stores)
+local/

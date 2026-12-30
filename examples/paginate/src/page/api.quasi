@@ -1,23 +1,80 @@
-// src/page/api.quasi — implementation module, reachable as `page.api`
-// (see docs/10-pseudocode.md §1).
+// src/page/api.quasi — the service + layers + tests (see
+// docs/10-pseudocode.md §16). One definition, router + client derived;
+// testable without sockets via `Http.App` + `Call.Loopback`.
+#![dialect(proved)]
 
-/// One row of a paginated result.
-pub struct Row {
-    pub id: u64,
-    pub title: str,
-}
+use page
 
 /// Why a page failed to load.
-pub enum Malformed {
-    NotJson,
-    MissingField,
+pub enum NotFound {
+    NoRows,
+    BadPage { index: u64 },
 }
 
-/// Load page `i` from the file system and decode it.
-pub fn load_page(i: u64) -> Vec<Row>
-    needs { std.sys.Fs }
-    fails { std.sys.IoError, Malformed }
-{
-    let text = std.sys.Fs.read_text("page-$i.txt")?
-    std.json.decode<Vec<Row>>(text)?
+/// The HTTP surface: one definition, router + client derived from it
+/// (docs/03 §7: `@derive(http.Api)`). Callers see the contract, not the
+/// transport.
+@derive(http.Api)
+pub service PageApi {
+    @http.get(path: "/pages/{index}?per_page={per_page}")
+    fn page(index: u64, per_page: u64) -> Page
+        requires { index >= 1 && per_page >= 1 && per_page <= 100 }
+        fails { NotFound, std.sys.IoError }
+}
+
+/// The real implementation — envelope: `std.sys.Fs`. The caller still
+/// only sees `PageApi` (docs/10 §4: each layer declares its own envelope).
+layer PageApi.Live: PageApi {
+    fn page(index: u64, per_page: u64) -> Page
+        requires { index >= 1 && per_page >= 1 && per_page <= 100 }
+        needs { std.sys.Fs }
+        fails { NotFound, std.sys.IoError }
+    {
+        let rows = std.sys.Fs.read_json<Vec<Row>>("rows.json")?
+        paginate(rows, PageQuery { page: index, per_page: per_page })
+    }
+}
+
+/// A generator for the property test below (docs/10 §13): random ids and
+/// titles from the seeded tape.
+pub fn row_gen(random: std.rand.Tape) -> Row {
+    Row { id: random.u64(), title: random.str(8) }
+}
+
+/// tier 4: property test with generated inputs, shrinking, replay.
+/// Same seed ⇒ same failure, always; failures shrink to a minimal
+/// (n, per) pair and print `quasi test --replay TOKEN`.
+test "every row lands on exactly one page" (seed: u64, mut random: std.rand.Tape) {
+    let n = random.pick(1..=10_000)
+    let per = random.pick(1..=100)
+    let rows = random.vec(row_gen, len: n)
+    let pages = paginate_all(rows, per_page: per)
+    assert pages.len() == (n + per - 1) / per
+    let seen = pages.flat_map(|p| p.items)
+    assert seen.len() == n                       // every row, exactly once
+    assert pages.all(|p| p.items.len() <= per)
+}
+
+/// Sample data for the socket-free test.
+pub fn sample_rows() -> Vec<Row> {
+    mut rows: Vec<Row> = Vec.new()
+    for i in 0..60 {
+        rows.push(Row { id: i, title: "row ${i}" })
+    }
+    rows
+}
+
+/// tiers 1+4: socket-free API test via `provide` + derive — router and
+/// client generated from the one service definition, no sockets
+/// (docs/10 §16).
+test "GET /pages/2 serves the right window" {
+    provide { std.sys.MemFs } {
+        std.sys.Fs.write_json("rows.json", sample_rows())?
+        let app = PageApi.Http.App                    // router + client, no socket
+        let resp = http.Call.Loopback(app, PageApi.page(index: 2, per_page: 25))?
+        let page = resp.json<Page>()?
+        assert page.items.len() <= 25
+        assert page.index == 2
+        assert page.total == 60
+    }
 }
