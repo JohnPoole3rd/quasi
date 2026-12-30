@@ -13,7 +13,8 @@
 > §2 renumbers decisions. §3–§7 are the machine-checked registries (bands,
 > flags, obligations, verdicts, ladders). §8–§9 are the note map and the
 > fold-lens integration map. §10 lists the pseudocode/manifest additions. §11
-> records what is still open.
+> records what is still open. §12 records the phase-0 decision entries
+> (synced 2026-12-30).
 
 ---
 
@@ -795,6 +796,76 @@ double (07 §1 rule 2).
 
 ---
 
+## 12. Phase-0 decision entries (synced 2026-12-30)
+
+Phase 0 (spec & syntax freeze, → 08-roadmap.md) produced decisions that must
+live in this SSOT. They **extend** the locked stances (§1) and the registries
+(§3–§7); the gate-decision ledger under `decisions/` mirrors these entries.
+Where a gate is measured by a still-running lane, the ledger records the gate
+**structure and recording points** now; the measured verdict lands in
+`decisions/` + `PHASE0-REPORT.md`, never silently.
+
+### 12a. Syntax freeze — iteration decisions (landed)
+
+The syntax-eval harness (`harness/protocol.md`, `harness/run.sh`) has recorded
+**4 iterations** covering all three decision kinds (≥ 3 required, → 09 D9).
+Decisions are computed mechanically from the protocol §5 thresholds — never
+hand-edited (`harness/results/INDEX.md`):
+
+| Iter | Candidate form | Decision | Stance impact |
+|---|---|---|---|
+| 01 | named-binding (3+ params bind by name, QUASI0010) | **ACCEPT** | ships as canonical (confirms D12 named-vs-infix split) |
+| 02 | `intend { goal / rationale / rejects / anchor }` | **WARN-NORMALIZE** | ships; T2/T6 normalized via formatter defaults + lint warnings — validates the L4 INTENT zone |
+| 03 | contract-delta review flag (QUASI2100) | **ACCEPT** | ships as canonical — `--contract-delta` (§4a) confirmed as a review-event flag |
+| 04 | dialect-escalation (count-triggered quick→contracted→verified) | **REJECT** | T4/T6 gate failures — count-triggered escalation reworks; the coverage-matrix dialect row (→ 05 §5.2, harness/protocol.md §6) stays exercised, the mechanism is not yet canonical |
+
+### 12b. D6 — Layer S surface gate (structure locked; measurement pending)
+
+- The frozen minimal Layer S grammar (→ 04 §3a) is the corpus's **grammar of
+  record**; quantifiers + equality + user predicates + datatype induction at
+  tier 3 (09 D6 recommendation, unchanged).
+- 30-contract benchmark corpus (incl. quantifier/induction cases) lands under
+  `corpus/layer-s/` with per-contract decidability + discharge verdicts in
+  `corpus/layer-s/MANIFEST.md`.
+- **< 60% auto-discharge forces a redesign** (fewer auto-dischargeable shapes,
+  richer predicate library, or tactic-language investment). Verdict — gate met
+  vs redesign trigger — is recorded in `decisions/` + `PHASE0-REPORT.md`,
+  never absorbed silently.
+- Status at sync time: the spec lane (corpus) is still landing; this entry
+  locks the gate structure, not the numbers.
+
+### 12c. D7 — incremental-reproof gate (structure locked; measurement pending)
+
+- Measuring instrument: the reproof spike — pagination example, ~20 Layer-S
+  contracts, Z3 auto-discharge (`spikes/reproof/run.sh` prints the gate
+  numbers; exits non-zero on a miss unless the fallback is logged).
+- Gates: **≥ 60% auto-discharge AND < 1 s wall-clock after a single contract
+  edit**. A miss fires the logged fallback — solver-only tier 3 (09 D7), not a
+  silent grade drop; the Phase 2 blocking named-demo gate is unchanged.
+- Status at sync time: the spike lane is still landing; same rule as §12b.
+
+### 12d. D9 / D14 — eval corpus + harness protocol (resolved / landed)
+
+- **D9 RESOLVED for Phase 0:** the canonical 8-task list is frozen and landed
+  (`harness/protocol.md` §1; machine-readable `harness/tasks.tsv` T1–T8):
+  scaffold CLI · add service+test · paginate a list · race two requests ·
+  prove a contract · fix a failing property test · migrate a package version ·
+  read-under-specification. The list — not taste — gates future syntax
+  changes.
+- **D14 landed for Phase 0:** protocol.md §§2–6 (task schema, scoring rules,
+  thresholds, coverage matrix incl. dialect escalation, FFI, taint, `intend`),
+  `run.sh`, `results/`. Phase 0 runs in dry-run mode (recorded eval inputs);
+  the runner is unchanged when real `quasi` telemetry lands.
+
+### 12e. Effect on §11 open items
+
+- §11 item 2 (eval-gated kinds `stream` / `query` / `schedule`-clause-on-`fn`):
+  **unchanged — still held.** The 4 landed iterations (§12a) did not exercise
+  these candidates; they remain decided by future harness evals, not taste.
+- §11 items 3–7: unchanged by this sync.
+
+---
+
 ## See also
 
 - → 00-overview.md (scope, principles, note map)
@@ -807,3 +878,5 @@ double (07 §1 rule 2).
 - → 11-new-ideas.md (idea log — fold-lens ideas extend here)
 - → 12-glossary.md (terminology — new terms land here)
 - → 17-hot-reload.md (gate composition — §5 obligation families compose here)
+- → harness/protocol.md (syntax-gate protocol — §12a iteration decisions land
+  here; §12b–§12c gates are measured by corpus/layer-s + spikes/reproof)
