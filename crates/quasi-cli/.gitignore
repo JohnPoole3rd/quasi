@@ -1,0 +1,6 @@
+# Crate-local scratch for quasi-cli.
+# Workspace build output (/target, *.rs.bk) is covered by the root .gitignore.
+# Verdicts go to stdout (spec: check/test/build never edit files); if a
+# stage-0 run leaves local data behind, it lands here:
+.quasi/
+*.log
