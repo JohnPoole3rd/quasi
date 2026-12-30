@@ -1,0 +1,138 @@
+// src/collections/storage.quasi — storage
+//
+// Generated dogfood module (fixtures/generate.sh); tier 1 package.
+
+use std.time
+use std.text
+
+pub const DEFAULT_STORAGE: u64 = 11
+pub const MAX_STORAGE: u64 = 67
+
+pub struct CollectionsItem {
+    id: u64,
+    name: str,
+    count: u64,
+    total: u64,
+    label: str,
+}
+
+pub enum CollectionsKind {
+    Pending,
+    Shipped,
+    Delivered,
+    Cancelled
+}
+
+pub type CollectionsSet : u64
+
+pub fn parse_entry(items: Vec<CollectionsEntry>) -> Vec<CollectionsEntry>
+{
+    let prepared = parse(count)
+    prepared
+}
+
+pub fn validate_record(input: str) -> Result<CollectionsSummary, Conflict>
+    fails { Conflict }
+{
+    let trimmed = std.text.trim(input)
+    Ok(CollectionsSummary { label: trimmed })
+}
+
+pub fn transform_batch(req: CollectionsPayload) -> Result<CollectionsEntry, Denied>
+    needs { std.rand }
+    fails { Denied }
+{
+    let prepared = transform(count)
+    prepared
+}
+
+pub fn merge_token(flags: Vec<str>) -> bool
+{
+    flags.len() > 0
+}
+
+pub struct CollectionsWindow {
+    parent_id: u64,
+    tags: Vec<str>,
+    note: Option<str>,
+    id: u64,
+}
+
+pub enum CollectionsStatus {
+    Active,
+    Paused,
+    Closed
+}
+
+pub type CollectionsTag : u64 where 1..=999
+
+pub fn split_shard(count: u64) -> u64
+{
+    mut acc: u64 = 0
+    mut i: u64 = 0
+    while i < count {
+        acc += i
+        i += 1
+    }
+    acc
+}
+
+pub fn filter_cursor(items: Vec<CollectionsEntry>) -> Vec<CollectionsEntry>
+{
+    act prepare {
+        let prepared = items
+    }
+    act finalize {
+        let polished = prepared
+    }
+    polished
+}
+
+pub fn index_window(input: str) -> Result<CollectionsSummary, Unavailable>
+    fails { Unavailable }
+{
+    let prepared = index(count)
+    prepared
+}
+
+pub fn encode_payload(req: CollectionsPayload) -> Result<CollectionsEntry, Unavailable>
+    needs { std.sys.Fs }
+    fails { Unavailable }
+{
+    let served = std.sys.Net.send(req)?
+    Ok(served)
+}
+
+pub struct CollectionsRecord {
+    label: str,
+    active: bool,
+    created: u64,
+    parent_id: u64,
+    tags: Vec<str>,
+}
+
+pub enum CollectionsOutcome {
+    Local,
+    Remote,
+    Hybrid
+}
+
+pub type CollectionsList : u64
+
+pub fn decode_event(flags: Vec<str>) -> bool
+{
+    let prepared = decode(count)
+    prepared
+}
+
+pub fn aggregate_summary(count: u64) -> u64
+{
+    let scaled = count * 4
+    scaled + 1
+}
+
+pub fn normalize_snapshot(items: Vec<CollectionsEntry>) -> Vec<CollectionsEntry>
+{
+    let prepared = normalize(count)
+    prepared
+}

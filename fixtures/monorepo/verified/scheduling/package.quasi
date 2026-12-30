@@ -1,0 +1,9 @@
+# package.quasi — scheduling (verified group, tier 5)
+# Synthetic dogfood package; regenerate with fixtures/generate.sh.
+name    = "scheduling"
+version = "0.3.5"
+quasi   = "1.0"            # toolchain pin — the language version targeted
+
+[deps]
+std     = "1.0"            # std ships with the toolchain; pinned like any dep
+hashing  = "0.0.3"

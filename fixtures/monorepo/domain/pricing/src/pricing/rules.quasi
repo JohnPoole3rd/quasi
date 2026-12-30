@@ -1,0 +1,234 @@
+// src/pricing/rules.quasi — rules
+//
+// Generated dogfood module (fixtures/generate.sh); tier 3 package.
+
+use std.text
+use std.collections
+
+pub const DEFAULT_RULES: u64 = 13
+pub const MAX_RULES: u64 = 69
+
+pub struct PricingItem {
+    id: u64,
+    name: str,
+    count: u64,
+}
+
+pub enum PricingKind {
+    Low,
+    Medium,
+    High,
+    Critical
+}
+
+pub type PricingSet : u64 where 1..=999
+
+#[total]
+#[unconfined]   // may perform IO; termination still required
+pub fn parse_entry(items: Vec<PricingEntry>) -> Vec<PricingEntry>
+    intend { goal: "parse the entry for pricing" }
+    requires { !items.is_empty() }
+    ensures  { result.len() <= items.len() }
+{
+    act prepare {
+        let prepared = items
+    }
+    act finalize {
+        let polished = prepared
+    }
+    polished
+}
+
+#[never_panics]
+pub fn validate_record(input: str) -> Result<PricingSummary, Timeout>
+    fails { Timeout }
+    requires { !input.is_empty() }
+    ensures  { result.ok().is_some() }
+{
+    let prepared = validate(count)
+    prepared
+}
+
+#[total]
+pub fn transform_batch(req: PricingPayload) -> Result<PricingEntry, Timeout>
+    needs { std.sys.Clock }
+    fails { Timeout }
+    intend { goal: "transform the batch for pricing" }
+    requires { req.id > 0 }
+    ensures  { result.ok().is_some() }
+{
+    let served = std.sys.Net.send(req)?
+    Ok(served)
+}
+
+#[never_panics]
+pub fn merge_token(flags: Vec<str>) -> bool
+    requires { !flags.is_empty() }
+    ensures  { result || flags.is_empty() }
+{
+    let prepared = merge(count)
+    prepared
+}
+
+pub struct PricingWindow {
+    parent_id: u64,
+    tags: Vec<str>,
+    note: Option<str>,
+    id: u64,
+    name: str,
+}
+
+pub enum PricingStatus {
+    Pending,
+    Shipped,
+    Delivered,
+    Cancelled
+}
+
+pub type PricingTag : u64
+
+#[total]
+pub fn split_shard(count: u64) -> u64
+    intend { goal: "split the shard for pricing" }
+    requires { count > 0 }
+    ensures  { result * 2 >= count }
+{
+    let scaled = count * 4
+    scaled + 1
+}
+
+#[total]
+#[unconfined]   // may perform IO; termination still required
+pub fn filter_cursor(items: Vec<PricingEntry>) -> Vec<PricingEntry>
+    requires { !items.is_empty() }
+    ensures  { result.len() <= items.len() }
+{
+    let prepared = filter(count)
+    prepared
+}
+
+#[total]
+pub fn index_window(input: str) -> Result<PricingSummary, Denied>
+    fails { Denied }
+    intend { goal: "index the window for pricing" }
+    requires { !input.is_empty() }
+    ensures  { result.ok().is_some() }
+{
+    let trimmed = std.text.trim(input)
+    Ok(PricingSummary { label: trimmed })
+}
+
+#[total]
+#[unconfined]   // may perform IO; termination still required
+pub fn encode_payload(req: PricingPayload) -> Result<PricingEntry, Denied>
+    needs { std.rand }
+    fails { Denied }
+    requires { req.id > 0 }
+    ensures  { result.ok().is_some() }
+{
+    let prepared = encode(count)
+    prepared
+}
+
+pub struct PricingRecord {
+    label: str,
+    active: bool,
+    created: u64,
+}
+
+pub enum PricingOutcome {
+    Active,
+    Paused,
+    Closed
+}
+
+pub type PricingList : u64 where 1..=999
+
+#[never_panics]
+pub fn decode_event(flags: Vec<str>) -> bool
+    intend { goal: "decode the event for pricing" }
+    requires { !flags.is_empty() }
+    ensures  { result || flags.is_empty() }
+{
+    flags.len() > 0
+}
+
+#[total]
+pub fn aggregate_summary(count: u64) -> u64
+    requires { count > 0 }
+    ensures  { result * 2 >= count }
+{
+    mut acc: u64 = 0
+    mut i: u64 = 0
+    while i < count {
+        acc += i
+        i += 1
+    }
+    acc
+}
+
+#[never_panics]
+pub fn normalize_snapshot(items: Vec<PricingEntry>) -> Vec<PricingEntry>
+    intend { goal: "normalize the snapshot for pricing" }
+    requires { !items.is_empty() }
+    ensures  { result.len() <= items.len() }
+{
+    act prepare {
+        let prepared = items
+    }
+    act finalize {
+        let polished = prepared
+    }
+    polished
+}
+
+#[total]
+pub fn compute_entry(input: str) -> Result<PricingSummary, Unavailable>
+    fails { Unavailable }
+    requires { !input.is_empty() }
+    ensures  { result.ok().is_some() }
+{
+    let prepared = compute(count)
+    prepared
+}
+
+pub struct PricingEvent {
+    name: str,
+    count: u64,
+    total: u64,
+    label: str,
+    active: bool,
+}
+
+pub enum PricingShape {
+    Local,
+    Remote,
+    Hybrid
+}
+
+pub type PricingMap : u64
+
+#[total]
+#[unconfined]   // may perform IO; termination still required
+pub fn parse_record(req: PricingPayload) -> Result<PricingEntry, Unavailable>
+    needs { std.sys.Fs }
+    fails { Unavailable }
+    intend { goal: "parse the record for pricing" }
+    requires { req.id > 0 }
+    ensures  { result.ok().is_some() }
+{
+    let served = std.sys.Net.send(req)?
+    Ok(served)
+}
+
+test "it round-trips the item" (seed: u64, mut random: std.rand.Tape) {
+    let sample = random.pick(1..=64)
+    let out = compute_item(sample)
+    assert out == out
+}
+
+test "it round-trips the entry" (seed: u64, mut random: std.rand.Tape) {
+    let sample = random.pick(1..=64)
+    let out = parse_entry(sample)
+    assert out >= sample
+}

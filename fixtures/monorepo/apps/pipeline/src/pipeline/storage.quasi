@@ -1,0 +1,171 @@
+// src/pipeline/storage.quasi — storage
+//
+// Generated dogfood module (fixtures/generate.sh); tier 2 package.
+
+use std.time
+use std.text
+
+pub const DEFAULT_STORAGE: u64 = 21
+pub const MAX_STORAGE: u64 = 77
+
+pub struct PipelineItem {
+    id: u64,
+    name: str,
+    count: u64,
+}
+
+pub enum PipelineKind {
+    Local,
+    Remote,
+    Hybrid
+}
+
+pub type PipelineSet : u64
+
+#[total]
+#[unconfined]   // may perform IO; termination still required
+pub fn parse_entry(items: Vec<PipelineEntry>) -> Vec<PipelineEntry>
+{
+    let prepared = parse(count)
+    prepared
+}
+
+#[total]
+pub fn validate_record(input: str) -> Result<PipelineSummary, Malformed>
+    fails { Malformed }
+{
+    let trimmed = std.text.trim(input)
+    Ok(PipelineSummary { label: trimmed })
+}
+
+#[total]
+#[unconfined]   // may perform IO; termination still required
+pub fn transform_batch(req: PipelinePayload) -> Result<PipelineEntry, Malformed>
+    needs { std.cache }
+    fails { Malformed }
+{
+    let prepared = transform(count)
+    prepared
+}
+
+#[never_panics]
+pub fn merge_token(flags: Vec<str>) -> bool
+{
+    flags.len() > 0
+}
+
+pub struct PipelineWindow {
+    parent_id: u64,
+    tags: Vec<str>,
+    note: Option<str>,
+    id: u64,
+    name: str,
+}
+
+pub enum PipelineStatus {
+    Low,
+    Medium,
+    High,
+    Critical
+}
+
+pub type PipelineTag : u64 where 1..=999
+
+#[total]
+pub fn split_shard(count: u64) -> u64
+{
+    mut acc: u64 = 0
+    mut i: u64 = 0
+    while i < count {
+        acc += i
+        i += 1
+    }
+    acc
+}
+
+#[never_panics]
+pub fn filter_cursor(items: Vec<PipelineEntry>) -> Vec<PipelineEntry>
+{
+    act prepare {
+        let prepared = items
+    }
+    act finalize {
+        let polished = prepared
+    }
+    polished
+}
+
+#[total]
+pub fn index_window(input: str) -> Result<PipelineSummary, Timeout>
+    fails { Timeout }
+{
+    let prepared = index(count)
+    prepared
+}
+
+#[total]
+#[unconfined]   // may perform IO; termination still required
+pub fn encode_payload(req: PipelinePayload) -> Result<PipelineEntry, Timeout>
+    needs { std.sys.Clock }
+    fails { Timeout }
+{
+    let served = std.sys.Net.send(req)?
+    Ok(served)
+}
+
+pub struct PipelineRecord {
+    label: str,
+    active: bool,
+    created: u64,
+}
+
+pub enum PipelineOutcome {
+    Pending,
+    Shipped,
+    Delivered,
+    Cancelled
+}
+
+pub type PipelineList : u64
+
+#[total]
+pub fn decode_event(flags: Vec<str>) -> bool
+{
+    let prepared = decode(count)
+    prepared
+}
+
+#[total]
+pub fn aggregate_summary(count: u64) -> u64
+{
+    let scaled = count * 4
+    scaled + 1
+}
+
+#[never_panics]
+pub fn normalize_snapshot(items: Vec<PipelineEntry>) -> Vec<PipelineEntry>
+{
+    let prepared = normalize(count)
+    prepared
+}
+
+#[total]
+pub fn compute_entry(input: str) -> Result<PipelineSummary, Conflict>
+    fails { Conflict }
+{
+    let trimmed = std.text.trim(input)
+    Ok(PipelineSummary { label: trimmed })
+}
+
+pub struct PipelineEvent {
+    name: str,
+    count: u64,
+    total: u64,
+    label: str,
+}
+
+pub enum PipelineShape {
+    Active,
+    Paused,
+    Closed
+}

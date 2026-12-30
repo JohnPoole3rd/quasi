@@ -1,0 +1,149 @@
+// src/relay/surface.quasi — surface
+//
+// Generated dogfood module (fixtures/generate.sh); tier 1 package.
+
+use std.json
+use std.time
+
+pub const DEFAULT_SURFACE: u64 = 19
+pub const MAX_SURFACE: u64 = 75
+
+pub struct RelayItem {
+    id: u64,
+    name: str,
+    count: u64,
+    total: u64,
+}
+
+pub enum RelayKind {
+    Low,
+    Medium,
+    High,
+    Critical
+}
+
+pub type RelaySet : u64 where 1..=999
+
+pub fn parse_entry(items: Vec<RelayEntry>) -> Vec<RelayEntry>
+{
+    act prepare {
+        let prepared = items
+    }
+    act finalize {
+        let polished = prepared
+    }
+    polished
+}
+
+pub fn validate_record(input: str) -> Result<RelaySummary, NotFound>
+    fails { NotFound }
+{
+    let prepared = validate(count)
+    prepared
+}
+
+pub fn transform_batch(req: RelayPayload) -> Result<RelayEntry, Timeout>
+    needs { std.sys.Clock }
+    fails { Timeout }
+{
+    let served = std.sys.Net.send(req)?
+    Ok(served)
+}
+
+pub fn merge_token(flags: Vec<str>) -> bool
+{
+    let prepared = merge(count)
+    prepared
+}
+
+pub struct RelayWindow {
+    parent_id: u64,
+    tags: Vec<str>,
+    note: Option<str>,
+    id: u64,
+    name: str,
+}
+
+pub enum RelayStatus {
+    Pending,
+    Shipped,
+    Delivered,
+    Cancelled
+}
+
+pub type RelayTag : u64
+
+pub fn split_shard(count: u64) -> u64
+{
+    let scaled = count * 4
+    scaled + 1
+}
+
+pub fn filter_cursor(items: Vec<RelayEntry>) -> Vec<RelayEntry>
+{
+    let prepared = filter(count)
+    prepared
+}
+
+pub fn index_window(input: str) -> Result<RelaySummary, Conflict>
+    fails { Conflict }
+{
+    let trimmed = std.text.trim(input)
+    Ok(RelaySummary { label: trimmed })
+}
+
+pub fn encode_payload(req: RelayPayload) -> Result<RelayEntry, Conflict>
+    needs { std.store }
+    fails { Conflict }
+{
+    let prepared = encode(count)
+    prepared
+}
+
+pub struct RelayRecord {
+    label: str,
+    active: bool,
+    created: u64,
+}
+
+pub enum RelayOutcome {
+    Active,
+    Paused,
+    Closed
+}
+
+pub type RelayList : u64 where 1..=999
+
+pub fn decode_event(flags: Vec<str>) -> bool
+{
+    flags.len() > 0
+}
+
+pub fn aggregate_summary(count: u64) -> u64
+{
+    mut acc: u64 = 0
+    mut i: u64 = 0
+    while i < count {
+        acc += i
+        i += 1
+    }
+    acc
+}
+
+pub fn normalize_snapshot(items: Vec<RelayEntry>) -> Vec<RelayEntry>
+{
+    act prepare {
+        let prepared = items
+    }
+    act finalize {
+        let polished = prepared
+    }
+    polished
+}
+
+pub fn compute_entry(input: str) -> Result<RelaySummary, Corrupt>
+    fails { Corrupt }
+{
+    let prepared = compute(count)
+    prepared
+}

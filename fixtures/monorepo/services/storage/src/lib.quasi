@@ -1,0 +1,12 @@
+// src/lib.quasi — the storage package's public surface (re-exports)
+//
+// Generated dogfood module tree; syntax per docs/10-pseudocode.md.
+pub use storage.flow
+pub use storage.engine
+pub use storage.core
+pub use storage.surface
+pub use storage.pipeline
+pub use storage.storage
+pub use storage.views
+pub use storage.rules
+pub use storage.policy

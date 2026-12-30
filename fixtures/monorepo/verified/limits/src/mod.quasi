@@ -1,0 +1,10 @@
+// src/limits/mod.quasi — module surface for limits (what `use limits` exposes)
+use limits.flow
+use limits.engine
+use limits.core
+use limits.surface
+use limits.pipeline
+use limits.storage
+use limits.views
+use limits.rules
+use limits.policy

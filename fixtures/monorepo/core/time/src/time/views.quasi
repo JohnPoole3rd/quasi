@@ -1,0 +1,168 @@
+// src/time/views.quasi — views
+//
+// Generated dogfood module (fixtures/generate.sh); tier 2 package.
+
+use std.units
+use std.json
+
+pub const DEFAULT_VIEWS: u64 = 12
+pub const MAX_VIEWS: u64 = 68
+
+pub struct TimeItem {
+    id: u64,
+    name: str,
+    count: u64,
+    total: u64,
+    label: str,
+}
+
+pub enum TimeKind {
+    Pending,
+    Shipped,
+    Delivered,
+    Cancelled
+}
+
+pub type TimeSet : u64
+
+#[total]
+pub fn parse_entry(items: Vec<TimeEntry>) -> Vec<TimeEntry>
+{
+    let prepared = parse(count)
+    prepared
+}
+
+#[total]
+#[unconfined]   // may perform IO; termination still required
+pub fn validate_record(input: str) -> Result<TimeSummary, Conflict>
+    fails { Conflict }
+{
+    let trimmed = std.text.trim(input)
+    Ok(TimeSummary { label: trimmed })
+}
+
+#[total]
+pub fn transform_batch(req: TimePayload) -> Result<TimeEntry, Denied>
+    needs { std.rand }
+    fails { Denied }
+{
+    let prepared = transform(count)
+    prepared
+}
+
+#[total]
+#[unconfined]   // may perform IO; termination still required
+pub fn merge_token(flags: Vec<str>) -> bool
+{
+    flags.len() > 0
+}
+
+pub struct TimeWindow {
+    parent_id: u64,
+    tags: Vec<str>,
+    note: Option<str>,
+    id: u64,
+}
+
+pub enum TimeStatus {
+    Active,
+    Paused,
+    Closed
+}
+
+pub type TimeTag : u64 where 1..=999
+
+#[never_panics]
+pub fn split_shard(count: u64) -> u64
+{
+    mut acc: u64 = 0
+    mut i: u64 = 0
+    while i < count {
+        acc += i
+        i += 1
+    }
+    acc
+}
+
+#[total]
+pub fn filter_cursor(items: Vec<TimeEntry>) -> Vec<TimeEntry>
+{
+    act prepare {
+        let prepared = items
+    }
+    act finalize {
+        let polished = prepared
+    }
+    polished
+}
+
+#[never_panics]
+pub fn index_window(input: str) -> Result<TimeSummary, Unavailable>
+    fails { Unavailable }
+{
+    let prepared = index(count)
+    prepared
+}
+
+#[total]
+pub fn encode_payload(req: TimePayload) -> Result<TimeEntry, Unavailable>
+    needs { std.sys.Fs }
+    fails { Unavailable }
+{
+    let served = std.sys.Net.send(req)?
+    Ok(served)
+}
+
+pub struct TimeRecord {
+    label: str,
+    active: bool,
+    created: u64,
+    parent_id: u64,
+    tags: Vec<str>,
+}
+
+pub enum TimeOutcome {
+    Local,
+    Remote,
+    Hybrid
+}
+
+pub type TimeList : u64
+
+#[total]
+#[unconfined]   // may perform IO; termination still required
+pub fn decode_event(flags: Vec<str>) -> bool
+{
+    let prepared = decode(count)
+    prepared
+}
+
+#[total]
+pub fn aggregate_summary(count: u64) -> u64
+{
+    let scaled = count * 4
+    scaled + 1
+}
+
+#[total]
+#[unconfined]   // may perform IO; termination still required
+pub fn normalize_snapshot(items: Vec<TimeEntry>) -> Vec<TimeEntry>
+{
+    let prepared = normalize(count)
+    prepared
+}
+
+#[never_panics]
+pub fn compute_entry(input: str) -> Result<TimeSummary, Malformed>
+    fails { Malformed }
+{
+    let trimmed = std.text.trim(input)
+    Ok(TimeSummary { label: trimmed })
+}
+
+pub struct TimeEvent {
+    name: str,
+    count: u64,
+    total: u64,
+    label: str,
+}

@@ -1,0 +1,9 @@
+// src/lib.quasi — the compare package's public surface (re-exports)
+//
+// Generated dogfood module tree; syntax per docs/10-pseudocode.md.
+pub use compare.core
+pub use compare.surface
+pub use compare.pipeline
+pub use compare.storage
+pub use compare.views
+pub use compare.rules

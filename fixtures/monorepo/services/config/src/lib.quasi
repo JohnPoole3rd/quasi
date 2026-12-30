@@ -1,0 +1,10 @@
+// src/lib.quasi — the config package's public surface (re-exports)
+//
+// Generated dogfood module tree; syntax per docs/10-pseudocode.md.
+pub use config.surface
+pub use config.pipeline
+pub use config.storage
+pub use config.views
+pub use config.rules
+pub use config.policy
+pub use config.steps

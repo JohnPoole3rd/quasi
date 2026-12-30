@@ -1,0 +1,12 @@
+// src/lib.quasi — the discounts package's public surface (re-exports)
+//
+// Generated dogfood module tree; syntax per docs/10-pseudocode.md.
+pub use discounts.flow
+pub use discounts.engine
+pub use discounts.core
+pub use discounts.surface
+pub use discounts.pipeline
+pub use discounts.storage
+pub use discounts.views
+pub use discounts.rules
+pub use discounts.policy

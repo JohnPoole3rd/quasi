@@ -1,0 +1,9 @@
+# package.quasi — sensor (edge group, tier 3)
+# Synthetic dogfood package; regenerate with fixtures/generate.sh.
+name    = "sensor"
+version = "0.5.4"
+quasi   = "1.0"            # toolchain pin — the language version targeted
+
+[deps]
+std     = "1.0"            # std ships with the toolchain; pinned like any dep
+ordering = "0.0.5"

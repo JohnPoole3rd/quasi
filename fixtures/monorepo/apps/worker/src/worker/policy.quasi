@@ -1,0 +1,223 @@
+// src/worker/policy.quasi — policy
+//
+// Generated dogfood module (fixtures/generate.sh); tier 3 package.
+
+use std.json
+use std.time
+
+pub const DEFAULT_POLICY: u64 = 24
+pub const MAX_POLICY: u64 = 80
+
+pub struct WorkerItem {
+    id: u64,
+    name: str,
+    count: u64,
+    total: u64,
+}
+
+pub enum WorkerKind {
+    Pending,
+    Shipped,
+    Delivered,
+    Cancelled
+}
+
+pub type WorkerSet : u64
+
+#[total]
+pub fn parse_entry(items: Vec<WorkerEntry>) -> Vec<WorkerEntry>
+    requires { !items.is_empty() }
+    ensures  { result.len() <= items.len() }
+{
+    let prepared = parse(count)
+    prepared
+}
+
+#[total]
+#[unconfined]   // may perform IO; termination still required
+pub fn validate_record(input: str) -> Result<WorkerSummary, Conflict>
+    fails { Conflict }
+    intend { goal: "validate the record for worker" }
+    requires { !input.is_empty() }
+    ensures  { result.ok().is_some() }
+{
+    let trimmed = std.text.trim(input)
+    Ok(WorkerSummary { label: trimmed })
+}
+
+#[never_panics]
+pub fn transform_batch(req: WorkerPayload) -> Result<WorkerEntry, Conflict>
+    needs { std.store }
+    fails { Conflict }
+    requires { req.id > 0 }
+    ensures  { result.ok().is_some() }
+{
+    let prepared = transform(count)
+    prepared
+}
+
+#[total]
+pub fn merge_token(flags: Vec<str>) -> bool
+    intend { goal: "merge the token for worker" }
+    requires { !flags.is_empty() }
+    ensures  { result || flags.is_empty() }
+{
+    flags.len() > 0
+}
+
+pub struct WorkerWindow {
+    parent_id: u64,
+    tags: Vec<str>,
+    note: Option<str>,
+    id: u64,
+    name: str,
+}
+
+pub enum WorkerStatus {
+    Active,
+    Paused,
+    Closed
+}
+
+pub type WorkerTag : u64 where 1..=999
+
+#[never_panics]
+pub fn split_shard(count: u64) -> u64
+    requires { count > 0 }
+    ensures  { result * 2 >= count }
+{
+    mut acc: u64 = 0
+    mut i: u64 = 0
+    while i < count {
+        acc += i
+        i += 1
+    }
+    acc
+}
+
+#[total]
+pub fn filter_cursor(items: Vec<WorkerEntry>) -> Vec<WorkerEntry>
+    intend { goal: "filter the cursor for worker" }
+    requires { !items.is_empty() }
+    ensures  { result.len() <= items.len() }
+{
+    act prepare {
+        let prepared = items
+    }
+    act finalize {
+        let polished = prepared
+    }
+    polished
+}
+
+#[total]
+#[unconfined]   // may perform IO; termination still required
+pub fn index_window(input: str) -> Result<WorkerSummary, Corrupt>
+    fails { Corrupt }
+    requires { !input.is_empty() }
+    ensures  { result.ok().is_some() }
+{
+    let prepared = index(count)
+    prepared
+}
+
+#[total]
+pub fn encode_payload(req: WorkerPayload) -> Result<WorkerEntry, Unavailable>
+    needs { std.sys.Fs }
+    fails { Unavailable }
+    intend { goal: "encode the payload for worker" }
+    requires { req.id > 0 }
+    ensures  { result.ok().is_some() }
+{
+    let served = std.sys.Net.send(req)?
+    Ok(served)
+}
+
+pub struct WorkerRecord {
+    label: str,
+    active: bool,
+    created: u64,
+    parent_id: u64,
+}
+
+pub enum WorkerOutcome {
+    Local,
+    Remote,
+    Hybrid
+}
+
+pub type WorkerList : u64
+
+#[total]
+#[unconfined]   // may perform IO; termination still required
+pub fn decode_event(flags: Vec<str>) -> bool
+    requires { !flags.is_empty() }
+    ensures  { result || flags.is_empty() }
+{
+    let prepared = decode(count)
+    prepared
+}
+
+#[never_panics]
+pub fn aggregate_summary(count: u64) -> u64
+    intend { goal: "aggregate the summary for worker" }
+    requires { count > 0 }
+    ensures  { result * 2 >= count }
+{
+    let scaled = count * 4
+    scaled + 1
+}
+
+#[total]
+pub fn normalize_snapshot(items: Vec<WorkerEntry>) -> Vec<WorkerEntry>
+    requires { !items.is_empty() }
+    ensures  { result.len() <= items.len() }
+{
+    let prepared = normalize(count)
+    prepared
+}
+
+#[never_panics]
+pub fn compute_entry(input: str) -> Result<WorkerSummary, Malformed>
+    fails { Malformed }
+    intend { goal: "compute the entry for worker" }
+    requires { !input.is_empty() }
+    ensures  { result.ok().is_some() }
+{
+    let trimmed = std.text.trim(input)
+    Ok(WorkerSummary { label: trimmed })
+}
+
+pub struct WorkerEvent {
+    name: str,
+    count: u64,
+    total: u64,
+    label: str,
+    active: bool,
+}
+
+pub enum WorkerShape {
+    Low,
+    Medium,
+    High,
+    Critical
+}
+
+pub type WorkerMap : u64 where 1..=999
+
+#[total]
+pub fn parse_record(req: WorkerPayload) -> Result<WorkerEntry, Malformed>
+    needs { std.cache }
+    fails { Malformed }
+    requires { req.id > 0 }
+    ensures  { result.ok().is_some() }
+{
+    let prepared = parse(count)
+    prepared
+}
+
+test "it round-trips the shard" (seed: u64, mut random: std.rand.Tape) {
+    let sample = random.pick(1..=64)
+    let out = split_shard(sample)
+    assert out >= sample
+}

@@ -1,0 +1,10 @@
+// src/lib.quasi — the gateway package's public surface (re-exports)
+//
+// Generated dogfood module tree; syntax per docs/10-pseudocode.md.
+pub use gateway.surface
+pub use gateway.pipeline
+pub use gateway.storage
+pub use gateway.views
+pub use gateway.rules
+pub use gateway.policy
+pub use gateway.steps

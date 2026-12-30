@@ -1,0 +1,7 @@
+// src/admin/mod.quasi — module surface for admin (what `use admin` exposes)
+use admin.rules
+use admin.policy
+use admin.steps
+use admin.flow
+use admin.engine
+use admin.core

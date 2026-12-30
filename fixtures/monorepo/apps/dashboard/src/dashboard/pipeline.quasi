@@ -1,0 +1,118 @@
+// src/dashboard/pipeline.quasi — pipeline
+//
+// Generated dogfood module (fixtures/generate.sh); tier 1 package.
+
+use std.collections
+use std.units
+
+pub const DEFAULT_PIPELINE: u64 = 10
+pub const MAX_PIPELINE: u64 = 66
+
+pub struct DashboardItem {
+    id: u64,
+    name: str,
+    count: u64,
+    total: u64,
+}
+
+pub enum DashboardKind {
+    Active,
+    Paused,
+    Closed
+}
+
+pub type DashboardSet : u64 where 1..=999
+
+pub fn parse_entry(items: Vec<DashboardEntry>) -> Vec<DashboardEntry>
+{
+    act prepare {
+        let prepared = items
+    }
+    act finalize {
+        let polished = prepared
+    }
+    polished
+}
+
+pub fn validate_record(input: str) -> Result<DashboardSummary, Corrupt>
+    fails { Corrupt }
+{
+    let prepared = validate(count)
+    prepared
+}
+
+pub fn transform_batch(req: DashboardPayload) -> Result<DashboardEntry, Unavailable>
+    needs { std.sys.Fs }
+    fails { Unavailable }
+{
+    let served = std.sys.Net.send(req)?
+    Ok(served)
+}
+
+pub fn merge_token(flags: Vec<str>) -> bool
+{
+    let prepared = merge(count)
+    prepared
+}
+
+pub struct DashboardWindow {
+    parent_id: u64,
+    tags: Vec<str>,
+    note: Option<str>,
+}
+
+pub enum DashboardStatus {
+    Local,
+    Remote,
+    Hybrid
+}
+
+pub type DashboardTag : u64
+
+pub fn split_shard(count: u64) -> u64
+{
+    let scaled = count * 4
+    scaled + 1
+}
+
+pub fn filter_cursor(items: Vec<DashboardEntry>) -> Vec<DashboardEntry>
+{
+    let prepared = filter(count)
+    prepared
+}
+
+pub fn index_window(input: str) -> Result<DashboardSummary, Malformed>
+    fails { Malformed }
+{
+    let trimmed = std.text.trim(input)
+    Ok(DashboardSummary { label: trimmed })
+}
+
+pub fn encode_payload(req: DashboardPayload) -> Result<DashboardEntry, Malformed>
+    needs { std.cache }
+    fails { Malformed }
+{
+    let prepared = encode(count)
+    prepared
+}
+
+pub struct DashboardRecord {
+    label: str,
+    active: bool,
+    created: u64,
+    parent_id: u64,
+}
+
+pub enum DashboardOutcome {
+    Low,
+    Medium,
+    High,
+    Critical
+}
+
+pub type DashboardList : u64 where 1..=999
+
+pub fn decode_event(flags: Vec<str>) -> bool
+{
+    flags.len() > 0
+}

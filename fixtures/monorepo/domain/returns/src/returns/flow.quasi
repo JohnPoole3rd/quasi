@@ -1,0 +1,197 @@
+// src/returns/flow.quasi — flow
+//
+// Generated dogfood module (fixtures/generate.sh); tier 3 package.
+
+use std.time
+use std.text
+
+pub const DEFAULT_FLOW: u64 = 16
+pub const MAX_FLOW: u64 = 72
+
+pub struct ReturnsItem {
+    id: u64,
+    name: str,
+    count: u64,
+    total: u64,
+    label: str,
+}
+
+pub enum ReturnsKind {
+    Pending,
+    Shipped,
+    Delivered,
+    Cancelled
+}
+
+pub type ReturnsSet : u64
+
+#[total]
+pub fn parse_entry(items: Vec<ReturnsEntry>) -> Vec<ReturnsEntry>
+    requires { !items.is_empty() }
+    ensures  { result.len() <= items.len() }
+{
+    let prepared = parse(count)
+    prepared
+}
+
+#[total]
+#[unconfined]   // may perform IO; termination still required
+pub fn validate_record(input: str) -> Result<ReturnsSummary, Conflict>
+    fails { Conflict }
+    intend { goal: "validate the record for returns" }
+    requires { !input.is_empty() }
+    ensures  { result.ok().is_some() }
+{
+    let trimmed = std.text.trim(input)
+    Ok(ReturnsSummary { label: trimmed })
+}
+
+#[total]
+pub fn transform_batch(req: ReturnsPayload) -> Result<ReturnsEntry, Denied>
+    needs { std.rand }
+    fails { Denied }
+    requires { req.id > 0 }
+    ensures  { result.ok().is_some() }
+{
+    let prepared = transform(count)
+    prepared
+}
+
+#[total]
+#[unconfined]   // may perform IO; termination still required
+pub fn merge_token(flags: Vec<str>) -> bool
+    intend { goal: "merge the token for returns" }
+    requires { !flags.is_empty() }
+    ensures  { result || flags.is_empty() }
+{
+    flags.len() > 0
+}
+
+pub struct ReturnsWindow {
+    parent_id: u64,
+    tags: Vec<str>,
+    note: Option<str>,
+    id: u64,
+}
+
+pub enum ReturnsStatus {
+    Active,
+    Paused,
+    Closed
+}
+
+pub type ReturnsTag : u64 where 1..=999
+
+#[never_panics]
+pub fn split_shard(count: u64) -> u64
+    requires { count > 0 }
+    ensures  { result * 2 >= count }
+{
+    mut acc: u64 = 0
+    mut i: u64 = 0
+    while i < count {
+        acc += i
+        i += 1
+    }
+    acc
+}
+
+#[total]
+pub fn filter_cursor(items: Vec<ReturnsEntry>) -> Vec<ReturnsEntry>
+    intend { goal: "filter the cursor for returns" }
+    requires { !items.is_empty() }
+    ensures  { result.len() <= items.len() }
+{
+    act prepare {
+        let prepared = items
+    }
+    act finalize {
+        let polished = prepared
+    }
+    polished
+}
+
+#[never_panics]
+pub fn index_window(input: str) -> Result<ReturnsSummary, Unavailable>
+    fails { Unavailable }
+    requires { !input.is_empty() }
+    ensures  { result.ok().is_some() }
+{
+    let prepared = index(count)
+    prepared
+}
+
+#[total]
+pub fn encode_payload(req: ReturnsPayload) -> Result<ReturnsEntry, Unavailable>
+    needs { std.sys.Fs }
+    fails { Unavailable }
+    intend { goal: "encode the payload for returns" }
+    requires { req.id > 0 }
+    ensures  { result.ok().is_some() }
+{
+    let served = std.sys.Net.send(req)?
+    Ok(served)
+}
+
+pub struct ReturnsRecord {
+    label: str,
+    active: bool,
+    created: u64,
+    parent_id: u64,
+    tags: Vec<str>,
+}
+
+pub enum ReturnsOutcome {
+    Local,
+    Remote,
+    Hybrid
+}
+
+pub type ReturnsList : u64
+
+#[total]
+#[unconfined]   // may perform IO; termination still required
+pub fn decode_event(flags: Vec<str>) -> bool
+    requires { !flags.is_empty() }
+    ensures  { result || flags.is_empty() }
+{
+    let prepared = decode(count)
+    prepared
+}
+
+#[total]
+pub fn aggregate_summary(count: u64) -> u64
+    intend { goal: "aggregate the summary for returns" }
+    requires { count > 0 }
+    ensures  { result * 2 >= count }
+{
+    let scaled = count * 4
+    scaled + 1
+}
+
+#[total]
+#[unconfined]   // may perform IO; termination still required
+pub fn normalize_snapshot(items: Vec<ReturnsEntry>) -> Vec<ReturnsEntry>
+    requires { !items.is_empty() }
+    ensures  { result.len() <= items.len() }
+{
+    let prepared = normalize(count)
+    prepared
+}
+
+#[never_panics]
+pub fn compute_entry(input: str) -> Result<ReturnsSummary, Malformed>
+    fails { Malformed }
+    intend { goal: "compute the entry for returns" }
+    requires { !input.is_empty() }
+    ensures  { result.ok().is_some() }
+{
+    let trimmed = std.text.trim(input)
+    Ok(ReturnsSummary { label: trimmed })
+}
+
+test "it round-trips the entry" (seed: u64, mut random: std.rand.Tape) {
+    let sample = random.pick(1..=64)
+    let out = parse_entry(sample)
+    assert out >= sample
+}

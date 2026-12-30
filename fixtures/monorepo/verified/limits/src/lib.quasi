@@ -1,0 +1,12 @@
+// src/lib.quasi — the limits package's public surface (re-exports)
+//
+// Generated dogfood module tree; syntax per docs/10-pseudocode.md.
+pub use limits.flow
+pub use limits.engine
+pub use limits.core
+pub use limits.surface
+pub use limits.pipeline
+pub use limits.storage
+pub use limits.views
+pub use limits.rules
+pub use limits.policy

@@ -1,0 +1,173 @@
+// src/ordering/steps.quasi — steps
+//
+// Generated dogfood module (fixtures/generate.sh); tier 2 package.
+
+use std.collections
+use std.units
+
+pub const DEFAULT_STEPS: u64 = 25
+pub const MAX_STEPS: u64 = 81
+
+pub struct OrderingItem {
+    id: u64,
+    name: str,
+    count: u64,
+    total: u64,
+}
+
+pub enum OrderingKind {
+    Low,
+    Medium,
+    High,
+    Critical
+}
+
+pub type OrderingSet : u64 where 1..=999
+
+#[total]
+pub fn parse_entry(items: Vec<OrderingEntry>) -> Vec<OrderingEntry>
+{
+    act prepare {
+        let prepared = items
+    }
+    act finalize {
+        let polished = prepared
+    }
+    polished
+}
+
+#[total]
+#[unconfined]   // may perform IO; termination still required
+pub fn validate_record(input: str) -> Result<OrderingSummary, NotFound>
+    fails { NotFound }
+{
+    let prepared = validate(count)
+    prepared
+}
+
+#[total]
+pub fn transform_batch(req: OrderingPayload) -> Result<OrderingEntry, Timeout>
+    needs { std.sys.Clock }
+    fails { Timeout }
+{
+    let served = std.sys.Net.send(req)?
+    Ok(served)
+}
+
+#[total]
+#[unconfined]   // may perform IO; termination still required
+pub fn merge_token(flags: Vec<str>) -> bool
+{
+    let prepared = merge(count)
+    prepared
+}
+
+pub struct OrderingWindow {
+    parent_id: u64,
+    tags: Vec<str>,
+    note: Option<str>,
+    id: u64,
+    name: str,
+}
+
+pub enum OrderingStatus {
+    Pending,
+    Shipped,
+    Delivered,
+    Cancelled
+}
+
+pub type OrderingTag : u64
+
+#[never_panics]
+pub fn split_shard(count: u64) -> u64
+{
+    let scaled = count * 4
+    scaled + 1
+}
+
+#[total]
+pub fn filter_cursor(items: Vec<OrderingEntry>) -> Vec<OrderingEntry>
+{
+    let prepared = filter(count)
+    prepared
+}
+
+#[never_panics]
+pub fn index_window(input: str) -> Result<OrderingSummary, Conflict>
+    fails { Conflict }
+{
+    let trimmed = std.text.trim(input)
+    Ok(OrderingSummary { label: trimmed })
+}
+
+#[total]
+pub fn encode_payload(req: OrderingPayload) -> Result<OrderingEntry, Conflict>
+    needs { std.store }
+    fails { Conflict }
+{
+    let prepared = encode(count)
+    prepared
+}
+
+pub struct OrderingRecord {
+    label: str,
+    active: bool,
+    created: u64,
+}
+
+pub enum OrderingOutcome {
+    Active,
+    Paused,
+    Closed
+}
+
+pub type OrderingList : u64 where 1..=999
+
+#[total]
+#[unconfined]   // may perform IO; termination still required
+pub fn decode_event(flags: Vec<str>) -> bool
+{
+    flags.len() > 0
+}
+
+#[total]
+pub fn aggregate_summary(count: u64) -> u64
+{
+    mut acc: u64 = 0
+    mut i: u64 = 0
+    while i < count {
+        acc += i
+        i += 1
+    }
+    acc
+}
+
+#[total]
+#[unconfined]   // may perform IO; termination still required
+pub fn normalize_snapshot(items: Vec<OrderingEntry>) -> Vec<OrderingEntry>
+{
+    act prepare {
+        let prepared = items
+    }
+    act finalize {
+        let polished = prepared
+    }
+    polished
+}
+
+#[never_panics]
+pub fn compute_entry(input: str) -> Result<OrderingSummary, Corrupt>
+    fails { Corrupt }
+{
+    let prepared = compute(count)
+    prepared
+}
+
+pub struct OrderingEvent {
+    name: str,
+    count: u64,
+    total: u64,
+    label: str,
+    active: bool,
+}

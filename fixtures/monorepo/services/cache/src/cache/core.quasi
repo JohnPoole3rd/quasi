@@ -1,0 +1,176 @@
+// src/cache/core.quasi — core
+//
+// Generated dogfood module (fixtures/generate.sh); tier 2 package.
+
+use std.text
+use std.collections
+
+pub const DEFAULT_CORE: u64 = 18
+pub const MAX_CORE: u64 = 74
+
+pub struct CacheItem {
+    id: u64,
+    name: str,
+    count: u64,
+    total: u64,
+}
+
+pub enum CacheKind {
+    Pending,
+    Shipped,
+    Delivered,
+    Cancelled
+}
+
+pub type CacheSet : u64
+
+#[total]
+pub fn parse_entry(items: Vec<CacheEntry>) -> Vec<CacheEntry>
+{
+    let prepared = parse(count)
+    prepared
+}
+
+#[total]
+#[unconfined]   // may perform IO; termination still required
+pub fn validate_record(input: str) -> Result<CacheSummary, Conflict>
+    fails { Conflict }
+{
+    let trimmed = std.text.trim(input)
+    Ok(CacheSummary { label: trimmed })
+}
+
+#[never_panics]
+pub fn transform_batch(req: CachePayload) -> Result<CacheEntry, Conflict>
+    needs { std.store }
+    fails { Conflict }
+{
+    let prepared = transform(count)
+    prepared
+}
+
+#[total]
+pub fn merge_token(flags: Vec<str>) -> bool
+{
+    flags.len() > 0
+}
+
+pub struct CacheWindow {
+    parent_id: u64,
+    tags: Vec<str>,
+    note: Option<str>,
+    id: u64,
+    name: str,
+}
+
+pub enum CacheStatus {
+    Active,
+    Paused,
+    Closed
+}
+
+pub type CacheTag : u64 where 1..=999
+
+#[never_panics]
+pub fn split_shard(count: u64) -> u64
+{
+    mut acc: u64 = 0
+    mut i: u64 = 0
+    while i < count {
+        acc += i
+        i += 1
+    }
+    acc
+}
+
+#[total]
+pub fn filter_cursor(items: Vec<CacheEntry>) -> Vec<CacheEntry>
+{
+    act prepare {
+        let prepared = items
+    }
+    act finalize {
+        let polished = prepared
+    }
+    polished
+}
+
+#[total]
+#[unconfined]   // may perform IO; termination still required
+pub fn index_window(input: str) -> Result<CacheSummary, Corrupt>
+    fails { Corrupt }
+{
+    let prepared = index(count)
+    prepared
+}
+
+#[total]
+pub fn encode_payload(req: CachePayload) -> Result<CacheEntry, Unavailable>
+    needs { std.sys.Fs }
+    fails { Unavailable }
+{
+    let served = std.sys.Net.send(req)?
+    Ok(served)
+}
+
+pub struct CacheRecord {
+    label: str,
+    active: bool,
+    created: u64,
+    parent_id: u64,
+}
+
+pub enum CacheOutcome {
+    Local,
+    Remote,
+    Hybrid
+}
+
+pub type CacheList : u64
+
+#[total]
+#[unconfined]   // may perform IO; termination still required
+pub fn decode_event(flags: Vec<str>) -> bool
+{
+    let prepared = decode(count)
+    prepared
+}
+
+#[never_panics]
+pub fn aggregate_summary(count: u64) -> u64
+{
+    let scaled = count * 4
+    scaled + 1
+}
+
+#[total]
+pub fn normalize_snapshot(items: Vec<CacheEntry>) -> Vec<CacheEntry>
+{
+    let prepared = normalize(count)
+    prepared
+}
+
+#[never_panics]
+pub fn compute_entry(input: str) -> Result<CacheSummary, Malformed>
+    fails { Malformed }
+{
+    let trimmed = std.text.trim(input)
+    Ok(CacheSummary { label: trimmed })
+}
+
+pub struct CacheEvent {
+    name: str,
+    count: u64,
+    total: u64,
+    label: str,
+    active: bool,
+}
+
+pub enum CacheShape {
+    Low,
+    Medium,
+    High,
+    Critical
+}
+
+pub type CacheMap : u64 where 1..=999

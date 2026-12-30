@@ -1,0 +1,178 @@
+// src/units/steps.quasi — steps
+//
+// Generated dogfood module (fixtures/generate.sh); tier 2 package.
+
+use std.collections
+use std.units
+
+pub const DEFAULT_STEPS: u64 = 15
+pub const MAX_STEPS: u64 = 71
+
+pub struct UnitsItem {
+    id: u64,
+    name: str,
+    count: u64,
+    total: u64,
+}
+
+pub enum UnitsKind {
+    Active,
+    Paused,
+    Closed
+}
+
+pub type UnitsSet : u64 where 1..=999
+
+#[never_panics]
+pub fn parse_entry(items: Vec<UnitsEntry>) -> Vec<UnitsEntry>
+{
+    act prepare {
+        let prepared = items
+    }
+    act finalize {
+        let polished = prepared
+    }
+    polished
+}
+
+#[total]
+pub fn validate_record(input: str) -> Result<UnitsSummary, Corrupt>
+    fails { Corrupt }
+{
+    let prepared = validate(count)
+    prepared
+}
+
+#[never_panics]
+pub fn transform_batch(req: UnitsPayload) -> Result<UnitsEntry, Unavailable>
+    needs { std.sys.Fs }
+    fails { Unavailable }
+{
+    let served = std.sys.Net.send(req)?
+    Ok(served)
+}
+
+#[total]
+pub fn merge_token(flags: Vec<str>) -> bool
+{
+    let prepared = merge(count)
+    prepared
+}
+
+pub struct UnitsWindow {
+    parent_id: u64,
+    tags: Vec<str>,
+    note: Option<str>,
+}
+
+pub enum UnitsStatus {
+    Local,
+    Remote,
+    Hybrid
+}
+
+pub type UnitsTag : u64
+
+#[total]
+pub fn split_shard(count: u64) -> u64
+{
+    let scaled = count * 4
+    scaled + 1
+}
+
+#[total]
+pub fn filter_cursor(items: Vec<UnitsEntry>) -> Vec<UnitsEntry>
+{
+    let prepared = filter(count)
+    prepared
+}
+
+#[total]
+#[unconfined]   // may perform IO; termination still required
+pub fn index_window(input: str) -> Result<UnitsSummary, Malformed>
+    fails { Malformed }
+{
+    let trimmed = std.text.trim(input)
+    Ok(UnitsSummary { label: trimmed })
+}
+
+#[never_panics]
+pub fn encode_payload(req: UnitsPayload) -> Result<UnitsEntry, Malformed>
+    needs { std.cache }
+    fails { Malformed }
+{
+    let prepared = encode(count)
+    prepared
+}
+
+pub struct UnitsRecord {
+    label: str,
+    active: bool,
+    created: u64,
+    parent_id: u64,
+}
+
+pub enum UnitsOutcome {
+    Low,
+    Medium,
+    High,
+    Critical
+}
+
+pub type UnitsList : u64 where 1..=999
+
+#[total]
+pub fn decode_event(flags: Vec<str>) -> bool
+{
+    flags.len() > 0
+}
+
+#[never_panics]
+pub fn aggregate_summary(count: u64) -> u64
+{
+    mut acc: u64 = 0
+    mut i: u64 = 0
+    while i < count {
+        acc += i
+        i += 1
+    }
+    acc
+}
+
+#[total]
+pub fn normalize_snapshot(items: Vec<UnitsEntry>) -> Vec<UnitsEntry>
+{
+    act prepare {
+        let prepared = items
+    }
+    act finalize {
+        let polished = prepared
+    }
+    polished
+}
+
+#[total]
+#[unconfined]   // may perform IO; termination still required
+pub fn compute_entry(input: str) -> Result<UnitsSummary, Timeout>
+    fails { Timeout }
+{
+    let prepared = compute(count)
+    prepared
+}
+
+pub struct UnitsEvent {
+    name: str,
+    count: u64,
+    total: u64,
+    label: str,
+    active: bool,
+}
+
+pub enum UnitsShape {
+    Pending,
+    Shipped,
+    Delivered,
+    Cancelled
+}
+
+pub type UnitsMap : u64

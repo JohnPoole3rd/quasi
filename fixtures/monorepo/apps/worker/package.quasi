@@ -1,0 +1,9 @@
+# package.quasi — worker (apps group, tier 3)
+# Synthetic dogfood package; regenerate with fixtures/generate.sh.
+name    = "worker"
+version = "0.4.11"
+quasi   = "1.0"            # toolchain pin — the language version targeted
+
+[deps]
+std     = "1.0"            # std ships with the toolchain; pinned like any dep
+time     = "0.0.4"

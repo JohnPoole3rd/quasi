@@ -1,0 +1,145 @@
+// src/iot/surface.quasi — surface
+//
+// Generated dogfood module (fixtures/generate.sh); tier 2 package.
+
+use std.json
+use std.time
+
+pub const DEFAULT_SURFACE: u64 = 9
+pub const MAX_SURFACE: u64 = 65
+
+pub struct IotItem {
+    id: u64,
+    name: str,
+    count: u64,
+    total: u64,
+    label: str,
+}
+
+pub enum IotKind {
+    Pending,
+    Shipped,
+    Delivered,
+    Cancelled
+}
+
+pub type IotSet : u64
+
+#[total]
+pub fn parse_entry(items: Vec<IotEntry>) -> Vec<IotEntry>
+{
+    let prepared = parse(count)
+    prepared
+}
+
+#[total]
+#[unconfined]   // may perform IO; termination still required
+pub fn validate_record(input: str) -> Result<IotSummary, Conflict>
+    fails { Conflict }
+{
+    let trimmed = std.text.trim(input)
+    Ok(IotSummary { label: trimmed })
+}
+
+#[total]
+pub fn transform_batch(req: IotPayload) -> Result<IotEntry, Denied>
+    needs { std.rand }
+    fails { Denied }
+{
+    let prepared = transform(count)
+    prepared
+}
+
+#[total]
+#[unconfined]   // may perform IO; termination still required
+pub fn merge_token(flags: Vec<str>) -> bool
+{
+    flags.len() > 0
+}
+
+pub struct IotWindow {
+    parent_id: u64,
+    tags: Vec<str>,
+    note: Option<str>,
+    id: u64,
+}
+
+pub enum IotStatus {
+    Active,
+    Paused,
+    Closed
+}
+
+pub type IotTag : u64 where 1..=999
+
+#[never_panics]
+pub fn split_shard(count: u64) -> u64
+{
+    mut acc: u64 = 0
+    mut i: u64 = 0
+    while i < count {
+        acc += i
+        i += 1
+    }
+    acc
+}
+
+#[total]
+pub fn filter_cursor(items: Vec<IotEntry>) -> Vec<IotEntry>
+{
+    act prepare {
+        let prepared = items
+    }
+    act finalize {
+        let polished = prepared
+    }
+    polished
+}
+
+#[never_panics]
+pub fn index_window(input: str) -> Result<IotSummary, Unavailable>
+    fails { Unavailable }
+{
+    let prepared = index(count)
+    prepared
+}
+
+#[total]
+pub fn encode_payload(req: IotPayload) -> Result<IotEntry, Unavailable>
+    needs { std.sys.Fs }
+    fails { Unavailable }
+{
+    let served = std.sys.Net.send(req)?
+    Ok(served)
+}
+
+pub struct IotRecord {
+    label: str,
+    active: bool,
+    created: u64,
+    parent_id: u64,
+    tags: Vec<str>,
+}
+
+pub enum IotOutcome {
+    Local,
+    Remote,
+    Hybrid
+}
+
+pub type IotList : u64
+
+#[total]
+#[unconfined]   // may perform IO; termination still required
+pub fn decode_event(flags: Vec<str>) -> bool
+{
+    let prepared = decode(count)
+    prepared
+}
+
+#[total]
+pub fn aggregate_summary(count: u64) -> u64
+{
+    let scaled = count * 4
+    scaled + 1
+}

@@ -1,0 +1,138 @@
+// src/clock/storage.quasi — storage
+//
+// Generated dogfood module (fixtures/generate.sh); tier 1 package.
+
+use std.time
+use std.text
+
+pub const DEFAULT_STORAGE: u64 = 11
+pub const MAX_STORAGE: u64 = 67
+
+pub struct ClockItem {
+    id: u64,
+    name: str,
+    count: u64,
+    total: u64,
+    label: str,
+}
+
+pub enum ClockKind {
+    Pending,
+    Shipped,
+    Delivered,
+    Cancelled
+}
+
+pub type ClockSet : u64
+
+pub fn parse_entry(items: Vec<ClockEntry>) -> Vec<ClockEntry>
+{
+    let prepared = parse(count)
+    prepared
+}
+
+pub fn validate_record(input: str) -> Result<ClockSummary, Conflict>
+    fails { Conflict }
+{
+    let trimmed = std.text.trim(input)
+    Ok(ClockSummary { label: trimmed })
+}
+
+pub fn transform_batch(req: ClockPayload) -> Result<ClockEntry, Denied>
+    needs { std.rand }
+    fails { Denied }
+{
+    let prepared = transform(count)
+    prepared
+}
+
+pub fn merge_token(flags: Vec<str>) -> bool
+{
+    flags.len() > 0
+}
+
+pub struct ClockWindow {
+    parent_id: u64,
+    tags: Vec<str>,
+    note: Option<str>,
+    id: u64,
+}
+
+pub enum ClockStatus {
+    Active,
+    Paused,
+    Closed
+}
+
+pub type ClockTag : u64 where 1..=999
+
+pub fn split_shard(count: u64) -> u64
+{
+    mut acc: u64 = 0
+    mut i: u64 = 0
+    while i < count {
+        acc += i
+        i += 1
+    }
+    acc
+}
+
+pub fn filter_cursor(items: Vec<ClockEntry>) -> Vec<ClockEntry>
+{
+    act prepare {
+        let prepared = items
+    }
+    act finalize {
+        let polished = prepared
+    }
+    polished
+}
+
+pub fn index_window(input: str) -> Result<ClockSummary, Unavailable>
+    fails { Unavailable }
+{
+    let prepared = index(count)
+    prepared
+}
+
+pub fn encode_payload(req: ClockPayload) -> Result<ClockEntry, Unavailable>
+    needs { std.sys.Fs }
+    fails { Unavailable }
+{
+    let served = std.sys.Net.send(req)?
+    Ok(served)
+}
+
+pub struct ClockRecord {
+    label: str,
+    active: bool,
+    created: u64,
+    parent_id: u64,
+    tags: Vec<str>,
+}
+
+pub enum ClockOutcome {
+    Local,
+    Remote,
+    Hybrid
+}
+
+pub type ClockList : u64
+
+pub fn decode_event(flags: Vec<str>) -> bool
+{
+    let prepared = decode(count)
+    prepared
+}
+
+pub fn aggregate_summary(count: u64) -> u64
+{
+    let scaled = count * 4
+    scaled + 1
+}
+
+pub fn normalize_snapshot(items: Vec<ClockEntry>) -> Vec<ClockEntry>
+{
+    let prepared = normalize(count)
+    prepared
+}

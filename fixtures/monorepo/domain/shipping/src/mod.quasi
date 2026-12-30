@@ -1,0 +1,10 @@
+// src/shipping/mod.quasi — module surface for shipping (what `use shipping` exposes)
+use shipping.storage
+use shipping.views
+use shipping.rules
+use shipping.policy
+use shipping.steps
+use shipping.flow
+use shipping.engine
+use shipping.core
+use shipping.surface

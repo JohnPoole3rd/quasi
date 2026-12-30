@@ -1,0 +1,9 @@
+// src/lib.quasi — the pagination package's public surface (re-exports)
+//
+// Generated dogfood module tree; syntax per docs/10-pseudocode.md.
+pub use pagination.core
+pub use pagination.surface
+pub use pagination.pipeline
+pub use pagination.storage
+pub use pagination.views
+pub use pagination.rules

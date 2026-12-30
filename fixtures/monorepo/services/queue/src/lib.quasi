@@ -1,0 +1,10 @@
+// src/lib.quasi — the queue package's public surface (re-exports)
+//
+// Generated dogfood module tree; syntax per docs/10-pseudocode.md.
+pub use queue.policy
+pub use queue.steps
+pub use queue.flow
+pub use queue.engine
+pub use queue.core
+pub use queue.surface
+pub use queue.pipeline

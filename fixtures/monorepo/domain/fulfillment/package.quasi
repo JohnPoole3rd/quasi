@@ -1,0 +1,9 @@
+# package.quasi — fulfillment (domain group, tier 2)
+# Synthetic dogfood package; regenerate with fixtures/generate.sh.
+name    = "fulfillment"
+version = "0.2.10"
+quasi   = "1.0"            # toolchain pin — the language version targeted
+
+[deps]
+std     = "1.0"            # std ships with the toolchain; pinned like any dep
+ids      = "0.0.2"

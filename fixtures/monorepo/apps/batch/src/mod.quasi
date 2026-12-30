@@ -1,0 +1,9 @@
+// src/batch/mod.quasi — module surface for batch (what `use batch` exposes)
+use batch.pipeline
+use batch.storage
+use batch.views
+use batch.rules
+use batch.policy
+use batch.steps
+use batch.flow
+use batch.engine

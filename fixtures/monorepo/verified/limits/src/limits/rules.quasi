@@ -1,0 +1,215 @@
+// src/limits/rules.quasi — rules
+//
+// Generated dogfood module (fixtures/generate.sh); tier 5 package.
+
+use std.text
+use std.collections
+
+pub const DEFAULT_RULES: u64 = 23
+pub const MAX_RULES: u64 = 79
+
+pub struct LimitsItem {
+    id: u64,
+    name: str,
+    count: u64,
+    total: u64,
+    label: str,
+    ghost bounded: { count >= 0 }        // vanishes at runtime
+}
+
+pub enum LimitsKind {
+    Local,
+    Remote,
+    Hybrid
+}
+
+pub type LimitsSet : u64
+
+#[total]
+#[unconfined]   // may perform IO; termination still required
+pub fn parse_entry(items: Vec<LimitsEntry>) -> Vec<LimitsEntry>
+    requires { !items.is_empty() }
+    ensures  { result.len() <= items.len() }
+{
+    let prepared = parse(count)
+    prepared
+}
+
+#[never_panics]
+pub fn validate_record(input: str) -> Result<LimitsSummary, Invalid>
+    fails { Invalid }
+    intend { goal: "validate the record for limits" }
+    requires { !input.is_empty() }
+    ensures  { result.ok().is_some() }
+{
+    let trimmed = std.text.trim(input)
+    Ok(LimitsSummary { label: trimmed })
+}
+
+#[total]
+pub fn transform_batch(req: LimitsPayload) -> Result<LimitsEntry, Invalid>
+    needs { std.sys.Net }
+    fails { Invalid }
+    requires { req.id > 0 }
+    ensures  { result.ok().is_some() }
+{
+    let prepared = transform(count)
+    prepared
+}
+
+#[never_panics]
+pub fn merge_token(flags: Vec<str>) -> bool
+    intend { goal: "merge the token for limits" }
+    requires { !flags.is_empty() }
+    ensures  { result || flags.is_empty() }
+{
+    flags.len() > 0
+}
+
+pub struct LimitsWindow {
+    parent_id: u64,
+    tags: Vec<str>,
+    note: Option<str>,
+    ghost bounded: { count >= 0 }        // vanishes at runtime
+}
+
+pub enum LimitsStatus {
+    Low,
+    Medium,
+    High,
+    Critical
+}
+
+pub type LimitsTag : u64 where 1..=999
+
+#[total]
+pub fn split_shard(count: u64) -> u64
+    requires { count > 0 }
+    ensures  { result * 2 >= count }
+{
+    mut acc: u64 = 0
+    mut i: u64 = 0
+    while i < count {
+        acc += i
+        i += 1
+    }
+    acc
+}
+
+#[total]
+#[unconfined]   // may perform IO; termination still required
+pub fn filter_cursor(items: Vec<LimitsEntry>) -> Vec<LimitsEntry>
+    intend { goal: "filter the cursor for limits" }
+    requires { !items.is_empty() }
+    ensures  { result.len() <= items.len() }
+{
+    act prepare {
+        let prepared = items
+    }
+    act finalize {
+        let polished = prepared
+    }
+    polished
+}
+
+#[total]
+pub fn index_window(input: str) -> Result<LimitsSummary, Timeout>
+    fails { Timeout }
+    requires { !input.is_empty() }
+    ensures  { result.ok().is_some() }
+{
+    let prepared = index(count)
+    prepared
+}
+
+#[total]
+#[unconfined]   // may perform IO; termination still required
+pub fn encode_payload(req: LimitsPayload) -> Result<LimitsEntry, Timeout>
+    needs { std.sys.Clock }
+    fails { Timeout }
+    intend { goal: "encode the payload for limits" }
+    requires { req.id > 0 }
+    ensures  { result.ok().is_some() }
+{
+    let served = std.sys.Net.send(req)?
+    Ok(served)
+}
+
+pub struct LimitsRecord {
+    label: str,
+    active: bool,
+    created: u64,
+    parent_id: u64,
+    tags: Vec<str>,
+    ghost bounded: { count >= 0 }        // vanishes at runtime
+}
+
+pub enum LimitsOutcome {
+    Pending,
+    Shipped,
+    Delivered,
+    Cancelled
+}
+
+pub type LimitsList : u64
+
+#[never_panics]
+pub fn decode_event(flags: Vec<str>) -> bool
+    requires { !flags.is_empty() }
+    ensures  { result || flags.is_empty() }
+{
+    let prepared = decode(count)
+    prepared
+}
+
+#[total]
+pub fn aggregate_summary(count: u64) -> u64
+    intend { goal: "aggregate the summary for limits" }
+    requires { count > 0 }
+    ensures  { result * 2 >= count }
+{
+    let scaled = count * 4
+    scaled + 1
+}
+
+#[never_panics]
+pub fn normalize_snapshot(items: Vec<LimitsEntry>) -> Vec<LimitsEntry>
+    requires { !items.is_empty() }
+    ensures  { result.len() <= items.len() }
+{
+    let prepared = normalize(count)
+    prepared
+}
+
+#[total]
+pub fn compute_entry(input: str) -> Result<LimitsSummary, Conflict>
+    fails { Conflict }
+    intend { goal: "compute the entry for limits" }
+    requires { !input.is_empty() }
+    ensures  { result.ok().is_some() }
+{
+    let trimmed = std.text.trim(input)
+    Ok(LimitsSummary { label: trimmed })
+}
+
+pub struct LimitsEvent {
+    name: str,
+    count: u64,
+    total: u64,
+    ghost bounded: { count >= 0 }        // vanishes at runtime
+}
+
+pub enum LimitsShape {
+    Active,
+    Paused,
+    Closed
+}
+
+pub type LimitsMap : u64 where 1..=999
+
+// model: bounded inputs 1..=64 — tier-4 model-check seam
+test "it round-trips the window" (seed: u64, mut random: std.rand.Tape) {
+    let sample = random.pick(1..=64)
+    let out = index_window(sample)
+    assert out >= 0
+}

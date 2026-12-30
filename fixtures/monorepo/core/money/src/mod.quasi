@@ -1,0 +1,11 @@
+// src/money/mod.quasi — module surface for money (what `use money` exposes)
+use money.views
+use money.rules
+use money.policy
+use money.steps
+use money.flow
+use money.engine
+use money.core
+use money.surface
+use money.pipeline
+use money.storage

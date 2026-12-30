@@ -1,0 +1,10 @@
+// src/lib.quasi — the validation package's public surface (re-exports)
+//
+// Generated dogfood module tree; syntax per docs/10-pseudocode.md.
+pub use validation.surface
+pub use validation.pipeline
+pub use validation.storage
+pub use validation.views
+pub use validation.rules
+pub use validation.policy
+pub use validation.steps

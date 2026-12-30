@@ -1,0 +1,9 @@
+# package.quasi — pipeline (apps group, tier 2)
+# Synthetic dogfood package; regenerate with fixtures/generate.sh.
+name    = "pipeline"
+version = "0.4.10"
+quasi   = "1.0"            # toolchain pin — the language version targeted
+
+[deps]
+std     = "1.0"            # std ships with the toolchain; pinned like any dep
+collections= "0.0.4"

@@ -1,0 +1,12 @@
+// src/lib.quasi — the time package's public surface (re-exports)
+//
+// Generated dogfood module tree; syntax per docs/10-pseudocode.md.
+pub use time.storage
+pub use time.views
+pub use time.rules
+pub use time.policy
+pub use time.steps
+pub use time.flow
+pub use time.engine
+pub use time.core
+pub use time.surface

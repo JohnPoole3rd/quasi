@@ -1,0 +1,12 @@
+// src/lib.quasi — the random package's public surface (re-exports)
+//
+// Generated dogfood module tree; syntax per docs/10-pseudocode.md.
+pub use random.storage
+pub use random.views
+pub use random.rules
+pub use random.policy
+pub use random.steps
+pub use random.flow
+pub use random.engine
+pub use random.core
+pub use random.surface

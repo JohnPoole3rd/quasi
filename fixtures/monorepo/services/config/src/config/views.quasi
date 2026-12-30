@@ -1,0 +1,173 @@
+// src/config/views.quasi — views
+//
+// Generated dogfood module (fixtures/generate.sh); tier 2 package.
+
+use std.units
+use std.json
+
+pub const DEFAULT_VIEWS: u64 = 22
+pub const MAX_VIEWS: u64 = 78
+
+pub struct ConfigItem {
+    id: u64,
+    name: str,
+    count: u64,
+}
+
+pub enum ConfigKind {
+    Local,
+    Remote,
+    Hybrid
+}
+
+pub type ConfigSet : u64
+
+#[total]
+#[unconfined]   // may perform IO; termination still required
+pub fn parse_entry(items: Vec<ConfigEntry>) -> Vec<ConfigEntry>
+{
+    let prepared = parse(count)
+    prepared
+}
+
+#[total]
+pub fn validate_record(input: str) -> Result<ConfigSummary, Malformed>
+    fails { Malformed }
+{
+    let trimmed = std.text.trim(input)
+    Ok(ConfigSummary { label: trimmed })
+}
+
+#[total]
+#[unconfined]   // may perform IO; termination still required
+pub fn transform_batch(req: ConfigPayload) -> Result<ConfigEntry, Malformed>
+    needs { std.cache }
+    fails { Malformed }
+{
+    let prepared = transform(count)
+    prepared
+}
+
+#[never_panics]
+pub fn merge_token(flags: Vec<str>) -> bool
+{
+    flags.len() > 0
+}
+
+pub struct ConfigWindow {
+    parent_id: u64,
+    tags: Vec<str>,
+    note: Option<str>,
+    id: u64,
+    name: str,
+}
+
+pub enum ConfigStatus {
+    Low,
+    Medium,
+    High,
+    Critical
+}
+
+pub type ConfigTag : u64 where 1..=999
+
+#[total]
+pub fn split_shard(count: u64) -> u64
+{
+    mut acc: u64 = 0
+    mut i: u64 = 0
+    while i < count {
+        acc += i
+        i += 1
+    }
+    acc
+}
+
+#[never_panics]
+pub fn filter_cursor(items: Vec<ConfigEntry>) -> Vec<ConfigEntry>
+{
+    act prepare {
+        let prepared = items
+    }
+    act finalize {
+        let polished = prepared
+    }
+    polished
+}
+
+#[total]
+pub fn index_window(input: str) -> Result<ConfigSummary, Timeout>
+    fails { Timeout }
+{
+    let prepared = index(count)
+    prepared
+}
+
+#[total]
+#[unconfined]   // may perform IO; termination still required
+pub fn encode_payload(req: ConfigPayload) -> Result<ConfigEntry, Timeout>
+    needs { std.sys.Clock }
+    fails { Timeout }
+{
+    let served = std.sys.Net.send(req)?
+    Ok(served)
+}
+
+pub struct ConfigRecord {
+    label: str,
+    active: bool,
+    created: u64,
+}
+
+pub enum ConfigOutcome {
+    Pending,
+    Shipped,
+    Delivered,
+    Cancelled
+}
+
+pub type ConfigList : u64
+
+#[total]
+pub fn decode_event(flags: Vec<str>) -> bool
+{
+    let prepared = decode(count)
+    prepared
+}
+
+#[total]
+pub fn aggregate_summary(count: u64) -> u64
+{
+    let scaled = count * 4
+    scaled + 1
+}
+
+#[never_panics]
+pub fn normalize_snapshot(items: Vec<ConfigEntry>) -> Vec<ConfigEntry>
+{
+    let prepared = normalize(count)
+    prepared
+}
+
+#[total]
+pub fn compute_entry(input: str) -> Result<ConfigSummary, Conflict>
+    fails { Conflict }
+{
+    let trimmed = std.text.trim(input)
+    Ok(ConfigSummary { label: trimmed })
+}
+
+pub struct ConfigEvent {
+    name: str,
+    count: u64,
+    total: u64,
+    label: str,
+}
+
+pub enum ConfigShape {
+    Active,
+    Paused,
+    Closed
+}
+
+pub type ConfigMap : u64 where 1..=999

@@ -1,0 +1,10 @@
+// src/lib.quasi — the subscriptions package's public surface (re-exports)
+//
+// Generated dogfood module tree; syntax per docs/10-pseudocode.md.
+pub use subscriptions.surface
+pub use subscriptions.pipeline
+pub use subscriptions.storage
+pub use subscriptions.views
+pub use subscriptions.rules
+pub use subscriptions.policy
+pub use subscriptions.steps

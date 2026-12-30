@@ -1,0 +1,143 @@
+// src/clock/policy.quasi — policy
+//
+// Generated dogfood module (fixtures/generate.sh); tier 1 package.
+
+use std.json
+use std.time
+
+pub const DEFAULT_POLICY: u64 = 14
+pub const MAX_POLICY: u64 = 70
+
+pub struct ClockItem {
+    id: u64,
+    name: str,
+    count: u64,
+    total: u64,
+    label: str,
+}
+
+pub enum ClockKind {
+    Low,
+    Medium,
+    High,
+    Critical
+}
+
+pub type ClockSet : u64 where 1..=999
+
+pub fn parse_entry(items: Vec<ClockEntry>) -> Vec<ClockEntry>
+{
+    act prepare {
+        let prepared = items
+    }
+    act finalize {
+        let polished = prepared
+    }
+    polished
+}
+
+pub fn validate_record(input: str) -> Result<ClockSummary, Timeout>
+    fails { Timeout }
+{
+    let prepared = validate(count)
+    prepared
+}
+
+pub fn transform_batch(req: ClockPayload) -> Result<ClockEntry, Timeout>
+    needs { std.sys.Clock }
+    fails { Timeout }
+{
+    let served = std.sys.Net.send(req)?
+    Ok(served)
+}
+
+pub fn merge_token(flags: Vec<str>) -> bool
+{
+    let prepared = merge(count)
+    prepared
+}
+
+pub struct ClockWindow {
+    parent_id: u64,
+    tags: Vec<str>,
+    note: Option<str>,
+}
+
+pub enum ClockStatus {
+    Pending,
+    Shipped,
+    Delivered,
+    Cancelled
+}
+
+pub type ClockTag : u64
+
+pub fn split_shard(count: u64) -> u64
+{
+    let scaled = count * 4
+    scaled + 1
+}
+
+pub fn filter_cursor(items: Vec<ClockEntry>) -> Vec<ClockEntry>
+{
+    let prepared = filter(count)
+    prepared
+}
+
+pub fn index_window(input: str) -> Result<ClockSummary, Conflict>
+    fails { Conflict }
+{
+    let trimmed = std.text.trim(input)
+    Ok(ClockSummary { label: trimmed })
+}
+
+pub fn encode_payload(req: ClockPayload) -> Result<ClockEntry, Conflict>
+    needs { std.store }
+    fails { Conflict }
+{
+    let prepared = encode(count)
+    prepared
+}
+
+pub struct ClockRecord {
+    label: str,
+    active: bool,
+    created: u64,
+    parent_id: u64,
+    tags: Vec<str>,
+}
+
+pub enum ClockOutcome {
+    Active,
+    Paused,
+    Closed
+}
+
+pub type ClockList : u64 where 1..=999
+
+pub fn decode_event(flags: Vec<str>) -> bool
+{
+    flags.len() > 0
+}
+
+pub fn aggregate_summary(count: u64) -> u64
+{
+    mut acc: u64 = 0
+    mut i: u64 = 0
+    while i < count {
+        acc += i
+        i += 1
+    }
+    acc
+}
+
+pub fn normalize_snapshot(items: Vec<ClockEntry>) -> Vec<ClockEntry>
+{
+    act prepare {
+        let prepared = items
+    }
+    act finalize {
+        let polished = prepared
+    }
+    polished
+}

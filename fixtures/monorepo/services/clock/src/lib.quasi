@@ -1,0 +1,11 @@
+// src/lib.quasi — the clock package's public surface (re-exports)
+//
+// Generated dogfood module tree; syntax per docs/10-pseudocode.md.
+pub use clock.pipeline
+pub use clock.storage
+pub use clock.views
+pub use clock.rules
+pub use clock.policy
+pub use clock.steps
+pub use clock.flow
+pub use clock.engine

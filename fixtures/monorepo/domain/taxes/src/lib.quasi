@@ -1,0 +1,13 @@
+// src/lib.quasi — the taxes package's public surface (re-exports)
+//
+// Generated dogfood module tree; syntax per docs/10-pseudocode.md.
+pub use taxes.engine
+pub use taxes.core
+pub use taxes.surface
+pub use taxes.pipeline
+pub use taxes.storage
+pub use taxes.views
+pub use taxes.rules
+pub use taxes.policy
+pub use taxes.steps
+pub use taxes.flow

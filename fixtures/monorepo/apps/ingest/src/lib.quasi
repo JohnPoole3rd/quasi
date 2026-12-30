@@ -1,0 +1,10 @@
+// src/lib.quasi — the ingest package's public surface (re-exports)
+//
+// Generated dogfood module tree; syntax per docs/10-pseudocode.md.
+pub use ingest.policy
+pub use ingest.steps
+pub use ingest.flow
+pub use ingest.engine
+pub use ingest.core
+pub use ingest.surface
+pub use ingest.pipeline

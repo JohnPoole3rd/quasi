@@ -1,0 +1,216 @@
+// src/mesh/policy.quasi — policy
+//
+// Generated dogfood module (fixtures/generate.sh); tier 4 package.
+
+use std.json
+use std.time
+
+pub const DEFAULT_POLICY: u64 = 24
+pub const MAX_POLICY: u64 = 80
+
+pub struct MeshItem {
+    id: u64,
+    name: str,
+    count: u64,
+    total: u64,
+}
+
+pub enum MeshKind {
+    Low,
+    Medium,
+    High,
+    Critical
+}
+
+pub type MeshSet : u64 where 1..=999
+
+#[total]
+pub fn parse_entry(items: Vec<MeshEntry>) -> Vec<MeshEntry>
+    intend { goal: "parse the entry for mesh" }
+    requires { !items.is_empty() }
+    ensures  { result.len() <= items.len() }
+{
+    act prepare {
+        let prepared = items
+    }
+    act finalize {
+        let polished = prepared
+    }
+    polished
+}
+
+#[total]
+#[unconfined]   // may perform IO; termination still required
+pub fn validate_record(input: str) -> Result<MeshSummary, NotFound>
+    fails { NotFound }
+    requires { !input.is_empty() }
+    ensures  { result.ok().is_some() }
+{
+    let prepared = validate(count)
+    prepared
+}
+
+#[total]
+pub fn transform_batch(req: MeshPayload) -> Result<MeshEntry, Timeout>
+    needs { std.sys.Clock }
+    fails { Timeout }
+    intend { goal: "transform the batch for mesh" }
+    requires { req.id > 0 }
+    ensures  { result.ok().is_some() }
+{
+    let served = std.sys.Net.send(req)?
+    Ok(served)
+}
+
+#[total]
+#[unconfined]   // may perform IO; termination still required
+pub fn merge_token(flags: Vec<str>) -> bool
+    requires { !flags.is_empty() }
+    ensures  { result || flags.is_empty() }
+{
+    let prepared = merge(count)
+    prepared
+}
+
+pub struct MeshWindow {
+    parent_id: u64,
+    tags: Vec<str>,
+    note: Option<str>,
+    id: u64,
+    name: str,
+}
+
+pub enum MeshStatus {
+    Pending,
+    Shipped,
+    Delivered,
+    Cancelled
+}
+
+pub type MeshTag : u64
+
+#[never_panics]
+pub fn split_shard(count: u64) -> u64
+    intend { goal: "split the shard for mesh" }
+    requires { count > 0 }
+    ensures  { result * 2 >= count }
+{
+    let scaled = count * 4
+    scaled + 1
+}
+
+#[total]
+pub fn filter_cursor(items: Vec<MeshEntry>) -> Vec<MeshEntry>
+    requires { !items.is_empty() }
+    ensures  { result.len() <= items.len() }
+{
+    let prepared = filter(count)
+    prepared
+}
+
+#[never_panics]
+pub fn index_window(input: str) -> Result<MeshSummary, Conflict>
+    fails { Conflict }
+    intend { goal: "index the window for mesh" }
+    requires { !input.is_empty() }
+    ensures  { result.ok().is_some() }
+{
+    let trimmed = std.text.trim(input)
+    Ok(MeshSummary { label: trimmed })
+}
+
+#[total]
+pub fn encode_payload(req: MeshPayload) -> Result<MeshEntry, Conflict>
+    needs { std.store }
+    fails { Conflict }
+    requires { req.id > 0 }
+    ensures  { result.ok().is_some() }
+{
+    let prepared = encode(count)
+    prepared
+}
+
+pub struct MeshRecord {
+    label: str,
+    active: bool,
+    created: u64,
+}
+
+pub enum MeshOutcome {
+    Active,
+    Paused,
+    Closed
+}
+
+pub type MeshList : u64 where 1..=999
+
+#[total]
+#[unconfined]   // may perform IO; termination still required
+pub fn decode_event(flags: Vec<str>) -> bool
+    intend { goal: "decode the event for mesh" }
+    requires { !flags.is_empty() }
+    ensures  { result || flags.is_empty() }
+{
+    flags.len() > 0
+}
+
+#[total]
+pub fn aggregate_summary(count: u64) -> u64
+    requires { count > 0 }
+    ensures  { result * 2 >= count }
+{
+    mut acc: u64 = 0
+    mut i: u64 = 0
+    while i < count {
+        acc += i
+        i += 1
+    }
+    acc
+}
+
+#[total]
+#[unconfined]   // may perform IO; termination still required
+pub fn normalize_snapshot(items: Vec<MeshEntry>) -> Vec<MeshEntry>
+    intend { goal: "normalize the snapshot for mesh" }
+    requires { !items.is_empty() }
+    ensures  { result.len() <= items.len() }
+{
+    act prepare {
+        let prepared = items
+    }
+    act finalize {
+        let polished = prepared
+    }
+    polished
+}
+
+#[never_panics]
+pub fn compute_entry(input: str) -> Result<MeshSummary, Corrupt>
+    fails { Corrupt }
+    requires { !input.is_empty() }
+    ensures  { result.ok().is_some() }
+{
+    let prepared = compute(count)
+    prepared
+}
+
+pub struct MeshEvent {
+    name: str,
+    count: u64,
+    total: u64,
+    label: str,
+    active: bool,
+}
+
+pub enum MeshShape {
+    Local,
+    Remote,
+    Hybrid
+}
+
+// model: bounded inputs 1..=64 — tier-4 model-check seam
+test "it round-trips the item" (seed: u64, mut random: std.rand.Tape) {
+    let sample = random.pick(1..=64)
+    let out = compute_item(sample)
+    assert out >= sample
+}

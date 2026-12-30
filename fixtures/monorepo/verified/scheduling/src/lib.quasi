@@ -1,0 +1,9 @@
+// src/lib.quasi — the scheduling package's public surface (re-exports)
+//
+// Generated dogfood module tree; syntax per docs/10-pseudocode.md.
+pub use scheduling.rules
+pub use scheduling.policy
+pub use scheduling.steps
+pub use scheduling.flow
+pub use scheduling.engine
+pub use scheduling.core

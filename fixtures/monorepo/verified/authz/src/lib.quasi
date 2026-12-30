@@ -1,0 +1,12 @@
+// src/lib.quasi — the authz package's public surface (re-exports)
+//
+// Generated dogfood module tree; syntax per docs/10-pseudocode.md.
+pub use authz.storage
+pub use authz.views
+pub use authz.rules
+pub use authz.policy
+pub use authz.steps
+pub use authz.flow
+pub use authz.engine
+pub use authz.core
+pub use authz.surface

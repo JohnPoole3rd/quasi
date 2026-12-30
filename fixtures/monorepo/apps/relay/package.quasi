@@ -1,0 +1,9 @@
+# package.quasi — relay (apps group, tier 1)
+# Synthetic dogfood package; regenerate with fixtures/generate.sh.
+name    = "relay"
+version = "0.4.3"
+quasi   = "1.0"            # toolchain pin — the language version targeted
+
+[deps]
+std     = "1.0"            # std ships with the toolchain; pinned like any dep
+encoding = "0.0.4"

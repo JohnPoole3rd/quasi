@@ -1,0 +1,9 @@
+// src/lib.quasi — the admin package's public surface (re-exports)
+//
+// Generated dogfood module tree; syntax per docs/10-pseudocode.md.
+pub use admin.rules
+pub use admin.policy
+pub use admin.steps
+pub use admin.flow
+pub use admin.engine
+pub use admin.core

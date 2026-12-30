@@ -1,0 +1,9 @@
+// src/mail/mod.quasi — module surface for mail (what `use mail` exposes)
+use mail.steps
+use mail.flow
+use mail.engine
+use mail.core
+use mail.surface
+use mail.pipeline
+use mail.storage
+use mail.views

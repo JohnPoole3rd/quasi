@@ -1,0 +1,13 @@
+// src/lib.quasi — the ordering package's public surface (re-exports)
+//
+// Generated dogfood module tree; syntax per docs/10-pseudocode.md.
+pub use ordering.engine
+pub use ordering.core
+pub use ordering.surface
+pub use ordering.pipeline
+pub use ordering.storage
+pub use ordering.views
+pub use ordering.rules
+pub use ordering.policy
+pub use ordering.steps
+pub use ordering.flow

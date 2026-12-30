@@ -1,0 +1,11 @@
+// src/lib.quasi — the device package's public surface (re-exports)
+//
+// Generated dogfood module tree; syntax per docs/10-pseudocode.md.
+pub use device.steps
+pub use device.flow
+pub use device.engine
+pub use device.core
+pub use device.surface
+pub use device.pipeline
+pub use device.storage
+pub use device.views

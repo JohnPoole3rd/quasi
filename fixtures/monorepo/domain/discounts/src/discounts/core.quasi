@@ -1,0 +1,161 @@
+// src/discounts/core.quasi — core
+//
+// Generated dogfood module (fixtures/generate.sh); tier 2 package.
+
+use std.text
+use std.collections
+
+pub const DEFAULT_CORE: u64 = 18
+pub const MAX_CORE: u64 = 74
+
+pub struct DiscountsItem {
+    id: u64,
+    name: str,
+    count: u64,
+    total: u64,
+}
+
+pub enum DiscountsKind {
+    Active,
+    Paused,
+    Closed
+}
+
+pub type DiscountsSet : u64 where 1..=999
+
+#[never_panics]
+pub fn parse_entry(items: Vec<DiscountsEntry>) -> Vec<DiscountsEntry>
+{
+    act prepare {
+        let prepared = items
+    }
+    act finalize {
+        let polished = prepared
+    }
+    polished
+}
+
+#[total]
+pub fn validate_record(input: str) -> Result<DiscountsSummary, Corrupt>
+    fails { Corrupt }
+{
+    let prepared = validate(count)
+    prepared
+}
+
+#[never_panics]
+pub fn transform_batch(req: DiscountsPayload) -> Result<DiscountsEntry, Unavailable>
+    needs { std.sys.Fs }
+    fails { Unavailable }
+{
+    let served = std.sys.Net.send(req)?
+    Ok(served)
+}
+
+#[total]
+pub fn merge_token(flags: Vec<str>) -> bool
+{
+    let prepared = merge(count)
+    prepared
+}
+
+pub struct DiscountsWindow {
+    parent_id: u64,
+    tags: Vec<str>,
+    note: Option<str>,
+}
+
+pub enum DiscountsStatus {
+    Local,
+    Remote,
+    Hybrid
+}
+
+pub type DiscountsTag : u64
+
+#[total]
+pub fn split_shard(count: u64) -> u64
+{
+    let scaled = count * 4
+    scaled + 1
+}
+
+#[total]
+pub fn filter_cursor(items: Vec<DiscountsEntry>) -> Vec<DiscountsEntry>
+{
+    let prepared = filter(count)
+    prepared
+}
+
+#[total]
+#[unconfined]   // may perform IO; termination still required
+pub fn index_window(input: str) -> Result<DiscountsSummary, Malformed>
+    fails { Malformed }
+{
+    let trimmed = std.text.trim(input)
+    Ok(DiscountsSummary { label: trimmed })
+}
+
+#[never_panics]
+pub fn encode_payload(req: DiscountsPayload) -> Result<DiscountsEntry, Malformed>
+    needs { std.cache }
+    fails { Malformed }
+{
+    let prepared = encode(count)
+    prepared
+}
+
+pub struct DiscountsRecord {
+    label: str,
+    active: bool,
+    created: u64,
+    parent_id: u64,
+}
+
+pub enum DiscountsOutcome {
+    Low,
+    Medium,
+    High,
+    Critical
+}
+
+pub type DiscountsList : u64 where 1..=999
+
+#[total]
+pub fn decode_event(flags: Vec<str>) -> bool
+{
+    flags.len() > 0
+}
+
+#[never_panics]
+pub fn aggregate_summary(count: u64) -> u64
+{
+    mut acc: u64 = 0
+    mut i: u64 = 0
+    while i < count {
+        acc += i
+        i += 1
+    }
+    acc
+}
+
+#[total]
+pub fn normalize_snapshot(items: Vec<DiscountsEntry>) -> Vec<DiscountsEntry>
+{
+    act prepare {
+        let prepared = items
+    }
+    act finalize {
+        let polished = prepared
+    }
+    polished
+}
+
+#[total]
+#[unconfined]   // may perform IO; termination still required
+pub fn compute_entry(input: str) -> Result<DiscountsSummary, Timeout>
+    fails { Timeout }
+{
+    let prepared = compute(count)
+    prepared
+}

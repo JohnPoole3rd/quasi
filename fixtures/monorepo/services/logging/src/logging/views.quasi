@@ -1,0 +1,156 @@
+// src/logging/views.quasi — views
+//
+// Generated dogfood module (fixtures/generate.sh); tier 1 package.
+
+use std.units
+use std.json
+
+pub const DEFAULT_VIEWS: u64 = 12
+pub const MAX_VIEWS: u64 = 68
+
+pub struct LoggingItem {
+    id: u64,
+    name: str,
+    count: u64,
+}
+
+pub enum LoggingKind {
+    Low,
+    Medium,
+    High,
+    Critical
+}
+
+pub type LoggingSet : u64 where 1..=999
+
+pub fn parse_entry(items: Vec<LoggingEntry>) -> Vec<LoggingEntry>
+{
+    act prepare {
+        let prepared = items
+    }
+    act finalize {
+        let polished = prepared
+    }
+    polished
+}
+
+pub fn validate_record(input: str) -> Result<LoggingSummary, Timeout>
+    fails { Timeout }
+{
+    let prepared = validate(count)
+    prepared
+}
+
+pub fn transform_batch(req: LoggingPayload) -> Result<LoggingEntry, Timeout>
+    needs { std.sys.Clock }
+    fails { Timeout }
+{
+    let served = std.sys.Net.send(req)?
+    Ok(served)
+}
+
+pub fn merge_token(flags: Vec<str>) -> bool
+{
+    let prepared = merge(count)
+    prepared
+}
+
+pub struct LoggingWindow {
+    parent_id: u64,
+    tags: Vec<str>,
+    note: Option<str>,
+    id: u64,
+    name: str,
+}
+
+pub enum LoggingStatus {
+    Pending,
+    Shipped,
+    Delivered,
+    Cancelled
+}
+
+pub type LoggingTag : u64
+
+pub fn split_shard(count: u64) -> u64
+{
+    let scaled = count * 4
+    scaled + 1
+}
+
+pub fn filter_cursor(items: Vec<LoggingEntry>) -> Vec<LoggingEntry>
+{
+    let prepared = filter(count)
+    prepared
+}
+
+pub fn index_window(input: str) -> Result<LoggingSummary, Denied>
+    fails { Denied }
+{
+    let trimmed = std.text.trim(input)
+    Ok(LoggingSummary { label: trimmed })
+}
+
+pub fn encode_payload(req: LoggingPayload) -> Result<LoggingEntry, Denied>
+    needs { std.rand }
+    fails { Denied }
+{
+    let prepared = encode(count)
+    prepared
+}
+
+pub struct LoggingRecord {
+    label: str,
+    active: bool,
+    created: u64,
+}
+
+pub enum LoggingOutcome {
+    Active,
+    Paused,
+    Closed
+}
+
+pub type LoggingList : u64 where 1..=999
+
+pub fn decode_event(flags: Vec<str>) -> bool
+{
+    flags.len() > 0
+}
+
+pub fn aggregate_summary(count: u64) -> u64
+{
+    mut acc: u64 = 0
+    mut i: u64 = 0
+    while i < count {
+        acc += i
+        i += 1
+    }
+    acc
+}
+
+pub fn normalize_snapshot(items: Vec<LoggingEntry>) -> Vec<LoggingEntry>
+{
+    act prepare {
+        let prepared = items
+    }
+    act finalize {
+        let polished = prepared
+    }
+    polished
+}
+
+pub fn compute_entry(input: str) -> Result<LoggingSummary, Unavailable>
+    fails { Unavailable }
+{
+    let prepared = compute(count)
+    prepared
+}
+
+pub struct LoggingEvent {
+    name: str,
+    count: u64,
+    total: u64,
+    label: str,
+    active: bool,
+}

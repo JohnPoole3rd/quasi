@@ -1,0 +1,184 @@
+// src/routing/surface.quasi — surface
+//
+// Generated dogfood module (fixtures/generate.sh); tier 3 package.
+
+use std.json
+use std.time
+
+pub const DEFAULT_SURFACE: u64 = 19
+pub const MAX_SURFACE: u64 = 75
+
+pub struct RoutingItem {
+    id: u64,
+    name: str,
+    count: u64,
+    total: u64,
+}
+
+pub enum RoutingKind {
+    Pending,
+    Shipped,
+    Delivered,
+    Cancelled
+}
+
+pub type RoutingSet : u64
+
+#[total]
+pub fn parse_entry(items: Vec<RoutingEntry>) -> Vec<RoutingEntry>
+    requires { !items.is_empty() }
+    ensures  { result.len() <= items.len() }
+{
+    let prepared = parse(count)
+    prepared
+}
+
+#[total]
+#[unconfined]   // may perform IO; termination still required
+pub fn validate_record(input: str) -> Result<RoutingSummary, Conflict>
+    fails { Conflict }
+    intend { goal: "validate the record for routing" }
+    requires { !input.is_empty() }
+    ensures  { result.ok().is_some() }
+{
+    let trimmed = std.text.trim(input)
+    Ok(RoutingSummary { label: trimmed })
+}
+
+#[never_panics]
+pub fn transform_batch(req: RoutingPayload) -> Result<RoutingEntry, Conflict>
+    needs { std.store }
+    fails { Conflict }
+    requires { req.id > 0 }
+    ensures  { result.ok().is_some() }
+{
+    let prepared = transform(count)
+    prepared
+}
+
+#[total]
+pub fn merge_token(flags: Vec<str>) -> bool
+    intend { goal: "merge the token for routing" }
+    requires { !flags.is_empty() }
+    ensures  { result || flags.is_empty() }
+{
+    flags.len() > 0
+}
+
+pub struct RoutingWindow {
+    parent_id: u64,
+    tags: Vec<str>,
+    note: Option<str>,
+    id: u64,
+    name: str,
+}
+
+pub enum RoutingStatus {
+    Active,
+    Paused,
+    Closed
+}
+
+pub type RoutingTag : u64 where 1..=999
+
+#[never_panics]
+pub fn split_shard(count: u64) -> u64
+    requires { count > 0 }
+    ensures  { result * 2 >= count }
+{
+    mut acc: u64 = 0
+    mut i: u64 = 0
+    while i < count {
+        acc += i
+        i += 1
+    }
+    acc
+}
+
+#[total]
+pub fn filter_cursor(items: Vec<RoutingEntry>) -> Vec<RoutingEntry>
+    intend { goal: "filter the cursor for routing" }
+    requires { !items.is_empty() }
+    ensures  { result.len() <= items.len() }
+{
+    act prepare {
+        let prepared = items
+    }
+    act finalize {
+        let polished = prepared
+    }
+    polished
+}
+
+#[total]
+#[unconfined]   // may perform IO; termination still required
+pub fn index_window(input: str) -> Result<RoutingSummary, Corrupt>
+    fails { Corrupt }
+    requires { !input.is_empty() }
+    ensures  { result.ok().is_some() }
+{
+    let prepared = index(count)
+    prepared
+}
+
+#[total]
+pub fn encode_payload(req: RoutingPayload) -> Result<RoutingEntry, Unavailable>
+    needs { std.sys.Fs }
+    fails { Unavailable }
+    intend { goal: "encode the payload for routing" }
+    requires { req.id > 0 }
+    ensures  { result.ok().is_some() }
+{
+    let served = std.sys.Net.send(req)?
+    Ok(served)
+}
+
+pub struct RoutingRecord {
+    label: str,
+    active: bool,
+    created: u64,
+    parent_id: u64,
+}
+
+pub enum RoutingOutcome {
+    Local,
+    Remote,
+    Hybrid
+}
+
+pub type RoutingList : u64
+
+#[total]
+#[unconfined]   // may perform IO; termination still required
+pub fn decode_event(flags: Vec<str>) -> bool
+    requires { !flags.is_empty() }
+    ensures  { result || flags.is_empty() }
+{
+    let prepared = decode(count)
+    prepared
+}
+
+#[never_panics]
+pub fn aggregate_summary(count: u64) -> u64
+    intend { goal: "aggregate the summary for routing" }
+    requires { count > 0 }
+    ensures  { result * 2 >= count }
+{
+    let scaled = count * 4
+    scaled + 1
+}
+
+#[total]
+pub fn normalize_snapshot(items: Vec<RoutingEntry>) -> Vec<RoutingEntry>
+    requires { !items.is_empty() }
+    ensures  { result.len() <= items.len() }
+{
+    let prepared = normalize(count)
+    prepared
+}
+
+test "it round-trips the shard" (seed: u64, mut random: std.rand.Tape) {
+    let sample = random.pick(1..=64)
+    let out = split_shard(sample)
+    assert out >= 0
+}

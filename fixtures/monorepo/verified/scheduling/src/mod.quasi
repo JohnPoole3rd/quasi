@@ -1,0 +1,7 @@
+// src/scheduling/mod.quasi — module surface for scheduling (what `use scheduling` exposes)
+use scheduling.rules
+use scheduling.policy
+use scheduling.steps
+use scheduling.flow
+use scheduling.engine
+use scheduling.core

@@ -1,0 +1,12 @@
+// src/lib.quasi — the notify package's public surface (re-exports)
+//
+// Generated dogfood module tree; syntax per docs/10-pseudocode.md.
+pub use notify.flow
+pub use notify.engine
+pub use notify.core
+pub use notify.surface
+pub use notify.pipeline
+pub use notify.storage
+pub use notify.views
+pub use notify.rules
+pub use notify.policy

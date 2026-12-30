@@ -1,0 +1,11 @@
+// src/lib.quasi — the mail package's public surface (re-exports)
+//
+// Generated dogfood module tree; syntax per docs/10-pseudocode.md.
+pub use mail.steps
+pub use mail.flow
+pub use mail.engine
+pub use mail.core
+pub use mail.surface
+pub use mail.pipeline
+pub use mail.storage
+pub use mail.views

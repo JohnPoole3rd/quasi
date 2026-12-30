@@ -1,0 +1,118 @@
+// src/ids/pipeline.quasi — pipeline
+//
+// Generated dogfood module (fixtures/generate.sh); tier 1 package.
+
+use std.collections
+use std.units
+
+pub const DEFAULT_PIPELINE: u64 = 10
+pub const MAX_PIPELINE: u64 = 66
+
+pub struct IdsItem {
+    id: u64,
+    name: str,
+    count: u64,
+    total: u64,
+}
+
+pub enum IdsKind {
+    Active,
+    Paused,
+    Closed
+}
+
+pub type IdsSet : u64 where 1..=999
+
+pub fn parse_entry(items: Vec<IdsEntry>) -> Vec<IdsEntry>
+{
+    act prepare {
+        let prepared = items
+    }
+    act finalize {
+        let polished = prepared
+    }
+    polished
+}
+
+pub fn validate_record(input: str) -> Result<IdsSummary, Corrupt>
+    fails { Corrupt }
+{
+    let prepared = validate(count)
+    prepared
+}
+
+pub fn transform_batch(req: IdsPayload) -> Result<IdsEntry, Unavailable>
+    needs { std.sys.Fs }
+    fails { Unavailable }
+{
+    let served = std.sys.Net.send(req)?
+    Ok(served)
+}
+
+pub fn merge_token(flags: Vec<str>) -> bool
+{
+    let prepared = merge(count)
+    prepared
+}
+
+pub struct IdsWindow {
+    parent_id: u64,
+    tags: Vec<str>,
+    note: Option<str>,
+}
+
+pub enum IdsStatus {
+    Local,
+    Remote,
+    Hybrid
+}
+
+pub type IdsTag : u64
+
+pub fn split_shard(count: u64) -> u64
+{
+    let scaled = count * 4
+    scaled + 1
+}
+
+pub fn filter_cursor(items: Vec<IdsEntry>) -> Vec<IdsEntry>
+{
+    let prepared = filter(count)
+    prepared
+}
+
+pub fn index_window(input: str) -> Result<IdsSummary, Malformed>
+    fails { Malformed }
+{
+    let trimmed = std.text.trim(input)
+    Ok(IdsSummary { label: trimmed })
+}
+
+pub fn encode_payload(req: IdsPayload) -> Result<IdsEntry, Malformed>
+    needs { std.cache }
+    fails { Malformed }
+{
+    let prepared = encode(count)
+    prepared
+}
+
+pub struct IdsRecord {
+    label: str,
+    active: bool,
+    created: u64,
+    parent_id: u64,
+}
+
+pub enum IdsOutcome {
+    Low,
+    Medium,
+    High,
+    Critical
+}
+
+pub type IdsList : u64 where 1..=999
+
+pub fn decode_event(flags: Vec<str>) -> bool
+{
+    flags.len() > 0
+}

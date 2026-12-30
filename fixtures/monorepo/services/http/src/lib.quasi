@@ -1,0 +1,9 @@
+// src/lib.quasi — the http package's public surface (re-exports)
+//
+// Generated dogfood module tree; syntax per docs/10-pseudocode.md.
+pub use http.core
+pub use http.surface
+pub use http.pipeline
+pub use http.storage
+pub use http.views
+pub use http.rules

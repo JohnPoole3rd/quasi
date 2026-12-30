@@ -1,0 +1,6 @@
+// src/main.quasi — binary entry point
+pub fn main() -> void
+    needs { std.sys.Stdio }
+{
+    std.sys.Stdio.println("worker: ready")
+}

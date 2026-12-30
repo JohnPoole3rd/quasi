@@ -1,0 +1,8 @@
+# package.quasi — http (services group, tier 1)
+# Synthetic dogfood package; regenerate with fixtures/generate.sh.
+name    = "http"
+version = "0.1.0"
+quasi   = "1.0"            # toolchain pin — the language version targeted
+
+[deps]
+std     = "1.0"            # std ships with the toolchain; pinned like any dep

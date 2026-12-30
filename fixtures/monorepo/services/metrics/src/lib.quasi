@@ -1,0 +1,13 @@
+// src/lib.quasi — the metrics package's public surface (re-exports)
+//
+// Generated dogfood module tree; syntax per docs/10-pseudocode.md.
+pub use metrics.engine
+pub use metrics.core
+pub use metrics.surface
+pub use metrics.pipeline
+pub use metrics.storage
+pub use metrics.views
+pub use metrics.rules
+pub use metrics.policy
+pub use metrics.steps
+pub use metrics.flow

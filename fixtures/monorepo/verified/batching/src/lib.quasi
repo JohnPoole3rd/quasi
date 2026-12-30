@@ -1,0 +1,9 @@
+// src/lib.quasi — the batching package's public surface (re-exports)
+//
+// Generated dogfood module tree; syntax per docs/10-pseudocode.md.
+pub use batching.core
+pub use batching.surface
+pub use batching.pipeline
+pub use batching.storage
+pub use batching.views
+pub use batching.rules

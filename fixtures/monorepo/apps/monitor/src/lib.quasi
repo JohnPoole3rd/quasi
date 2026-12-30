@@ -1,0 +1,13 @@
+// src/lib.quasi — the monitor package's public surface (re-exports)
+//
+// Generated dogfood module tree; syntax per docs/10-pseudocode.md.
+pub use monitor.engine
+pub use monitor.core
+pub use monitor.surface
+pub use monitor.pipeline
+pub use monitor.storage
+pub use monitor.views
+pub use monitor.rules
+pub use monitor.policy
+pub use monitor.steps
+pub use monitor.flow

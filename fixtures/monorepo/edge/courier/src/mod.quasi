@@ -1,0 +1,8 @@
+// src/courier/mod.quasi — module surface for courier (what `use courier` exposes)
+use courier.surface
+use courier.pipeline
+use courier.storage
+use courier.views
+use courier.rules
+use courier.policy
+use courier.steps

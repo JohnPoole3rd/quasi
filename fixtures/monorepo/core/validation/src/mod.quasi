@@ -1,0 +1,8 @@
+// src/validation/mod.quasi — module surface for validation (what `use validation` exposes)
+use validation.surface
+use validation.pipeline
+use validation.storage
+use validation.views
+use validation.rules
+use validation.policy
+use validation.steps

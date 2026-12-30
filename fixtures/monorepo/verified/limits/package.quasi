@@ -1,0 +1,9 @@
+# package.quasi — limits (verified group, tier 5)
+# Synthetic dogfood package; regenerate with fixtures/generate.sh.
+name    = "limits"
+version = "0.3.8"
+quasi   = "1.0"            # toolchain pin — the language version targeted
+
+[deps]
+std     = "1.0"            # std ships with the toolchain; pinned like any dep
+validation= "0.0.3"

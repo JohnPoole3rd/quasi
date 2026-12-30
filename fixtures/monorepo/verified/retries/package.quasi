@@ -1,0 +1,9 @@
+# package.quasi — retries (verified group, tier 3)
+# Synthetic dogfood package; regenerate with fixtures/generate.sh.
+name    = "retries"
+version = "0.3.9"
+quasi   = "1.0"            # toolchain pin — the language version targeted
+
+[deps]
+std     = "1.0"            # std ships with the toolchain; pinned like any dep
+ids      = "0.0.3"

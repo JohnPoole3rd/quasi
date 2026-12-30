@@ -1,0 +1,11 @@
+// src/outpost/mod.quasi — module surface for outpost (what `use outpost` exposes)
+use outpost.engine
+use outpost.core
+use outpost.surface
+use outpost.pipeline
+use outpost.storage
+use outpost.views
+use outpost.rules
+use outpost.policy
+use outpost.steps
+use outpost.flow

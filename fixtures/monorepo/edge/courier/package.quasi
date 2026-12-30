@@ -1,0 +1,9 @@
+# package.quasi — courier (edge group, tier 4)
+# Synthetic dogfood package; regenerate with fixtures/generate.sh.
+name    = "courier"
+version = "0.5.11"
+quasi   = "1.0"            # toolchain pin — the language version targeted
+
+[deps]
+std     = "1.0"            # std ships with the toolchain; pinned like any dep
+money    = "0.0.5"

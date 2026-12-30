@@ -1,0 +1,9 @@
+// src/lib.quasi — the catalog package's public surface (re-exports)
+//
+// Generated dogfood module tree; syntax per docs/10-pseudocode.md.
+pub use catalog.core
+pub use catalog.surface
+pub use catalog.pipeline
+pub use catalog.storage
+pub use catalog.views
+pub use catalog.rules

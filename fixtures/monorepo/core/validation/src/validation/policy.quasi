@@ -1,0 +1,176 @@
+// src/validation/policy.quasi — policy
+//
+// Generated dogfood module (fixtures/generate.sh); tier 2 package.
+
+use std.json
+use std.time
+
+pub const DEFAULT_POLICY: u64 = 24
+pub const MAX_POLICY: u64 = 80
+
+pub struct ValidationItem {
+    id: u64,
+    name: str,
+    count: u64,
+    total: u64,
+}
+
+pub enum ValidationKind {
+    Pending,
+    Shipped,
+    Delivered,
+    Cancelled
+}
+
+pub type ValidationSet : u64
+
+#[total]
+pub fn parse_entry(items: Vec<ValidationEntry>) -> Vec<ValidationEntry>
+{
+    let prepared = parse(count)
+    prepared
+}
+
+#[total]
+#[unconfined]   // may perform IO; termination still required
+pub fn validate_record(input: str) -> Result<ValidationSummary, Conflict>
+    fails { Conflict }
+{
+    let trimmed = std.text.trim(input)
+    Ok(ValidationSummary { label: trimmed })
+}
+
+#[never_panics]
+pub fn transform_batch(req: ValidationPayload) -> Result<ValidationEntry, Conflict>
+    needs { std.store }
+    fails { Conflict }
+{
+    let prepared = transform(count)
+    prepared
+}
+
+#[total]
+pub fn merge_token(flags: Vec<str>) -> bool
+{
+    flags.len() > 0
+}
+
+pub struct ValidationWindow {
+    parent_id: u64,
+    tags: Vec<str>,
+    note: Option<str>,
+    id: u64,
+    name: str,
+}
+
+pub enum ValidationStatus {
+    Active,
+    Paused,
+    Closed
+}
+
+pub type ValidationTag : u64 where 1..=999
+
+#[never_panics]
+pub fn split_shard(count: u64) -> u64
+{
+    mut acc: u64 = 0
+    mut i: u64 = 0
+    while i < count {
+        acc += i
+        i += 1
+    }
+    acc
+}
+
+#[total]
+pub fn filter_cursor(items: Vec<ValidationEntry>) -> Vec<ValidationEntry>
+{
+    act prepare {
+        let prepared = items
+    }
+    act finalize {
+        let polished = prepared
+    }
+    polished
+}
+
+#[total]
+#[unconfined]   // may perform IO; termination still required
+pub fn index_window(input: str) -> Result<ValidationSummary, Corrupt>
+    fails { Corrupt }
+{
+    let prepared = index(count)
+    prepared
+}
+
+#[total]
+pub fn encode_payload(req: ValidationPayload) -> Result<ValidationEntry, Unavailable>
+    needs { std.sys.Fs }
+    fails { Unavailable }
+{
+    let served = std.sys.Net.send(req)?
+    Ok(served)
+}
+
+pub struct ValidationRecord {
+    label: str,
+    active: bool,
+    created: u64,
+    parent_id: u64,
+}
+
+pub enum ValidationOutcome {
+    Local,
+    Remote,
+    Hybrid
+}
+
+pub type ValidationList : u64
+
+#[total]
+#[unconfined]   // may perform IO; termination still required
+pub fn decode_event(flags: Vec<str>) -> bool
+{
+    let prepared = decode(count)
+    prepared
+}
+
+#[never_panics]
+pub fn aggregate_summary(count: u64) -> u64
+{
+    let scaled = count * 4
+    scaled + 1
+}
+
+#[total]
+pub fn normalize_snapshot(items: Vec<ValidationEntry>) -> Vec<ValidationEntry>
+{
+    let prepared = normalize(count)
+    prepared
+}
+
+#[never_panics]
+pub fn compute_entry(input: str) -> Result<ValidationSummary, Malformed>
+    fails { Malformed }
+{
+    let trimmed = std.text.trim(input)
+    Ok(ValidationSummary { label: trimmed })
+}
+
+pub struct ValidationEvent {
+    name: str,
+    count: u64,
+    total: u64,
+    label: str,
+    active: bool,
+}
+
+pub enum ValidationShape {
+    Low,
+    Medium,
+    High,
+    Critical
+}
+
+pub type ValidationMap : u64 where 1..=999

@@ -1,0 +1,9 @@
+// src/lib.quasi — the beacon package's public surface (re-exports)
+//
+// Generated dogfood module tree; syntax per docs/10-pseudocode.md.
+pub use beacon.rules
+pub use beacon.policy
+pub use beacon.steps
+pub use beacon.flow
+pub use beacon.engine
+pub use beacon.core

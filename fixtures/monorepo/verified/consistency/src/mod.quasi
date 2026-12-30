@@ -1,0 +1,8 @@
+// src/consistency/mod.quasi — module surface for consistency (what `use consistency` exposes)
+use consistency.surface
+use consistency.pipeline
+use consistency.storage
+use consistency.views
+use consistency.rules
+use consistency.policy
+use consistency.steps

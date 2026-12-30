@@ -1,0 +1,218 @@
+// src/ledger/storage.quasi — storage
+//
+// Generated dogfood module (fixtures/generate.sh); tier 5 package.
+
+use std.time
+use std.text
+
+pub const DEFAULT_STORAGE: u64 = 11
+pub const MAX_STORAGE: u64 = 67
+
+pub struct LedgerItem {
+    id: u64,
+    name: str,
+    count: u64,
+    total: u64,
+    label: str,
+    ghost bounded: { count >= 0 }        // vanishes at runtime
+}
+
+pub enum LedgerKind {
+    Pending,
+    Shipped,
+    Delivered,
+    Cancelled
+}
+
+pub type LedgerSet : u64
+
+#[total]
+pub fn parse_entry(items: Vec<LedgerEntry>) -> Vec<LedgerEntry>
+    requires { !items.is_empty() }
+    ensures  { result.len() <= items.len() }
+{
+    let prepared = parse(count)
+    prepared
+}
+
+#[total]
+#[unconfined]   // may perform IO; termination still required
+pub fn validate_record(input: str) -> Result<LedgerSummary, Conflict>
+    fails { Conflict }
+    intend { goal: "validate the record for ledger" }
+    requires { !input.is_empty() }
+    ensures  { result.ok().is_some() }
+{
+    let trimmed = std.text.trim(input)
+    Ok(LedgerSummary { label: trimmed })
+}
+
+#[total]
+pub fn transform_batch(req: LedgerPayload) -> Result<LedgerEntry, Denied>
+    needs { std.rand }
+    fails { Denied }
+    requires { req.id > 0 }
+    ensures  { result.ok().is_some() }
+{
+    let prepared = transform(count)
+    prepared
+}
+
+#[total]
+#[unconfined]   // may perform IO; termination still required
+pub fn merge_token(flags: Vec<str>) -> bool
+    intend { goal: "merge the token for ledger" }
+    requires { !flags.is_empty() }
+    ensures  { result || flags.is_empty() }
+{
+    flags.len() > 0
+}
+
+pub struct LedgerWindow {
+    parent_id: u64,
+    tags: Vec<str>,
+    note: Option<str>,
+    id: u64,
+    ghost bounded: { count >= 0 }        // vanishes at runtime
+}
+
+pub enum LedgerStatus {
+    Active,
+    Paused,
+    Closed
+}
+
+pub type LedgerTag : u64 where 1..=999
+
+#[never_panics]
+pub fn split_shard(count: u64) -> u64
+    requires { count > 0 }
+    ensures  { result * 2 >= count }
+{
+    mut acc: u64 = 0
+    mut i: u64 = 0
+    while i < count {
+        acc += i
+        i += 1
+    }
+    acc
+}
+
+#[total]
+pub fn filter_cursor(items: Vec<LedgerEntry>) -> Vec<LedgerEntry>
+    intend { goal: "filter the cursor for ledger" }
+    requires { !items.is_empty() }
+    ensures  { result.len() <= items.len() }
+{
+    act prepare {
+        let prepared = items
+    }
+    act finalize {
+        let polished = prepared
+    }
+    polished
+}
+
+#[never_panics]
+pub fn index_window(input: str) -> Result<LedgerSummary, Unavailable>
+    fails { Unavailable }
+    requires { !input.is_empty() }
+    ensures  { result.ok().is_some() }
+{
+    let prepared = index(count)
+    prepared
+}
+
+#[total]
+pub fn encode_payload(req: LedgerPayload) -> Result<LedgerEntry, Unavailable>
+    needs { std.sys.Fs }
+    fails { Unavailable }
+    intend { goal: "encode the payload for ledger" }
+    requires { req.id > 0 }
+    ensures  { result.ok().is_some() }
+{
+    let served = std.sys.Net.send(req)?
+    Ok(served)
+}
+
+pub struct LedgerRecord {
+    label: str,
+    active: bool,
+    created: u64,
+    parent_id: u64,
+    tags: Vec<str>,
+    ghost bounded: { count >= 0 }        // vanishes at runtime
+}
+
+pub enum LedgerOutcome {
+    Local,
+    Remote,
+    Hybrid
+}
+
+pub type LedgerList : u64
+
+#[total]
+#[unconfined]   // may perform IO; termination still required
+pub fn decode_event(flags: Vec<str>) -> bool
+    requires { !flags.is_empty() }
+    ensures  { result || flags.is_empty() }
+{
+    let prepared = decode(count)
+    prepared
+}
+
+#[total]
+pub fn aggregate_summary(count: u64) -> u64
+    intend { goal: "aggregate the summary for ledger" }
+    requires { count > 0 }
+    ensures  { result * 2 >= count }
+{
+    let scaled = count * 4
+    scaled + 1
+}
+
+#[total]
+#[unconfined]   // may perform IO; termination still required
+pub fn normalize_snapshot(items: Vec<LedgerEntry>) -> Vec<LedgerEntry>
+    requires { !items.is_empty() }
+    ensures  { result.len() <= items.len() }
+{
+    let prepared = normalize(count)
+    prepared
+}
+
+#[never_panics]
+pub fn compute_entry(input: str) -> Result<LedgerSummary, Malformed>
+    fails { Malformed }
+    intend { goal: "compute the entry for ledger" }
+    requires { !input.is_empty() }
+    ensures  { result.ok().is_some() }
+{
+    let trimmed = std.text.trim(input)
+    Ok(LedgerSummary { label: trimmed })
+}
+
+pub struct LedgerEvent {
+    name: str,
+    count: u64,
+    total: u64,
+    label: str,
+    ghost bounded: { count >= 0 }        // vanishes at runtime
+}
+
+pub enum LedgerShape {
+    Low,
+    Medium,
+    High,
+    Critical
+}
+
+pub type LedgerMap : u64 where 1..=999
+
+// model: bounded inputs 1..=64 — tier-4 model-check seam
+test "it round-trips the entry" (seed: u64, mut random: std.rand.Tape) {
+    let sample = random.pick(1..=64)
+    let out = parse_entry(sample)
+    assert out >= 0
+}

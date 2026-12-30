@@ -1,0 +1,9 @@
+// src/lib.quasi — the fulfillment package's public surface (re-exports)
+//
+// Generated dogfood module tree; syntax per docs/10-pseudocode.md.
+pub use fulfillment.core
+pub use fulfillment.surface
+pub use fulfillment.pipeline
+pub use fulfillment.storage
+pub use fulfillment.views
+pub use fulfillment.rules

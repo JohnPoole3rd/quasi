@@ -1,0 +1,141 @@
+// src/collections/pipeline.quasi — pipeline
+//
+// Generated dogfood module (fixtures/generate.sh); tier 1 package.
+
+use std.collections
+use std.units
+
+pub const DEFAULT_PIPELINE: u64 = 10
+pub const MAX_PIPELINE: u64 = 66
+
+pub struct CollectionsItem {
+    id: u64,
+    name: str,
+    count: u64,
+}
+
+pub enum CollectionsKind {
+    Low,
+    Medium,
+    High,
+    Critical
+}
+
+pub type CollectionsSet : u64 where 1..=999
+
+pub fn parse_entry(items: Vec<CollectionsEntry>) -> Vec<CollectionsEntry>
+{
+    act prepare {
+        let prepared = items
+    }
+    act finalize {
+        let polished = prepared
+    }
+    polished
+}
+
+pub fn validate_record(input: str) -> Result<CollectionsSummary, Timeout>
+    fails { Timeout }
+{
+    let prepared = validate(count)
+    prepared
+}
+
+pub fn transform_batch(req: CollectionsPayload) -> Result<CollectionsEntry, Timeout>
+    needs { std.sys.Clock }
+    fails { Timeout }
+{
+    let served = std.sys.Net.send(req)?
+    Ok(served)
+}
+
+pub fn merge_token(flags: Vec<str>) -> bool
+{
+    let prepared = merge(count)
+    prepared
+}
+
+pub struct CollectionsWindow {
+    parent_id: u64,
+    tags: Vec<str>,
+    note: Option<str>,
+    id: u64,
+    name: str,
+}
+
+pub enum CollectionsStatus {
+    Pending,
+    Shipped,
+    Delivered,
+    Cancelled
+}
+
+pub type CollectionsTag : u64
+
+pub fn split_shard(count: u64) -> u64
+{
+    let scaled = count * 4
+    scaled + 1
+}
+
+pub fn filter_cursor(items: Vec<CollectionsEntry>) -> Vec<CollectionsEntry>
+{
+    let prepared = filter(count)
+    prepared
+}
+
+pub fn index_window(input: str) -> Result<CollectionsSummary, Denied>
+    fails { Denied }
+{
+    let trimmed = std.text.trim(input)
+    Ok(CollectionsSummary { label: trimmed })
+}
+
+pub fn encode_payload(req: CollectionsPayload) -> Result<CollectionsEntry, Denied>
+    needs { std.rand }
+    fails { Denied }
+{
+    let prepared = encode(count)
+    prepared
+}
+
+pub struct CollectionsRecord {
+    label: str,
+    active: bool,
+    created: u64,
+}
+
+pub enum CollectionsOutcome {
+    Active,
+    Paused,
+    Closed
+}
+
+pub type CollectionsList : u64 where 1..=999
+
+pub fn decode_event(flags: Vec<str>) -> bool
+{
+    flags.len() > 0
+}
+
+pub fn aggregate_summary(count: u64) -> u64
+{
+    mut acc: u64 = 0
+    mut i: u64 = 0
+    while i < count {
+        acc += i
+        i += 1
+    }
+    acc
+}
+
+pub fn normalize_snapshot(items: Vec<CollectionsEntry>) -> Vec<CollectionsEntry>
+{
+    act prepare {
+        let prepared = items
+    }
+    act finalize {
+        let polished = prepared
+    }
+    polished
+}

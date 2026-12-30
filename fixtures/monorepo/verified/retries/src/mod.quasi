@@ -1,0 +1,11 @@
+// src/retries/mod.quasi — module surface for retries (what `use retries` exposes)
+use retries.engine
+use retries.core
+use retries.surface
+use retries.pipeline
+use retries.storage
+use retries.views
+use retries.rules
+use retries.policy
+use retries.steps
+use retries.flow

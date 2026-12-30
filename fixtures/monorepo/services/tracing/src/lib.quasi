@@ -1,0 +1,9 @@
+// src/lib.quasi — the tracing package's public surface (re-exports)
+//
+// Generated dogfood module tree; syntax per docs/10-pseudocode.md.
+pub use tracing.core
+pub use tracing.surface
+pub use tracing.pipeline
+pub use tracing.storage
+pub use tracing.views
+pub use tracing.rules

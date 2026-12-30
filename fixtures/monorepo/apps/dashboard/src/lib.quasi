@@ -1,0 +1,9 @@
+// src/lib.quasi — the dashboard package's public surface (re-exports)
+//
+// Generated dogfood module tree; syntax per docs/10-pseudocode.md.
+pub use dashboard.core
+pub use dashboard.surface
+pub use dashboard.pipeline
+pub use dashboard.storage
+pub use dashboard.views
+pub use dashboard.rules
