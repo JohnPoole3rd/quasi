@@ -48,7 +48,7 @@ Field rules:
 
 | Field | Required | Notes |
 |---|---|---|
-| `item <kind> <path>` | yes | `<kind>` ∈ the 16 base kinds + supporting forms (`fn`, `struct`, `enum`, `trait`, `type`, `const`, `axiom`, `service`, `test`, `macro`, `policy`, `embed`, `refactor`, `resource`, `schedule`, `env`, `impl`, `layer`, `plugin`, `tenant`, `boundary`, `model`). `<path>` is the dotted item path (`page.api.load_page`); `test` items use their string name (`item test "every row lands on one page"`). |
+| `item <kind> <path>` | yes | `<kind>` ∈ the 16 base kinds + supporting forms (`fn`, `struct`, `enum`, `trait`, `type`, `const`, `axiom`, `service`, `test`, `macro`, `policy`, `embed`, `refactor`, `resource`, `schedule`, `env`, `impl`, `layer`, `use`, `plugin`, `tenant`, `boundary`, `model`). `<path>` is the dotted item path (`page.api.load_page`); `test` items use their string name (`item test "every row lands on one page"`). |
 | `sig <line>` | yes | The canonical declaration header exactly as the formatter writes it: `pub? keyword name signature-part` — **no clauses, no body**. Clauses live in their own fields. |
 | `needs` / `fails` | no | Comma-separated service/error paths. **Omit the field entirely** when empty (a pure fn has no `needs` line). |
 | `requires` / `ensures` | no | Layer S proposition, single line. Long text wraps on **4-space-indented continuation lines**, joined with a single space by the parser. Omit when absent. |
