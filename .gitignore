@@ -6,3 +6,9 @@
 # The committed benchmark tree lives at fixtures/monorepo/ (tracked by
 # design); only ad-hoc generator runs via MONOREPO_OUT are scratch.
 /fixtures/monorepo-*
+
+# Docs-as-data CI check (scripts/check-docs-as-data.sh): ad-hoc scratch +
+# run logs. The default report lives under target/quasi/docs-check/
+# (covered by /target above).
+/scripts/out/
+*.docs-check.log
