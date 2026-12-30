@@ -71,6 +71,16 @@ would change it.
   Phase 0 exit gate (→ 04 §3a, → 08 Phase 0); auto-discharge rate is measured
   against that corpus — **< 60% forces a redesign** (fewer auto-dischargeable
   shapes, richer predicate library, or tactic-language investment).
+- **Phase 0 status (synced 2026-12-30):** the trigger is now a measured
+  gate, not a plan. The frozen minimal Layer S grammar (→ 04 §3a) is the
+  corpus's grammar of record; the 30-contract benchmark corpus (incl.
+  quantifier/induction cases) lands under `corpus/layer-s/` with
+  per-contract decidability + discharge verdicts in
+  `corpus/layer-s/MANIFEST.md`; the reproof spike re-checks the same
+  ≥ 60% auto-discharge gate on ~20 contracts (`spikes/reproof/run.sh`
+  prints the numbers). The verdict — gate met vs the < 60% redesign
+  trigger — is recorded in the `decisions/` ledger + `PHASE0-REPORT.md`,
+  never absorbed silently.
 - Changes if: the corpus auto-discharge gate misses and the redesign options
   above are exhausted.
 
@@ -87,6 +97,15 @@ would change it.
   re-prove, < 1 s) is a **blocking Phase-2 gate** (→ 08 Phase 2 "Done
   when"); the reproof spike runs in Phase 0, before Phase 1 commits
   (→ 16-critique-fixes.md experiments #1).
+- **Phase 0 status (synced 2026-12-30):** the spike is the gate's measuring
+  instrument and runs as a Phase 0 deliverable: pagination example, ~20
+  Layer-S contracts, Z3 auto-discharge; `spikes/reproof/run.sh` prints the
+  gate numbers — auto-discharge rate and wall-clock after a single contract
+  edit — and exits non-zero on a miss unless the fallback below is logged.
+  Gates: ≥ 60% auto-discharge AND < 1 s re-prove. A miss fires the logged
+  fallback (solver-only tier 3, not a silent grade drop); the Phase 2
+  blocking demo remains the named-demo gate. Verdicts are recorded in
+  `decisions/` + `PHASE0-REPORT.md`.
 - **Fallback trigger (wired):** if the Phase 0 spike or the Phase 2 blocking
   demo misses — auto-discharge < 60% or reproof ≥ 1 s — tier 3 degrades to
   solver-only checking (no persistent proof objects) with tier-5 proofs
@@ -110,12 +129,22 @@ would change it.
 
 ## D9. Eval corpus contents
 - Question: which agent tasks gate syntax changes?
-- **Recommendation (synced with → 05 §5 and → 08 Phase 0 — one list):**
-  scaffold CLI; add service+test; paginate a list; race two requests; prove a
-  contract; fix a failing property test; migrate a package version;
-  read-under-specification (couplet-style). Metrics: turns-to-done,
-  failed-verify rate, form-consistency, diagnostic-comprehension. Publish
-  harness + summaries (Blood keeps theirs private; Quasi doesn't).
+- **Status: RESOLVED for Phase 0 — list frozen as the canonical syntax-gate
+  corpus and landed in the harness** (one list across → 05 §5.2 / → 08
+  Phase 0 / this note — `harness/protocol.md` §1; machine-readable
+  `harness/tasks.tsv` T1–T8): scaffold CLI · add service+test · paginate a
+  list · race two requests · prove a contract · fix a failing property test ·
+  migrate a package version · read-under-specification (couplet-style).
+  Metrics: turns-to-done, failed-verify rate, form-consistency,
+  diagnostic-comprehension. Publish harness + summaries (Blood keeps theirs
+  private; Quasi doesn't).
+- **Phase 0 iterations recorded (→ `harness/results/INDEX.md`):** 4
+  iterations covering all three decision kinds — named-binding → ACCEPT;
+  intend-blocks → WARN-NORMALIZE (T2 form-consistency 87% < 90% →
+  formatter/lint normalization); contract-delta → ACCEPT; dialect-escalation
+  → REJECT (T4/T6 gate failures → rework the count-triggered escalation).
+  The ≥ 3-iteration Phase 0 requirement is met; the list — not taste —
+  gates future syntax changes.
 - **Protocol (P1-4):** the harness is specified as a Phase 0 deliverable —
   task schema, scoring rules, thresholds, and a corpus coverage matrix that
   exercises → 11's hypotheses (dialect escalation, FFI, taint, `intend`),
@@ -171,8 +200,14 @@ would change it.
   and a corpus coverage matrix incl. → 11's hypotheses (dialect escalation,
   FFI, taint, `intend`). Phase "< 5 agent turns per rung" gates (→ 08) are
   measured by this protocol.
-- **Status:** open as a design, but a **Phase 0 deliverable** (→ 08 Phase 0);
-  syncs D9 ↔ → 05 §5 ↔ → 08 into one list.
+- **Status: landed for Phase 0 (→ 08 Phase 0)** — the design is now the
+  shipped harness: task schema + scoring + thresholds + coverage matrix in
+  `harness/protocol.md` (§§2–6), canonical task list in `harness/tasks.tsv`
+  (syncs D9 ↔ → 05 §5 ↔ → 08 into one list), mechanical
+  reject/warn-normalize/accept decisions in `harness/run.sh` +
+  `harness/results/`. Phase-0 mode scores recorded eval inputs (protocol
+  dry-runs against the docs/18 canonical forms); the runner is unchanged
+  when real `quasi` telemetry lands (protocol.md §7).
 
 ## D15. Publishing & registry model (P2-1)
 - Question: same-repo-only registry vs external package registry; signing /
