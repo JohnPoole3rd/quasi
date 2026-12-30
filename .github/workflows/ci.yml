@@ -1,0 +1,64 @@
+# CI — runs the three phase-0 quality gates on every change (push / PR):
+#   1. rust    — cargo build + cargo test across the workspace
+#   2. harness — syntax-eval harness records every planned iteration
+#   3. docs    — docs-as-data check (guide cards / signature files vs source)
+#
+# Toolchain notes (repo playbook):
+#   - gcc (C linker) is preinstalled on ubuntu-latest runners; Rust test
+#     binaries fail to link without it, so no extra install step is needed.
+#   - If the SMT spike (spikes/reproof) later wants a CI gate, add z3 to the
+#     rust job (e.g. `sudo apt-get install -y z3`).
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  rust:
+    name: cargo build + test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Cache cargo registry + build artifacts
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            target
+          key: ${{ runner.os }}-cargo-${{ hashFiles('**/Cargo.lock') }}
+          restore-keys: |
+            ${{ runner.os }}-cargo-
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+      - name: Build workspace
+        run: cargo build --workspace
+      - name: Test workspace
+        run: cargo test --workspace
+
+  harness:
+    name: syntax-eval harness
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run harness (exit 0 = every planned iteration recorded)
+        run: sh harness/run.sh
+
+  docs:
+    name: docs-as-data check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check guide cards / signature files against source
+        run: sh scripts/check-docs.sh
