@@ -1,0 +1,173 @@
+// src/accounts/storage.quasi — storage
+//
+// Generated dogfood module (fixtures/generate.sh); tier 2 package.
+
+use std.time
+use std.text
+
+pub const DEFAULT_STORAGE: u64 = 21
+pub const MAX_STORAGE: u64 = 77
+
+pub struct AccountsItem {
+    id: u64,
+    name: str,
+    count: u64,
+    total: u64,
+    label: str,
+}
+
+pub enum AccountsKind {
+    Pending,
+    Shipped,
+    Delivered,
+    Cancelled
+}
+
+pub type AccountsSet : u64
+
+#[never_panics]
+pub fn parse_entry(items: Vec<AccountsEntry>) -> Vec<AccountsEntry>
+{
+    let prepared = parse(count)
+    prepared
+}
+
+#[total]
+pub fn validate_record(input: str) -> Result<AccountsSummary, Denied>
+    fails { Denied }
+{
+    let trimmed = std.text.trim(input)
+    Ok(AccountsSummary { label: trimmed })
+}
+
+#[never_panics]
+pub fn transform_batch(req: AccountsPayload) -> Result<AccountsEntry, Conflict>
+    needs { std.store }
+    fails { Conflict }
+{
+    let prepared = transform(count)
+    prepared
+}
+
+#[total]
+pub fn merge_token(flags: Vec<str>) -> bool
+{
+    flags.len() > 0
+}
+
+pub struct AccountsWindow {
+    parent_id: u64,
+    tags: Vec<str>,
+    note: Option<str>,
+    id: u64,
+}
+
+pub enum AccountsStatus {
+    Active,
+    Paused,
+    Closed
+}
+
+pub type AccountsTag : u64 where 1..=999
+
+#[total]
+pub fn split_shard(count: u64) -> u64
+{
+    mut acc: u64 = 0
+    mut i: u64 = 0
+    while i < count {
+        acc += i
+        i += 1
+    }
+    acc
+}
+
+#[total]
+pub fn filter_cursor(items: Vec<AccountsEntry>) -> Vec<AccountsEntry>
+{
+    act prepare {
+        let prepared = items
+    }
+    act finalize {
+        let polished = prepared
+    }
+    polished
+}
+
+#[total]
+#[unconfined]   // may perform IO; termination still required
+pub fn index_window(input: str) -> Result<AccountsSummary, Corrupt>
+    fails { Corrupt }
+{
+    let prepared = index(count)
+    prepared
+}
+
+#[never_panics]
+pub fn encode_payload(req: AccountsPayload) -> Result<AccountsEntry, Corrupt>
+    needs { std.log }
+    fails { Corrupt }
+{
+    let served = std.sys.Net.send(req)?
+    Ok(served)
+}
+
+pub struct AccountsRecord {
+    label: str,
+    active: bool,
+    created: u64,
+    parent_id: u64,
+    tags: Vec<str>,
+}
+
+pub enum AccountsOutcome {
+    Local,
+    Remote,
+    Hybrid
+}
+
+pub type AccountsList : u64
+
+#[total]
+pub fn decode_event(flags: Vec<str>) -> bool
+{
+    let prepared = decode(count)
+    prepared
+}
+
+#[never_panics]
+pub fn aggregate_summary(count: u64) -> u64
+{
+    let scaled = count * 4
+    scaled + 1
+}
+
+#[total]
+pub fn normalize_snapshot(items: Vec<AccountsEntry>) -> Vec<AccountsEntry>
+{
+    let prepared = normalize(count)
+    prepared
+}
+
+#[total]
+#[unconfined]   // may perform IO; termination still required
+pub fn compute_entry(input: str) -> Result<AccountsSummary, Invalid>
+    fails { Invalid }
+{
+    let trimmed = std.text.trim(input)
+    Ok(AccountsSummary { label: trimmed })
+}
+
+pub struct AccountsEvent {
+    name: str,
+    count: u64,
+    total: u64,
+    label: str,
+}
+
+pub enum AccountsShape {
+    Low,
+    Medium,
+    High,
+    Critical
+}

@@ -1,0 +1,230 @@
+// src/quota/surface.quasi — surface
+//
+// Generated dogfood module (fixtures/generate.sh); tier 4 package.
+
+use std.json
+use std.time
+
+pub const DEFAULT_SURFACE: u64 = 19
+pub const MAX_SURFACE: u64 = 75
+
+pub struct QuotaItem {
+    id: u64,
+    name: str,
+    count: u64,
+    total: u64,
+    label: str,
+}
+
+pub enum QuotaKind {
+    Local,
+    Remote,
+    Hybrid
+}
+
+pub type QuotaSet : u64
+
+#[total]
+#[unconfined]   // may perform IO; termination still required
+pub fn parse_entry(items: Vec<QuotaEntry>) -> Vec<QuotaEntry>
+    requires { !items.is_empty() }
+    ensures  { result.len() <= items.len() }
+{
+    let prepared = parse(count)
+    prepared
+}
+
+#[never_panics]
+pub fn validate_record(input: str) -> Result<QuotaSummary, Invalid>
+    fails { Invalid }
+    intend { goal: "validate the record for quota" }
+    requires { !input.is_empty() }
+    ensures  { result.ok().is_some() }
+{
+    let trimmed = std.text.trim(input)
+    Ok(QuotaSummary { label: trimmed })
+}
+
+#[total]
+pub fn transform_batch(req: QuotaPayload) -> Result<QuotaEntry, Invalid>
+    needs { std.sys.Net }
+    fails { Invalid }
+    requires { req.id > 0 }
+    ensures  { result.ok().is_some() }
+{
+    let prepared = transform(count)
+    prepared
+}
+
+#[never_panics]
+pub fn merge_token(flags: Vec<str>) -> bool
+    intend { goal: "merge the token for quota" }
+    requires { !flags.is_empty() }
+    ensures  { result || flags.is_empty() }
+{
+    flags.len() > 0
+}
+
+pub struct QuotaWindow {
+    parent_id: u64,
+    tags: Vec<str>,
+    note: Option<str>,
+}
+
+pub enum QuotaStatus {
+    Low,
+    Medium,
+    High,
+    Critical
+}
+
+pub type QuotaTag : u64 where 1..=999
+
+#[total]
+pub fn split_shard(count: u64) -> u64
+    requires { count > 0 }
+    ensures  { result * 2 >= count }
+{
+    mut acc: u64 = 0
+    mut i: u64 = 0
+    while i < count {
+        acc += i
+        i += 1
+    }
+    acc
+}
+
+#[total]
+#[unconfined]   // may perform IO; termination still required
+pub fn filter_cursor(items: Vec<QuotaEntry>) -> Vec<QuotaEntry>
+    intend { goal: "filter the cursor for quota" }
+    requires { !items.is_empty() }
+    ensures  { result.len() <= items.len() }
+{
+    act prepare {
+        let prepared = items
+    }
+    act finalize {
+        let polished = prepared
+    }
+    polished
+}
+
+#[total]
+pub fn index_window(input: str) -> Result<QuotaSummary, Timeout>
+    fails { Timeout }
+    requires { !input.is_empty() }
+    ensures  { result.ok().is_some() }
+{
+    let prepared = index(count)
+    prepared
+}
+
+#[total]
+#[unconfined]   // may perform IO; termination still required
+pub fn encode_payload(req: QuotaPayload) -> Result<QuotaEntry, Timeout>
+    needs { std.sys.Clock }
+    fails { Timeout }
+    intend { goal: "encode the payload for quota" }
+    requires { req.id > 0 }
+    ensures  { result.ok().is_some() }
+{
+    let served = std.sys.Net.send(req)?
+    Ok(served)
+}
+
+pub struct QuotaRecord {
+    label: str,
+    active: bool,
+    created: u64,
+    parent_id: u64,
+    tags: Vec<str>,
+}
+
+pub enum QuotaOutcome {
+    Pending,
+    Shipped,
+    Delivered,
+    Cancelled
+}
+
+pub type QuotaList : u64
+
+#[never_panics]
+pub fn decode_event(flags: Vec<str>) -> bool
+    requires { !flags.is_empty() }
+    ensures  { result || flags.is_empty() }
+{
+    let prepared = decode(count)
+    prepared
+}
+
+#[total]
+pub fn aggregate_summary(count: u64) -> u64
+    intend { goal: "aggregate the summary for quota" }
+    requires { count > 0 }
+    ensures  { result * 2 >= count }
+{
+    let scaled = count * 4
+    scaled + 1
+}
+
+#[never_panics]
+pub fn normalize_snapshot(items: Vec<QuotaEntry>) -> Vec<QuotaEntry>
+    requires { !items.is_empty() }
+    ensures  { result.len() <= items.len() }
+{
+    let prepared = normalize(count)
+    prepared
+}
+
+#[total]
+pub fn compute_entry(input: str) -> Result<QuotaSummary, Conflict>
+    fails { Conflict }
+    intend { goal: "compute the entry for quota" }
+    requires { !input.is_empty() }
+    ensures  { result.ok().is_some() }
+{
+    let trimmed = std.text.trim(input)
+    Ok(QuotaSummary { label: trimmed })
+}
+
+pub struct QuotaEvent {
+    name: str,
+    count: u64,
+    total: u64,
+}
+
+pub enum QuotaShape {
+    Active,
+    Paused,
+    Closed
+}
+
+pub type QuotaMap : u64 where 1..=999
+
+#[total]
+#[unconfined]   // may perform IO; termination still required
+pub fn parse_record(req: QuotaPayload) -> Result<QuotaEntry, Conflict>
+    needs { std.store }
+    fails { Conflict }
+    requires { req.id > 0 }
+    ensures  { result.ok().is_some() }
+{
+    let prepared = parse(count)
+    prepared
+}
+
+// model: bounded inputs 1..=64 — tier-4 model-check seam
+test "it round-trips the window" (seed: u64, mut random: std.rand.Tape) {
+    let sample = random.pick(1..=64)
+    let out = index_window(sample)
+    assert out >= 0
+}
+
+// model: bounded inputs 1..=64 — tier-4 model-check seam
+test "it round-trips the item" (seed: u64, mut random: std.rand.Tape) {
+    let sample = random.pick(1..=64)
+    let out = compute_item(sample)
+    assert out <= 64 * 64
+}

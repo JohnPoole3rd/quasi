@@ -1,3 +1,8 @@
 # Rust build artifacts
 /target
 **/*.rs.bk
+
+# Synthetic dogfood fixture (fixtures/generate.sh).
+# The committed benchmark tree lives at fixtures/monorepo/ (tracked by
+# design); only ad-hoc generator runs via MONOREPO_OUT are scratch.
+/fixtures/monorepo-*

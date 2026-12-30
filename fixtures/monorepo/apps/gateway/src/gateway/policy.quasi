@@ -1,0 +1,151 @@
+// src/gateway/policy.quasi — policy
+//
+// Generated dogfood module (fixtures/generate.sh); tier 2 package.
+
+use std.json
+use std.time
+
+pub const DEFAULT_POLICY: u64 = 14
+pub const MAX_POLICY: u64 = 70
+
+pub struct GatewayItem {
+    id: u64,
+    name: str,
+    count: u64,
+    total: u64,
+}
+
+pub enum GatewayKind {
+    Pending,
+    Shipped,
+    Delivered,
+    Cancelled
+}
+
+pub type GatewaySet : u64
+
+#[total]
+pub fn parse_entry(items: Vec<GatewayEntry>) -> Vec<GatewayEntry>
+{
+    let prepared = parse(count)
+    prepared
+}
+
+#[total]
+#[unconfined]   // may perform IO; termination still required
+pub fn validate_record(input: str) -> Result<GatewaySummary, Conflict>
+    fails { Conflict }
+{
+    let trimmed = std.text.trim(input)
+    Ok(GatewaySummary { label: trimmed })
+}
+
+#[never_panics]
+pub fn transform_batch(req: GatewayPayload) -> Result<GatewayEntry, Conflict>
+    needs { std.store }
+    fails { Conflict }
+{
+    let prepared = transform(count)
+    prepared
+}
+
+#[total]
+pub fn merge_token(flags: Vec<str>) -> bool
+{
+    flags.len() > 0
+}
+
+pub struct GatewayWindow {
+    parent_id: u64,
+    tags: Vec<str>,
+    note: Option<str>,
+    id: u64,
+    name: str,
+}
+
+pub enum GatewayStatus {
+    Active,
+    Paused,
+    Closed
+}
+
+pub type GatewayTag : u64 where 1..=999
+
+#[never_panics]
+pub fn split_shard(count: u64) -> u64
+{
+    mut acc: u64 = 0
+    mut i: u64 = 0
+    while i < count {
+        acc += i
+        i += 1
+    }
+    acc
+}
+
+#[total]
+pub fn filter_cursor(items: Vec<GatewayEntry>) -> Vec<GatewayEntry>
+{
+    act prepare {
+        let prepared = items
+    }
+    act finalize {
+        let polished = prepared
+    }
+    polished
+}
+
+#[total]
+#[unconfined]   // may perform IO; termination still required
+pub fn index_window(input: str) -> Result<GatewaySummary, Corrupt>
+    fails { Corrupt }
+{
+    let prepared = index(count)
+    prepared
+}
+
+#[total]
+pub fn encode_payload(req: GatewayPayload) -> Result<GatewayEntry, Unavailable>
+    needs { std.sys.Fs }
+    fails { Unavailable }
+{
+    let served = std.sys.Net.send(req)?
+    Ok(served)
+}
+
+pub struct GatewayRecord {
+    label: str,
+    active: bool,
+    created: u64,
+    parent_id: u64,
+}
+
+pub enum GatewayOutcome {
+    Local,
+    Remote,
+    Hybrid
+}
+
+pub type GatewayList : u64
+
+#[total]
+#[unconfined]   // may perform IO; termination still required
+pub fn decode_event(flags: Vec<str>) -> bool
+{
+    let prepared = decode(count)
+    prepared
+}
+
+#[never_panics]
+pub fn aggregate_summary(count: u64) -> u64
+{
+    let scaled = count * 4
+    scaled + 1
+}
+
+#[total]
+pub fn normalize_snapshot(items: Vec<GatewayEntry>) -> Vec<GatewayEntry>
+{
+    let prepared = normalize(count)
+    prepared
+}

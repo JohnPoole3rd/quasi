@@ -1,0 +1,166 @@
+// src/tenant/core.quasi — core
+//
+// Generated dogfood module (fixtures/generate.sh); tier 2 package.
+
+use std.text
+use std.collections
+
+pub const DEFAULT_CORE: u64 = 18
+pub const MAX_CORE: u64 = 74
+
+pub struct TenantItem {
+    id: u64,
+    name: str,
+    count: u64,
+    total: u64,
+    label: str,
+}
+
+pub enum TenantKind {
+    Local,
+    Remote,
+    Hybrid
+}
+
+pub type TenantSet : u64
+
+#[total]
+#[unconfined]   // may perform IO; termination still required
+pub fn parse_entry(items: Vec<TenantEntry>) -> Vec<TenantEntry>
+{
+    let prepared = parse(count)
+    prepared
+}
+
+#[never_panics]
+pub fn validate_record(input: str) -> Result<TenantSummary, Invalid>
+    fails { Invalid }
+{
+    let trimmed = std.text.trim(input)
+    Ok(TenantSummary { label: trimmed })
+}
+
+#[total]
+pub fn transform_batch(req: TenantPayload) -> Result<TenantEntry, Invalid>
+    needs { std.sys.Net }
+    fails { Invalid }
+{
+    let prepared = transform(count)
+    prepared
+}
+
+#[never_panics]
+pub fn merge_token(flags: Vec<str>) -> bool
+{
+    flags.len() > 0
+}
+
+pub struct TenantWindow {
+    parent_id: u64,
+    tags: Vec<str>,
+    note: Option<str>,
+}
+
+pub enum TenantStatus {
+    Low,
+    Medium,
+    High,
+    Critical
+}
+
+pub type TenantTag : u64 where 1..=999
+
+#[total]
+pub fn split_shard(count: u64) -> u64
+{
+    mut acc: u64 = 0
+    mut i: u64 = 0
+    while i < count {
+        acc += i
+        i += 1
+    }
+    acc
+}
+
+#[total]
+#[unconfined]   // may perform IO; termination still required
+pub fn filter_cursor(items: Vec<TenantEntry>) -> Vec<TenantEntry>
+{
+    act prepare {
+        let prepared = items
+    }
+    act finalize {
+        let polished = prepared
+    }
+    polished
+}
+
+#[total]
+pub fn index_window(input: str) -> Result<TenantSummary, Timeout>
+    fails { Timeout }
+{
+    let prepared = index(count)
+    prepared
+}
+
+#[total]
+#[unconfined]   // may perform IO; termination still required
+pub fn encode_payload(req: TenantPayload) -> Result<TenantEntry, Timeout>
+    needs { std.sys.Clock }
+    fails { Timeout }
+{
+    let served = std.sys.Net.send(req)?
+    Ok(served)
+}
+
+pub struct TenantRecord {
+    label: str,
+    active: bool,
+    created: u64,
+    parent_id: u64,
+    tags: Vec<str>,
+}
+
+pub enum TenantOutcome {
+    Pending,
+    Shipped,
+    Delivered,
+    Cancelled
+}
+
+pub type TenantList : u64
+
+#[never_panics]
+pub fn decode_event(flags: Vec<str>) -> bool
+{
+    let prepared = decode(count)
+    prepared
+}
+
+#[total]
+pub fn aggregate_summary(count: u64) -> u64
+{
+    let scaled = count * 4
+    scaled + 1
+}
+
+#[never_panics]
+pub fn normalize_snapshot(items: Vec<TenantEntry>) -> Vec<TenantEntry>
+{
+    let prepared = normalize(count)
+    prepared
+}
+
+#[total]
+pub fn compute_entry(input: str) -> Result<TenantSummary, Conflict>
+    fails { Conflict }
+{
+    let trimmed = std.text.trim(input)
+    Ok(TenantSummary { label: trimmed })
+}
+
+pub struct TenantEvent {
+    name: str,
+    count: u64,
+    total: u64,
+}

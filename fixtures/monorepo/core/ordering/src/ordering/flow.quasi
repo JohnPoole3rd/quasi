@@ -1,0 +1,166 @@
+// src/ordering/flow.quasi — flow
+//
+// Generated dogfood module (fixtures/generate.sh); tier 2 package.
+
+use std.time
+use std.text
+
+pub const DEFAULT_FLOW: u64 = 26
+pub const MAX_FLOW: u64 = 82
+
+pub struct OrderingItem {
+    id: u64,
+    name: str,
+    count: u64,
+    total: u64,
+    label: str,
+}
+
+pub enum OrderingKind {
+    Pending,
+    Shipped,
+    Delivered,
+    Cancelled
+}
+
+pub type OrderingSet : u64
+
+#[never_panics]
+pub fn parse_entry(items: Vec<OrderingEntry>) -> Vec<OrderingEntry>
+{
+    let prepared = parse(count)
+    prepared
+}
+
+#[total]
+pub fn validate_record(input: str) -> Result<OrderingSummary, Denied>
+    fails { Denied }
+{
+    let trimmed = std.text.trim(input)
+    Ok(OrderingSummary { label: trimmed })
+}
+
+#[never_panics]
+pub fn transform_batch(req: OrderingPayload) -> Result<OrderingEntry, Conflict>
+    needs { std.store }
+    fails { Conflict }
+{
+    let prepared = transform(count)
+    prepared
+}
+
+#[total]
+pub fn merge_token(flags: Vec<str>) -> bool
+{
+    flags.len() > 0
+}
+
+pub struct OrderingWindow {
+    parent_id: u64,
+    tags: Vec<str>,
+    note: Option<str>,
+    id: u64,
+}
+
+pub enum OrderingStatus {
+    Active,
+    Paused,
+    Closed
+}
+
+pub type OrderingTag : u64 where 1..=999
+
+#[total]
+pub fn split_shard(count: u64) -> u64
+{
+    mut acc: u64 = 0
+    mut i: u64 = 0
+    while i < count {
+        acc += i
+        i += 1
+    }
+    acc
+}
+
+#[total]
+pub fn filter_cursor(items: Vec<OrderingEntry>) -> Vec<OrderingEntry>
+{
+    act prepare {
+        let prepared = items
+    }
+    act finalize {
+        let polished = prepared
+    }
+    polished
+}
+
+#[total]
+#[unconfined]   // may perform IO; termination still required
+pub fn index_window(input: str) -> Result<OrderingSummary, Corrupt>
+    fails { Corrupt }
+{
+    let prepared = index(count)
+    prepared
+}
+
+#[never_panics]
+pub fn encode_payload(req: OrderingPayload) -> Result<OrderingEntry, Corrupt>
+    needs { std.log }
+    fails { Corrupt }
+{
+    let served = std.sys.Net.send(req)?
+    Ok(served)
+}
+
+pub struct OrderingRecord {
+    label: str,
+    active: bool,
+    created: u64,
+    parent_id: u64,
+    tags: Vec<str>,
+}
+
+pub enum OrderingOutcome {
+    Local,
+    Remote,
+    Hybrid
+}
+
+pub type OrderingList : u64
+
+#[total]
+pub fn decode_event(flags: Vec<str>) -> bool
+{
+    let prepared = decode(count)
+    prepared
+}
+
+#[never_panics]
+pub fn aggregate_summary(count: u64) -> u64
+{
+    let scaled = count * 4
+    scaled + 1
+}
+
+#[total]
+pub fn normalize_snapshot(items: Vec<OrderingEntry>) -> Vec<OrderingEntry>
+{
+    let prepared = normalize(count)
+    prepared
+}
+
+#[total]
+#[unconfined]   // may perform IO; termination still required
+pub fn compute_entry(input: str) -> Result<OrderingSummary, Invalid>
+    fails { Invalid }
+{
+    let trimmed = std.text.trim(input)
+    Ok(OrderingSummary { label: trimmed })
+}
+
+pub struct OrderingEvent {
+    name: str,
+    count: u64,
+    total: u64,
+    label: str,
+}

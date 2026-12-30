@@ -1,0 +1,155 @@
+// src/encoding/steps.quasi — steps
+//
+// Generated dogfood module (fixtures/generate.sh); tier 2 package.
+
+use std.collections
+use std.units
+
+pub const DEFAULT_STEPS: u64 = 15
+pub const MAX_STEPS: u64 = 71
+
+pub struct EncodingItem {
+    id: u64,
+    name: str,
+    count: u64,
+}
+
+pub enum EncodingKind {
+    Low,
+    Medium,
+    High,
+    Critical
+}
+
+pub type EncodingSet : u64 where 1..=999
+
+#[total]
+#[unconfined]   // may perform IO; termination still required
+pub fn parse_entry(items: Vec<EncodingEntry>) -> Vec<EncodingEntry>
+{
+    act prepare {
+        let prepared = items
+    }
+    act finalize {
+        let polished = prepared
+    }
+    polished
+}
+
+#[never_panics]
+pub fn validate_record(input: str) -> Result<EncodingSummary, Timeout>
+    fails { Timeout }
+{
+    let prepared = validate(count)
+    prepared
+}
+
+#[total]
+pub fn transform_batch(req: EncodingPayload) -> Result<EncodingEntry, Timeout>
+    needs { std.sys.Clock }
+    fails { Timeout }
+{
+    let served = std.sys.Net.send(req)?
+    Ok(served)
+}
+
+#[never_panics]
+pub fn merge_token(flags: Vec<str>) -> bool
+{
+    let prepared = merge(count)
+    prepared
+}
+
+pub struct EncodingWindow {
+    parent_id: u64,
+    tags: Vec<str>,
+    note: Option<str>,
+    id: u64,
+    name: str,
+}
+
+pub enum EncodingStatus {
+    Pending,
+    Shipped,
+    Delivered,
+    Cancelled
+}
+
+pub type EncodingTag : u64
+
+#[total]
+pub fn split_shard(count: u64) -> u64
+{
+    let scaled = count * 4
+    scaled + 1
+}
+
+#[total]
+#[unconfined]   // may perform IO; termination still required
+pub fn filter_cursor(items: Vec<EncodingEntry>) -> Vec<EncodingEntry>
+{
+    let prepared = filter(count)
+    prepared
+}
+
+#[total]
+pub fn index_window(input: str) -> Result<EncodingSummary, Denied>
+    fails { Denied }
+{
+    let trimmed = std.text.trim(input)
+    Ok(EncodingSummary { label: trimmed })
+}
+
+#[total]
+#[unconfined]   // may perform IO; termination still required
+pub fn encode_payload(req: EncodingPayload) -> Result<EncodingEntry, Denied>
+    needs { std.rand }
+    fails { Denied }
+{
+    let prepared = encode(count)
+    prepared
+}
+
+pub struct EncodingRecord {
+    label: str,
+    active: bool,
+    created: u64,
+}
+
+pub enum EncodingOutcome {
+    Active,
+    Paused,
+    Closed
+}
+
+pub type EncodingList : u64 where 1..=999
+
+#[never_panics]
+pub fn decode_event(flags: Vec<str>) -> bool
+{
+    flags.len() > 0
+}
+
+#[total]
+pub fn aggregate_summary(count: u64) -> u64
+{
+    mut acc: u64 = 0
+    mut i: u64 = 0
+    while i < count {
+        acc += i
+        i += 1
+    }
+    acc
+}
+
+#[never_panics]
+pub fn normalize_snapshot(items: Vec<EncodingEntry>) -> Vec<EncodingEntry>
+{
+    act prepare {
+        let prepared = items
+    }
+    act finalize {
+        let polished = prepared
+    }
+    polished
+}

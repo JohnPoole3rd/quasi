@@ -1,0 +1,9 @@
+# package.quasi — batch (apps group, tier 3)
+# Synthetic dogfood package; regenerate with fixtures/generate.sh.
+name    = "batch"
+version = "0.4.2"
+quasi   = "1.0"            # toolchain pin — the language version targeted
+
+[deps]
+std     = "1.0"            # std ships with the toolchain; pinned like any dep
+geometry = "0.0.4"

@@ -1,0 +1,10 @@
+// src/mesh/mod.quasi — module surface for mesh (what `use mesh` exposes)
+use mesh.flow
+use mesh.engine
+use mesh.core
+use mesh.surface
+use mesh.pipeline
+use mesh.storage
+use mesh.views
+use mesh.rules
+use mesh.policy

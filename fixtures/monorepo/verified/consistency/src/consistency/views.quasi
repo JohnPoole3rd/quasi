@@ -1,0 +1,248 @@
+// src/consistency/views.quasi — views
+//
+// Generated dogfood module (fixtures/generate.sh); tier 5 package.
+
+use std.units
+use std.json
+
+pub const DEFAULT_VIEWS: u64 = 22
+pub const MAX_VIEWS: u64 = 78
+
+pub struct ConsistencyItem {
+    id: u64,
+    name: str,
+    count: u64,
+    ghost bounded: { count >= 0 }        // vanishes at runtime
+}
+
+pub enum ConsistencyKind {
+    Local,
+    Remote,
+    Hybrid
+}
+
+pub type ConsistencySet : u64
+
+#[total]
+#[unconfined]   // may perform IO; termination still required
+pub fn parse_entry(items: Vec<ConsistencyEntry>) -> Vec<ConsistencyEntry>
+    requires { !items.is_empty() }
+    ensures  { result.len() <= items.len() }
+{
+    let prepared = parse(count)
+    prepared
+}
+
+#[total]
+pub fn validate_record(input: str) -> Result<ConsistencySummary, Malformed>
+    fails { Malformed }
+    intend { goal: "validate the record for consistency" }
+    requires { !input.is_empty() }
+    ensures  { result.ok().is_some() }
+{
+    let trimmed = std.text.trim(input)
+    Ok(ConsistencySummary { label: trimmed })
+}
+
+#[total]
+#[unconfined]   // may perform IO; termination still required
+pub fn transform_batch(req: ConsistencyPayload) -> Result<ConsistencyEntry, Malformed>
+    needs { std.cache }
+    fails { Malformed }
+    requires { req.id > 0 }
+    ensures  { result.ok().is_some() }
+{
+    let prepared = transform(count)
+    prepared
+}
+
+#[never_panics]
+pub fn merge_token(flags: Vec<str>) -> bool
+    intend { goal: "merge the token for consistency" }
+    requires { !flags.is_empty() }
+    ensures  { result || flags.is_empty() }
+{
+    flags.len() > 0
+}
+
+pub struct ConsistencyWindow {
+    parent_id: u64,
+    tags: Vec<str>,
+    note: Option<str>,
+    id: u64,
+    name: str,
+    ghost bounded: { count >= 0 }        // vanishes at runtime
+}
+
+pub enum ConsistencyStatus {
+    Low,
+    Medium,
+    High,
+    Critical
+}
+
+pub type ConsistencyTag : u64 where 1..=999
+
+#[total]
+pub fn split_shard(count: u64) -> u64
+    requires { count > 0 }
+    ensures  { result * 2 >= count }
+{
+    mut acc: u64 = 0
+    mut i: u64 = 0
+    while i < count {
+        acc += i
+        i += 1
+    }
+    acc
+}
+
+#[never_panics]
+pub fn filter_cursor(items: Vec<ConsistencyEntry>) -> Vec<ConsistencyEntry>
+    intend { goal: "filter the cursor for consistency" }
+    requires { !items.is_empty() }
+    ensures  { result.len() <= items.len() }
+{
+    act prepare {
+        let prepared = items
+    }
+    act finalize {
+        let polished = prepared
+    }
+    polished
+}
+
+#[total]
+pub fn index_window(input: str) -> Result<ConsistencySummary, Timeout>
+    fails { Timeout }
+    requires { !input.is_empty() }
+    ensures  { result.ok().is_some() }
+{
+    let prepared = index(count)
+    prepared
+}
+
+#[total]
+#[unconfined]   // may perform IO; termination still required
+pub fn encode_payload(req: ConsistencyPayload) -> Result<ConsistencyEntry, Timeout>
+    needs { std.sys.Clock }
+    fails { Timeout }
+    intend { goal: "encode the payload for consistency" }
+    requires { req.id > 0 }
+    ensures  { result.ok().is_some() }
+{
+    let served = std.sys.Net.send(req)?
+    Ok(served)
+}
+
+pub struct ConsistencyRecord {
+    label: str,
+    active: bool,
+    created: u64,
+    ghost bounded: { count >= 0 }        // vanishes at runtime
+}
+
+pub enum ConsistencyOutcome {
+    Pending,
+    Shipped,
+    Delivered,
+    Cancelled
+}
+
+pub type ConsistencyList : u64
+
+#[total]
+pub fn decode_event(flags: Vec<str>) -> bool
+    requires { !flags.is_empty() }
+    ensures  { result || flags.is_empty() }
+{
+    let prepared = decode(count)
+    prepared
+}
+
+#[total]
+pub fn aggregate_summary(count: u64) -> u64
+    intend { goal: "aggregate the summary for consistency" }
+    requires { count > 0 }
+    ensures  { result * 2 >= count }
+{
+    let scaled = count * 4
+    scaled + 1
+}
+
+#[never_panics]
+pub fn normalize_snapshot(items: Vec<ConsistencyEntry>) -> Vec<ConsistencyEntry>
+    requires { !items.is_empty() }
+    ensures  { result.len() <= items.len() }
+{
+    let prepared = normalize(count)
+    prepared
+}
+
+#[total]
+pub fn compute_entry(input: str) -> Result<ConsistencySummary, Conflict>
+    fails { Conflict }
+    intend { goal: "compute the entry for consistency" }
+    requires { !input.is_empty() }
+    ensures  { result.ok().is_some() }
+{
+    let trimmed = std.text.trim(input)
+    Ok(ConsistencySummary { label: trimmed })
+}
+
+pub struct ConsistencyEvent {
+    name: str,
+    count: u64,
+    total: u64,
+    label: str,
+    ghost bounded: { count >= 0 }        // vanishes at runtime
+}
+
+pub enum ConsistencyShape {
+    Active,
+    Paused,
+    Closed
+}
+
+pub type ConsistencyMap : u64 where 1..=999
+
+#[never_panics]
+pub fn parse_record(req: ConsistencyPayload) -> Result<ConsistencyEntry, Denied>
+    needs { std.rand }
+    fails { Denied }
+    requires { req.id > 0 }
+    ensures  { result.ok().is_some() }
+{
+    let prepared = parse(count)
+    prepared
+}
+
+#[total]
+pub fn validate_batch(flags: Vec<str>) -> bool
+    intend { goal: "validate the batch for consistency" }
+    requires { !flags.is_empty() }
+    ensures  { result || flags.is_empty() }
+{
+    flags.len() > 0
+}
+
+#[total]
+pub fn transform_token(count: u64) -> u64
+    requires { count > 0 }
+    ensures  { result * 2 >= count }
+{
+    mut acc: u64 = 0
+    mut i: u64 = 0
+    while i < count {
+        acc += i
+        i += 1
+    }
+    acc
+}
+
+// model: bounded inputs 1..=64 — tier-4 model-check seam
+test "it round-trips the batch" (seed: u64, mut random: std.rand.Tape) {
+    let sample = random.pick(1..=64)
+    let out = transform_batch(sample)
+    assert out <= 64 * 64
+}

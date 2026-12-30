@@ -1,0 +1,10 @@
+// src/lib.quasi — the fieldkit package's public surface (re-exports)
+//
+// Generated dogfood module tree; syntax per docs/10-pseudocode.md.
+pub use fieldkit.surface
+pub use fieldkit.pipeline
+pub use fieldkit.storage
+pub use fieldkit.views
+pub use fieldkit.rules
+pub use fieldkit.policy
+pub use fieldkit.steps

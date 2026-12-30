@@ -1,0 +1,220 @@
+// src/admin/flow.quasi — flow
+//
+// Generated dogfood module (fixtures/generate.sh); tier 3 package.
+
+use std.time
+use std.text
+
+pub const DEFAULT_FLOW: u64 = 16
+pub const MAX_FLOW: u64 = 72
+
+pub struct AdminItem {
+    id: u64,
+    name: str,
+    count: u64,
+}
+
+pub enum AdminKind {
+    Local,
+    Remote,
+    Hybrid
+}
+
+pub type AdminSet : u64
+
+#[total]
+#[unconfined]   // may perform IO; termination still required
+pub fn parse_entry(items: Vec<AdminEntry>) -> Vec<AdminEntry>
+    requires { !items.is_empty() }
+    ensures  { result.len() <= items.len() }
+{
+    let prepared = parse(count)
+    prepared
+}
+
+#[total]
+pub fn validate_record(input: str) -> Result<AdminSummary, Malformed>
+    fails { Malformed }
+    intend { goal: "validate the record for admin" }
+    requires { !input.is_empty() }
+    ensures  { result.ok().is_some() }
+{
+    let trimmed = std.text.trim(input)
+    Ok(AdminSummary { label: trimmed })
+}
+
+#[total]
+#[unconfined]   // may perform IO; termination still required
+pub fn transform_batch(req: AdminPayload) -> Result<AdminEntry, Malformed>
+    needs { std.cache }
+    fails { Malformed }
+    requires { req.id > 0 }
+    ensures  { result.ok().is_some() }
+{
+    let prepared = transform(count)
+    prepared
+}
+
+#[never_panics]
+pub fn merge_token(flags: Vec<str>) -> bool
+    intend { goal: "merge the token for admin" }
+    requires { !flags.is_empty() }
+    ensures  { result || flags.is_empty() }
+{
+    flags.len() > 0
+}
+
+pub struct AdminWindow {
+    parent_id: u64,
+    tags: Vec<str>,
+    note: Option<str>,
+    id: u64,
+    name: str,
+}
+
+pub enum AdminStatus {
+    Low,
+    Medium,
+    High,
+    Critical
+}
+
+pub type AdminTag : u64 where 1..=999
+
+#[total]
+pub fn split_shard(count: u64) -> u64
+    requires { count > 0 }
+    ensures  { result * 2 >= count }
+{
+    mut acc: u64 = 0
+    mut i: u64 = 0
+    while i < count {
+        acc += i
+        i += 1
+    }
+    acc
+}
+
+#[never_panics]
+pub fn filter_cursor(items: Vec<AdminEntry>) -> Vec<AdminEntry>
+    intend { goal: "filter the cursor for admin" }
+    requires { !items.is_empty() }
+    ensures  { result.len() <= items.len() }
+{
+    act prepare {
+        let prepared = items
+    }
+    act finalize {
+        let polished = prepared
+    }
+    polished
+}
+
+#[total]
+pub fn index_window(input: str) -> Result<AdminSummary, Timeout>
+    fails { Timeout }
+    requires { !input.is_empty() }
+    ensures  { result.ok().is_some() }
+{
+    let prepared = index(count)
+    prepared
+}
+
+#[total]
+#[unconfined]   // may perform IO; termination still required
+pub fn encode_payload(req: AdminPayload) -> Result<AdminEntry, Timeout>
+    needs { std.sys.Clock }
+    fails { Timeout }
+    intend { goal: "encode the payload for admin" }
+    requires { req.id > 0 }
+    ensures  { result.ok().is_some() }
+{
+    let served = std.sys.Net.send(req)?
+    Ok(served)
+}
+
+pub struct AdminRecord {
+    label: str,
+    active: bool,
+    created: u64,
+}
+
+pub enum AdminOutcome {
+    Pending,
+    Shipped,
+    Delivered,
+    Cancelled
+}
+
+pub type AdminList : u64
+
+#[total]
+pub fn decode_event(flags: Vec<str>) -> bool
+    requires { !flags.is_empty() }
+    ensures  { result || flags.is_empty() }
+{
+    let prepared = decode(count)
+    prepared
+}
+
+#[total]
+pub fn aggregate_summary(count: u64) -> u64
+    intend { goal: "aggregate the summary for admin" }
+    requires { count > 0 }
+    ensures  { result * 2 >= count }
+{
+    let scaled = count * 4
+    scaled + 1
+}
+
+#[never_panics]
+pub fn normalize_snapshot(items: Vec<AdminEntry>) -> Vec<AdminEntry>
+    requires { !items.is_empty() }
+    ensures  { result.len() <= items.len() }
+{
+    let prepared = normalize(count)
+    prepared
+}
+
+#[total]
+pub fn compute_entry(input: str) -> Result<AdminSummary, Conflict>
+    fails { Conflict }
+    intend { goal: "compute the entry for admin" }
+    requires { !input.is_empty() }
+    ensures  { result.ok().is_some() }
+{
+    let trimmed = std.text.trim(input)
+    Ok(AdminSummary { label: trimmed })
+}
+
+pub struct AdminEvent {
+    name: str,
+    count: u64,
+    total: u64,
+    label: str,
+}
+
+pub enum AdminShape {
+    Active,
+    Paused,
+    Closed
+}
+
+pub type AdminMap : u64 where 1..=999
+
+#[never_panics]
+pub fn parse_record(req: AdminPayload) -> Result<AdminEntry, Denied>
+    needs { std.rand }
+    fails { Denied }
+    requires { req.id > 0 }
+    ensures  { result.ok().is_some() }
+{
+    let prepared = parse(count)
+    prepared
+}
+
+test "it round-trips the batch" (seed: u64, mut random: std.rand.Tape) {
+    let sample = random.pick(1..=64)
+    let out = transform_batch(sample)
+    assert out >= sample
+}

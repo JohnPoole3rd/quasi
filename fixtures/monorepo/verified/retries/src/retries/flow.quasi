@@ -1,0 +1,209 @@
+// src/retries/flow.quasi — flow
+//
+// Generated dogfood module (fixtures/generate.sh); tier 3 package.
+
+use std.time
+use std.text
+
+pub const DEFAULT_FLOW: u64 = 26
+pub const MAX_FLOW: u64 = 82
+
+pub struct RetriesItem {
+    id: u64,
+    name: str,
+    count: u64,
+    total: u64,
+    label: str,
+}
+
+pub enum RetriesKind {
+    Pending,
+    Shipped,
+    Delivered,
+    Cancelled
+}
+
+pub type RetriesSet : u64
+
+#[never_panics]
+pub fn parse_entry(items: Vec<RetriesEntry>) -> Vec<RetriesEntry>
+    requires { !items.is_empty() }
+    ensures  { result.len() <= items.len() }
+{
+    let prepared = parse(count)
+    prepared
+}
+
+#[total]
+pub fn validate_record(input: str) -> Result<RetriesSummary, Denied>
+    fails { Denied }
+    intend { goal: "validate the record for retries" }
+    requires { !input.is_empty() }
+    ensures  { result.ok().is_some() }
+{
+    let trimmed = std.text.trim(input)
+    Ok(RetriesSummary { label: trimmed })
+}
+
+#[never_panics]
+pub fn transform_batch(req: RetriesPayload) -> Result<RetriesEntry, Conflict>
+    needs { std.store }
+    fails { Conflict }
+    requires { req.id > 0 }
+    ensures  { result.ok().is_some() }
+{
+    let prepared = transform(count)
+    prepared
+}
+
+#[total]
+pub fn merge_token(flags: Vec<str>) -> bool
+    intend { goal: "merge the token for retries" }
+    requires { !flags.is_empty() }
+    ensures  { result || flags.is_empty() }
+{
+    flags.len() > 0
+}
+
+pub struct RetriesWindow {
+    parent_id: u64,
+    tags: Vec<str>,
+    note: Option<str>,
+    id: u64,
+}
+
+pub enum RetriesStatus {
+    Active,
+    Paused,
+    Closed
+}
+
+pub type RetriesTag : u64 where 1..=999
+
+#[total]
+pub fn split_shard(count: u64) -> u64
+    requires { count > 0 }
+    ensures  { result * 2 >= count }
+{
+    mut acc: u64 = 0
+    mut i: u64 = 0
+    while i < count {
+        acc += i
+        i += 1
+    }
+    acc
+}
+
+#[total]
+pub fn filter_cursor(items: Vec<RetriesEntry>) -> Vec<RetriesEntry>
+    intend { goal: "filter the cursor for retries" }
+    requires { !items.is_empty() }
+    ensures  { result.len() <= items.len() }
+{
+    act prepare {
+        let prepared = items
+    }
+    act finalize {
+        let polished = prepared
+    }
+    polished
+}
+
+#[total]
+#[unconfined]   // may perform IO; termination still required
+pub fn index_window(input: str) -> Result<RetriesSummary, Corrupt>
+    fails { Corrupt }
+    requires { !input.is_empty() }
+    ensures  { result.ok().is_some() }
+{
+    let prepared = index(count)
+    prepared
+}
+
+#[never_panics]
+pub fn encode_payload(req: RetriesPayload) -> Result<RetriesEntry, Corrupt>
+    needs { std.log }
+    fails { Corrupt }
+    intend { goal: "encode the payload for retries" }
+    requires { req.id > 0 }
+    ensures  { result.ok().is_some() }
+{
+    let served = std.sys.Net.send(req)?
+    Ok(served)
+}
+
+pub struct RetriesRecord {
+    label: str,
+    active: bool,
+    created: u64,
+    parent_id: u64,
+    tags: Vec<str>,
+}
+
+pub enum RetriesOutcome {
+    Local,
+    Remote,
+    Hybrid
+}
+
+pub type RetriesList : u64
+
+#[total]
+pub fn decode_event(flags: Vec<str>) -> bool
+    requires { !flags.is_empty() }
+    ensures  { result || flags.is_empty() }
+{
+    let prepared = decode(count)
+    prepared
+}
+
+#[never_panics]
+pub fn aggregate_summary(count: u64) -> u64
+    intend { goal: "aggregate the summary for retries" }
+    requires { count > 0 }
+    ensures  { result * 2 >= count }
+{
+    let scaled = count * 4
+    scaled + 1
+}
+
+#[total]
+pub fn normalize_snapshot(items: Vec<RetriesEntry>) -> Vec<RetriesEntry>
+    requires { !items.is_empty() }
+    ensures  { result.len() <= items.len() }
+{
+    let prepared = normalize(count)
+    prepared
+}
+
+#[total]
+#[unconfined]   // may perform IO; termination still required
+pub fn compute_entry(input: str) -> Result<RetriesSummary, Invalid>
+    fails { Invalid }
+    intend { goal: "compute the entry for retries" }
+    requires { !input.is_empty() }
+    ensures  { result.ok().is_some() }
+{
+    let trimmed = std.text.trim(input)
+    Ok(RetriesSummary { label: trimmed })
+}
+
+pub struct RetriesEvent {
+    name: str,
+    count: u64,
+    total: u64,
+    label: str,
+}
+
+pub enum RetriesShape {
+    Low,
+    Medium,
+    High,
+    Critical
+}
+
+test "it round-trips the entry" (seed: u64, mut random: std.rand.Tape) {
+    let sample = random.pick(1..=64)
+    let out = parse_entry(sample)
+    assert out <= 64 * 64
+}

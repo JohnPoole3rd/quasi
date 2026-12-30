@@ -1,0 +1,13 @@
+// src/lib.quasi — the money package's public surface (re-exports)
+//
+// Generated dogfood module tree; syntax per docs/10-pseudocode.md.
+pub use money.views
+pub use money.rules
+pub use money.policy
+pub use money.steps
+pub use money.flow
+pub use money.engine
+pub use money.core
+pub use money.surface
+pub use money.pipeline
+pub use money.storage

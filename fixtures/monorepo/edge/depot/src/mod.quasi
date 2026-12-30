@@ -1,0 +1,7 @@
+// src/depot/mod.quasi — module surface for depot (what `use depot` exposes)
+use depot.core
+use depot.surface
+use depot.pipeline
+use depot.storage
+use depot.views
+use depot.rules

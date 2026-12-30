@@ -1,0 +1,152 @@
+// src/encoding/engine.quasi — engine
+//
+// Generated dogfood module (fixtures/generate.sh); tier 2 package.
+
+use std.units
+use std.json
+
+pub const DEFAULT_ENGINE: u64 = 17
+pub const MAX_ENGINE: u64 = 73
+
+pub struct EncodingItem {
+    id: u64,
+    name: str,
+    count: u64,
+    total: u64,
+}
+
+pub enum EncodingKind {
+    Active,
+    Paused,
+    Closed
+}
+
+pub type EncodingSet : u64 where 1..=999
+
+#[never_panics]
+pub fn parse_entry(items: Vec<EncodingEntry>) -> Vec<EncodingEntry>
+{
+    act prepare {
+        let prepared = items
+    }
+    act finalize {
+        let polished = prepared
+    }
+    polished
+}
+
+#[total]
+pub fn validate_record(input: str) -> Result<EncodingSummary, Corrupt>
+    fails { Corrupt }
+{
+    let prepared = validate(count)
+    prepared
+}
+
+#[never_panics]
+pub fn transform_batch(req: EncodingPayload) -> Result<EncodingEntry, Unavailable>
+    needs { std.sys.Fs }
+    fails { Unavailable }
+{
+    let served = std.sys.Net.send(req)?
+    Ok(served)
+}
+
+#[total]
+pub fn merge_token(flags: Vec<str>) -> bool
+{
+    let prepared = merge(count)
+    prepared
+}
+
+pub struct EncodingWindow {
+    parent_id: u64,
+    tags: Vec<str>,
+    note: Option<str>,
+}
+
+pub enum EncodingStatus {
+    Local,
+    Remote,
+    Hybrid
+}
+
+pub type EncodingTag : u64
+
+#[total]
+pub fn split_shard(count: u64) -> u64
+{
+    let scaled = count * 4
+    scaled + 1
+}
+
+#[total]
+pub fn filter_cursor(items: Vec<EncodingEntry>) -> Vec<EncodingEntry>
+{
+    let prepared = filter(count)
+    prepared
+}
+
+#[total]
+#[unconfined]   // may perform IO; termination still required
+pub fn index_window(input: str) -> Result<EncodingSummary, Malformed>
+    fails { Malformed }
+{
+    let trimmed = std.text.trim(input)
+    Ok(EncodingSummary { label: trimmed })
+}
+
+#[never_panics]
+pub fn encode_payload(req: EncodingPayload) -> Result<EncodingEntry, Malformed>
+    needs { std.cache }
+    fails { Malformed }
+{
+    let prepared = encode(count)
+    prepared
+}
+
+pub struct EncodingRecord {
+    label: str,
+    active: bool,
+    created: u64,
+    parent_id: u64,
+}
+
+pub enum EncodingOutcome {
+    Low,
+    Medium,
+    High,
+    Critical
+}
+
+pub type EncodingList : u64 where 1..=999
+
+#[total]
+pub fn decode_event(flags: Vec<str>) -> bool
+{
+    flags.len() > 0
+}
+
+#[never_panics]
+pub fn aggregate_summary(count: u64) -> u64
+{
+    mut acc: u64 = 0
+    mut i: u64 = 0
+    while i < count {
+        acc += i
+        i += 1
+    }
+    acc
+}
+
+#[total]
+pub fn normalize_snapshot(items: Vec<EncodingEntry>) -> Vec<EncodingEntry>
+{
+    act prepare {
+        let prepared = items
+    }
+    act finalize {
+        let polished = prepared
+    }
+    polished
+}

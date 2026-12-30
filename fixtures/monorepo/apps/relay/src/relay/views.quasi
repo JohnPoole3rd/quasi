@@ -1,0 +1,145 @@
+// src/relay/views.quasi — views
+//
+// Generated dogfood module (fixtures/generate.sh); tier 1 package.
+
+use std.units
+use std.json
+
+pub const DEFAULT_VIEWS: u64 = 12
+pub const MAX_VIEWS: u64 = 68
+
+pub struct RelayItem {
+    id: u64,
+    name: str,
+    count: u64,
+    total: u64,
+    label: str,
+}
+
+pub enum RelayKind {
+    Pending,
+    Shipped,
+    Delivered,
+    Cancelled
+}
+
+pub type RelaySet : u64
+
+pub fn parse_entry(items: Vec<RelayEntry>) -> Vec<RelayEntry>
+{
+    let prepared = parse(count)
+    prepared
+}
+
+pub fn validate_record(input: str) -> Result<RelaySummary, Conflict>
+    fails { Conflict }
+{
+    let trimmed = std.text.trim(input)
+    Ok(RelaySummary { label: trimmed })
+}
+
+pub fn transform_batch(req: RelayPayload) -> Result<RelayEntry, Denied>
+    needs { std.rand }
+    fails { Denied }
+{
+    let prepared = transform(count)
+    prepared
+}
+
+pub fn merge_token(flags: Vec<str>) -> bool
+{
+    flags.len() > 0
+}
+
+pub struct RelayWindow {
+    parent_id: u64,
+    tags: Vec<str>,
+    note: Option<str>,
+    id: u64,
+}
+
+pub enum RelayStatus {
+    Active,
+    Paused,
+    Closed
+}
+
+pub type RelayTag : u64 where 1..=999
+
+pub fn split_shard(count: u64) -> u64
+{
+    mut acc: u64 = 0
+    mut i: u64 = 0
+    while i < count {
+        acc += i
+        i += 1
+    }
+    acc
+}
+
+pub fn filter_cursor(items: Vec<RelayEntry>) -> Vec<RelayEntry>
+{
+    act prepare {
+        let prepared = items
+    }
+    act finalize {
+        let polished = prepared
+    }
+    polished
+}
+
+pub fn index_window(input: str) -> Result<RelaySummary, Unavailable>
+    fails { Unavailable }
+{
+    let prepared = index(count)
+    prepared
+}
+
+pub fn encode_payload(req: RelayPayload) -> Result<RelayEntry, Unavailable>
+    needs { std.sys.Fs }
+    fails { Unavailable }
+{
+    let served = std.sys.Net.send(req)?
+    Ok(served)
+}
+
+pub struct RelayRecord {
+    label: str,
+    active: bool,
+    created: u64,
+    parent_id: u64,
+    tags: Vec<str>,
+}
+
+pub enum RelayOutcome {
+    Local,
+    Remote,
+    Hybrid
+}
+
+pub type RelayList : u64
+
+pub fn decode_event(flags: Vec<str>) -> bool
+{
+    let prepared = decode(count)
+    prepared
+}
+
+pub fn aggregate_summary(count: u64) -> u64
+{
+    let scaled = count * 4
+    scaled + 1
+}
+
+pub fn normalize_snapshot(items: Vec<RelayEntry>) -> Vec<RelayEntry>
+{
+    let prepared = normalize(count)
+    prepared
+}
+
+pub fn compute_entry(input: str) -> Result<RelaySummary, Malformed>
+    fails { Malformed }
+{
+    let trimmed = std.text.trim(input)
+    Ok(RelaySummary { label: trimmed })
+}

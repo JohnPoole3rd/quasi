@@ -1,0 +1,204 @@
+// src/batch/storage.quasi — storage
+//
+// Generated dogfood module (fixtures/generate.sh); tier 3 package.
+
+use std.time
+use std.text
+
+pub const DEFAULT_STORAGE: u64 = 11
+pub const MAX_STORAGE: u64 = 67
+
+pub struct BatchItem {
+    id: u64,
+    name: str,
+    count: u64,
+    total: u64,
+    label: str,
+}
+
+pub enum BatchKind {
+    Pending,
+    Shipped,
+    Delivered,
+    Cancelled
+}
+
+pub type BatchSet : u64
+
+#[total]
+pub fn parse_entry(items: Vec<BatchEntry>) -> Vec<BatchEntry>
+    requires { !items.is_empty() }
+    ensures  { result.len() <= items.len() }
+{
+    let prepared = parse(count)
+    prepared
+}
+
+#[total]
+#[unconfined]   // may perform IO; termination still required
+pub fn validate_record(input: str) -> Result<BatchSummary, Conflict>
+    fails { Conflict }
+    intend { goal: "validate the record for batch" }
+    requires { !input.is_empty() }
+    ensures  { result.ok().is_some() }
+{
+    let trimmed = std.text.trim(input)
+    Ok(BatchSummary { label: trimmed })
+}
+
+#[total]
+pub fn transform_batch(req: BatchPayload) -> Result<BatchEntry, Denied>
+    needs { std.rand }
+    fails { Denied }
+    requires { req.id > 0 }
+    ensures  { result.ok().is_some() }
+{
+    let prepared = transform(count)
+    prepared
+}
+
+#[total]
+#[unconfined]   // may perform IO; termination still required
+pub fn merge_token(flags: Vec<str>) -> bool
+    intend { goal: "merge the token for batch" }
+    requires { !flags.is_empty() }
+    ensures  { result || flags.is_empty() }
+{
+    flags.len() > 0
+}
+
+pub struct BatchWindow {
+    parent_id: u64,
+    tags: Vec<str>,
+    note: Option<str>,
+    id: u64,
+}
+
+pub enum BatchStatus {
+    Active,
+    Paused,
+    Closed
+}
+
+pub type BatchTag : u64 where 1..=999
+
+#[never_panics]
+pub fn split_shard(count: u64) -> u64
+    requires { count > 0 }
+    ensures  { result * 2 >= count }
+{
+    mut acc: u64 = 0
+    mut i: u64 = 0
+    while i < count {
+        acc += i
+        i += 1
+    }
+    acc
+}
+
+#[total]
+pub fn filter_cursor(items: Vec<BatchEntry>) -> Vec<BatchEntry>
+    intend { goal: "filter the cursor for batch" }
+    requires { !items.is_empty() }
+    ensures  { result.len() <= items.len() }
+{
+    act prepare {
+        let prepared = items
+    }
+    act finalize {
+        let polished = prepared
+    }
+    polished
+}
+
+#[never_panics]
+pub fn index_window(input: str) -> Result<BatchSummary, Unavailable>
+    fails { Unavailable }
+    requires { !input.is_empty() }
+    ensures  { result.ok().is_some() }
+{
+    let prepared = index(count)
+    prepared
+}
+
+#[total]
+pub fn encode_payload(req: BatchPayload) -> Result<BatchEntry, Unavailable>
+    needs { std.sys.Fs }
+    fails { Unavailable }
+    intend { goal: "encode the payload for batch" }
+    requires { req.id > 0 }
+    ensures  { result.ok().is_some() }
+{
+    let served = std.sys.Net.send(req)?
+    Ok(served)
+}
+
+pub struct BatchRecord {
+    label: str,
+    active: bool,
+    created: u64,
+    parent_id: u64,
+    tags: Vec<str>,
+}
+
+pub enum BatchOutcome {
+    Local,
+    Remote,
+    Hybrid
+}
+
+pub type BatchList : u64
+
+#[total]
+#[unconfined]   // may perform IO; termination still required
+pub fn decode_event(flags: Vec<str>) -> bool
+    requires { !flags.is_empty() }
+    ensures  { result || flags.is_empty() }
+{
+    let prepared = decode(count)
+    prepared
+}
+
+#[total]
+pub fn aggregate_summary(count: u64) -> u64
+    intend { goal: "aggregate the summary for batch" }
+    requires { count > 0 }
+    ensures  { result * 2 >= count }
+{
+    let scaled = count * 4
+    scaled + 1
+}
+
+#[total]
+#[unconfined]   // may perform IO; termination still required
+pub fn normalize_snapshot(items: Vec<BatchEntry>) -> Vec<BatchEntry>
+    requires { !items.is_empty() }
+    ensures  { result.len() <= items.len() }
+{
+    let prepared = normalize(count)
+    prepared
+}
+
+#[never_panics]
+pub fn compute_entry(input: str) -> Result<BatchSummary, Malformed>
+    fails { Malformed }
+    intend { goal: "compute the entry for batch" }
+    requires { !input.is_empty() }
+    ensures  { result.ok().is_some() }
+{
+    let trimmed = std.text.trim(input)
+    Ok(BatchSummary { label: trimmed })
+}
+
+pub struct BatchEvent {
+    name: str,
+    count: u64,
+    total: u64,
+    label: str,
+}
+
+test "it round-trips the entry" (seed: u64, mut random: std.rand.Tape) {
+    let sample = random.pick(1..=64)
+    let out = parse_entry(sample)
+    assert out >= 0
+}

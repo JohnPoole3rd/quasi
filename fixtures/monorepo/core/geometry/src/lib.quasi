@@ -1,0 +1,10 @@
+// src/lib.quasi — the geometry package's public surface (re-exports)
+//
+// Generated dogfood module tree; syntax per docs/10-pseudocode.md.
+pub use geometry.policy
+pub use geometry.steps
+pub use geometry.flow
+pub use geometry.engine
+pub use geometry.core
+pub use geometry.surface
+pub use geometry.pipeline

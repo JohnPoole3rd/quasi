@@ -1,0 +1,7 @@
+// src/pipeline/mod.quasi — module surface for pipeline (what `use pipeline` exposes)
+use pipeline.core
+use pipeline.surface
+use pipeline.pipeline
+use pipeline.storage
+use pipeline.views
+use pipeline.rules

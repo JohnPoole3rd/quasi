@@ -1,0 +1,8 @@
+// src/text/mod.quasi — module surface for text (what `use text` exposes)
+use text.surface
+use text.pipeline
+use text.storage
+use text.views
+use text.rules
+use text.policy
+use text.steps

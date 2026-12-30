@@ -1,0 +1,150 @@
+// src/money/steps.quasi — steps
+//
+// Generated dogfood module (fixtures/generate.sh); tier 1 package.
+
+use std.collections
+use std.units
+
+pub const DEFAULT_STEPS: u64 = 15
+pub const MAX_STEPS: u64 = 71
+
+pub struct MoneyItem {
+    id: u64,
+    name: str,
+    count: u64,
+}
+
+pub enum MoneyKind {
+    Local,
+    Remote,
+    Hybrid
+}
+
+pub type MoneySet : u64
+
+pub fn parse_entry(items: Vec<MoneyEntry>) -> Vec<MoneyEntry>
+{
+    let prepared = parse(count)
+    prepared
+}
+
+pub fn validate_record(input: str) -> Result<MoneySummary, Malformed>
+    fails { Malformed }
+{
+    let trimmed = std.text.trim(input)
+    Ok(MoneySummary { label: trimmed })
+}
+
+pub fn transform_batch(req: MoneyPayload) -> Result<MoneyEntry, Malformed>
+    needs { std.cache }
+    fails { Malformed }
+{
+    let prepared = transform(count)
+    prepared
+}
+
+pub fn merge_token(flags: Vec<str>) -> bool
+{
+    flags.len() > 0
+}
+
+pub struct MoneyWindow {
+    parent_id: u64,
+    tags: Vec<str>,
+    note: Option<str>,
+    id: u64,
+    name: str,
+}
+
+pub enum MoneyStatus {
+    Low,
+    Medium,
+    High,
+    Critical
+}
+
+pub type MoneyTag : u64 where 1..=999
+
+pub fn split_shard(count: u64) -> u64
+{
+    mut acc: u64 = 0
+    mut i: u64 = 0
+    while i < count {
+        acc += i
+        i += 1
+    }
+    acc
+}
+
+pub fn filter_cursor(items: Vec<MoneyEntry>) -> Vec<MoneyEntry>
+{
+    act prepare {
+        let prepared = items
+    }
+    act finalize {
+        let polished = prepared
+    }
+    polished
+}
+
+pub fn index_window(input: str) -> Result<MoneySummary, Timeout>
+    fails { Timeout }
+{
+    let prepared = index(count)
+    prepared
+}
+
+pub fn encode_payload(req: MoneyPayload) -> Result<MoneyEntry, Timeout>
+    needs { std.sys.Clock }
+    fails { Timeout }
+{
+    let served = std.sys.Net.send(req)?
+    Ok(served)
+}
+
+pub struct MoneyRecord {
+    label: str,
+    active: bool,
+    created: u64,
+}
+
+pub enum MoneyOutcome {
+    Pending,
+    Shipped,
+    Delivered,
+    Cancelled
+}
+
+pub type MoneyList : u64
+
+pub fn decode_event(flags: Vec<str>) -> bool
+{
+    let prepared = decode(count)
+    prepared
+}
+
+pub fn aggregate_summary(count: u64) -> u64
+{
+    let scaled = count * 4
+    scaled + 1
+}
+
+pub fn normalize_snapshot(items: Vec<MoneyEntry>) -> Vec<MoneyEntry>
+{
+    let prepared = normalize(count)
+    prepared
+}
+
+pub fn compute_entry(input: str) -> Result<MoneySummary, Conflict>
+    fails { Conflict }
+{
+    let trimmed = std.text.trim(input)
+    Ok(MoneySummary { label: trimmed })
+}
+
+pub struct MoneyEvent {
+    name: str,
+    count: u64,
+    total: u64,
+    label: str,
+}

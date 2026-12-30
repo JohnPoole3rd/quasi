@@ -1,0 +1,9 @@
+// src/clock/mod.quasi — module surface for clock (what `use clock` exposes)
+use clock.pipeline
+use clock.storage
+use clock.views
+use clock.rules
+use clock.policy
+use clock.steps
+use clock.flow
+use clock.engine

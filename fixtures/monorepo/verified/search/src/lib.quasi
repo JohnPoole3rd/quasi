@@ -1,0 +1,10 @@
+// src/lib.quasi — the search package's public surface (re-exports)
+//
+// Generated dogfood module tree; syntax per docs/10-pseudocode.md.
+pub use search.surface
+pub use search.pipeline
+pub use search.storage
+pub use search.views
+pub use search.rules
+pub use search.policy
+pub use search.steps

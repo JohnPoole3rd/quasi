@@ -1,0 +1,140 @@
+// src/inventory/flow.quasi — flow
+//
+// Generated dogfood module (fixtures/generate.sh); tier 2 package.
+
+use std.time
+use std.text
+
+pub const DEFAULT_FLOW: u64 = 16
+pub const MAX_FLOW: u64 = 72
+
+pub struct InventoryItem {
+    id: u64,
+    name: str,
+    count: u64,
+    total: u64,
+}
+
+pub enum InventoryKind {
+    Active,
+    Paused,
+    Closed
+}
+
+pub type InventorySet : u64 where 1..=999
+
+#[never_panics]
+pub fn parse_entry(items: Vec<InventoryEntry>) -> Vec<InventoryEntry>
+{
+    act prepare {
+        let prepared = items
+    }
+    act finalize {
+        let polished = prepared
+    }
+    polished
+}
+
+#[total]
+pub fn validate_record(input: str) -> Result<InventorySummary, Corrupt>
+    fails { Corrupt }
+{
+    let prepared = validate(count)
+    prepared
+}
+
+#[never_panics]
+pub fn transform_batch(req: InventoryPayload) -> Result<InventoryEntry, Unavailable>
+    needs { std.sys.Fs }
+    fails { Unavailable }
+{
+    let served = std.sys.Net.send(req)?
+    Ok(served)
+}
+
+#[total]
+pub fn merge_token(flags: Vec<str>) -> bool
+{
+    let prepared = merge(count)
+    prepared
+}
+
+pub struct InventoryWindow {
+    parent_id: u64,
+    tags: Vec<str>,
+    note: Option<str>,
+}
+
+pub enum InventoryStatus {
+    Local,
+    Remote,
+    Hybrid
+}
+
+pub type InventoryTag : u64
+
+#[total]
+pub fn split_shard(count: u64) -> u64
+{
+    let scaled = count * 4
+    scaled + 1
+}
+
+#[total]
+pub fn filter_cursor(items: Vec<InventoryEntry>) -> Vec<InventoryEntry>
+{
+    let prepared = filter(count)
+    prepared
+}
+
+#[total]
+#[unconfined]   // may perform IO; termination still required
+pub fn index_window(input: str) -> Result<InventorySummary, Malformed>
+    fails { Malformed }
+{
+    let trimmed = std.text.trim(input)
+    Ok(InventorySummary { label: trimmed })
+}
+
+#[never_panics]
+pub fn encode_payload(req: InventoryPayload) -> Result<InventoryEntry, Malformed>
+    needs { std.cache }
+    fails { Malformed }
+{
+    let prepared = encode(count)
+    prepared
+}
+
+pub struct InventoryRecord {
+    label: str,
+    active: bool,
+    created: u64,
+    parent_id: u64,
+}
+
+pub enum InventoryOutcome {
+    Low,
+    Medium,
+    High,
+    Critical
+}
+
+pub type InventoryList : u64 where 1..=999
+
+#[total]
+pub fn decode_event(flags: Vec<str>) -> bool
+{
+    flags.len() > 0
+}
+
+#[never_panics]
+pub fn aggregate_summary(count: u64) -> u64
+{
+    mut acc: u64 = 0
+    mut i: u64 = 0
+    while i < count {
+        acc += i
+        i += 1
+    }
+    acc
+}

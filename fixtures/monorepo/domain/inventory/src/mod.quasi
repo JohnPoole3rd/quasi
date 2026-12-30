@@ -1,0 +1,8 @@
+// src/inventory/mod.quasi — module surface for inventory (what `use inventory` exposes)
+use inventory.policy
+use inventory.steps
+use inventory.flow
+use inventory.engine
+use inventory.core
+use inventory.surface
+use inventory.pipeline

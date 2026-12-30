@@ -1,0 +1,139 @@
+// src/collections/flow.quasi — flow
+//
+// Generated dogfood module (fixtures/generate.sh); tier 1 package.
+
+use std.time
+use std.text
+
+pub const DEFAULT_FLOW: u64 = 16
+pub const MAX_FLOW: u64 = 72
+
+pub struct CollectionsItem {
+    id: u64,
+    name: str,
+    count: u64,
+}
+
+pub enum CollectionsKind {
+    Active,
+    Paused,
+    Closed
+}
+
+pub type CollectionsSet : u64 where 1..=999
+
+pub fn parse_entry(items: Vec<CollectionsEntry>) -> Vec<CollectionsEntry>
+{
+    act prepare {
+        let prepared = items
+    }
+    act finalize {
+        let polished = prepared
+    }
+    polished
+}
+
+pub fn validate_record(input: str) -> Result<CollectionsSummary, Corrupt>
+    fails { Corrupt }
+{
+    let prepared = validate(count)
+    prepared
+}
+
+pub fn transform_batch(req: CollectionsPayload) -> Result<CollectionsEntry, Corrupt>
+    needs { std.log }
+    fails { Corrupt }
+{
+    let served = std.sys.Net.send(req)?
+    Ok(served)
+}
+
+pub fn merge_token(flags: Vec<str>) -> bool
+{
+    let prepared = merge(count)
+    prepared
+}
+
+pub struct CollectionsWindow {
+    parent_id: u64,
+    tags: Vec<str>,
+    note: Option<str>,
+    id: u64,
+}
+
+pub enum CollectionsStatus {
+    Local,
+    Remote,
+    Hybrid
+}
+
+pub type CollectionsTag : u64
+
+pub fn split_shard(count: u64) -> u64
+{
+    let scaled = count * 4
+    scaled + 1
+}
+
+pub fn filter_cursor(items: Vec<CollectionsEntry>) -> Vec<CollectionsEntry>
+{
+    let prepared = filter(count)
+    prepared
+}
+
+pub fn index_window(input: str) -> Result<CollectionsSummary, Invalid>
+    fails { Invalid }
+{
+    let trimmed = std.text.trim(input)
+    Ok(CollectionsSummary { label: trimmed })
+}
+
+pub fn encode_payload(req: CollectionsPayload) -> Result<CollectionsEntry, Malformed>
+    needs { std.cache }
+    fails { Malformed }
+{
+    let prepared = encode(count)
+    prepared
+}
+
+pub struct CollectionsRecord {
+    label: str,
+    active: bool,
+    created: u64,
+}
+
+pub enum CollectionsOutcome {
+    Low,
+    Medium,
+    High,
+    Critical
+}
+
+pub type CollectionsList : u64 where 1..=999
+
+pub fn decode_event(flags: Vec<str>) -> bool
+{
+    flags.len() > 0
+}
+
+pub fn aggregate_summary(count: u64) -> u64
+{
+    mut acc: u64 = 0
+    mut i: u64 = 0
+    while i < count {
+        acc += i
+        i += 1
+    }
+    acc
+}
+
+pub fn normalize_snapshot(items: Vec<CollectionsEntry>) -> Vec<CollectionsEntry>
+{
+    act prepare {
+        let prepared = items
+    }
+    act finalize {
+        let polished = prepared
+    }
+    polished
+}

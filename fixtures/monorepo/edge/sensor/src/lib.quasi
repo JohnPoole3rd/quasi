@@ -1,0 +1,13 @@
+// src/lib.quasi — the sensor package's public surface (re-exports)
+//
+// Generated dogfood module tree; syntax per docs/10-pseudocode.md.
+pub use sensor.views
+pub use sensor.rules
+pub use sensor.policy
+pub use sensor.steps
+pub use sensor.flow
+pub use sensor.engine
+pub use sensor.core
+pub use sensor.surface
+pub use sensor.pipeline
+pub use sensor.storage

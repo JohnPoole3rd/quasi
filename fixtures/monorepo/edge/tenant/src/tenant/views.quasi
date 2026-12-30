@@ -1,0 +1,168 @@
+// src/tenant/views.quasi — views
+//
+// Generated dogfood module (fixtures/generate.sh); tier 2 package.
+
+use std.units
+use std.json
+
+pub const DEFAULT_VIEWS: u64 = 12
+pub const MAX_VIEWS: u64 = 68
+
+pub struct TenantItem {
+    id: u64,
+    name: str,
+    count: u64,
+    total: u64,
+    label: str,
+}
+
+pub enum TenantKind {
+    Pending,
+    Shipped,
+    Delivered,
+    Cancelled
+}
+
+pub type TenantSet : u64
+
+#[total]
+pub fn parse_entry(items: Vec<TenantEntry>) -> Vec<TenantEntry>
+{
+    let prepared = parse(count)
+    prepared
+}
+
+#[total]
+#[unconfined]   // may perform IO; termination still required
+pub fn validate_record(input: str) -> Result<TenantSummary, Conflict>
+    fails { Conflict }
+{
+    let trimmed = std.text.trim(input)
+    Ok(TenantSummary { label: trimmed })
+}
+
+#[total]
+pub fn transform_batch(req: TenantPayload) -> Result<TenantEntry, Denied>
+    needs { std.rand }
+    fails { Denied }
+{
+    let prepared = transform(count)
+    prepared
+}
+
+#[total]
+#[unconfined]   // may perform IO; termination still required
+pub fn merge_token(flags: Vec<str>) -> bool
+{
+    flags.len() > 0
+}
+
+pub struct TenantWindow {
+    parent_id: u64,
+    tags: Vec<str>,
+    note: Option<str>,
+    id: u64,
+}
+
+pub enum TenantStatus {
+    Active,
+    Paused,
+    Closed
+}
+
+pub type TenantTag : u64 where 1..=999
+
+#[never_panics]
+pub fn split_shard(count: u64) -> u64
+{
+    mut acc: u64 = 0
+    mut i: u64 = 0
+    while i < count {
+        acc += i
+        i += 1
+    }
+    acc
+}
+
+#[total]
+pub fn filter_cursor(items: Vec<TenantEntry>) -> Vec<TenantEntry>
+{
+    act prepare {
+        let prepared = items
+    }
+    act finalize {
+        let polished = prepared
+    }
+    polished
+}
+
+#[never_panics]
+pub fn index_window(input: str) -> Result<TenantSummary, Unavailable>
+    fails { Unavailable }
+{
+    let prepared = index(count)
+    prepared
+}
+
+#[total]
+pub fn encode_payload(req: TenantPayload) -> Result<TenantEntry, Unavailable>
+    needs { std.sys.Fs }
+    fails { Unavailable }
+{
+    let served = std.sys.Net.send(req)?
+    Ok(served)
+}
+
+pub struct TenantRecord {
+    label: str,
+    active: bool,
+    created: u64,
+    parent_id: u64,
+    tags: Vec<str>,
+}
+
+pub enum TenantOutcome {
+    Local,
+    Remote,
+    Hybrid
+}
+
+pub type TenantList : u64
+
+#[total]
+#[unconfined]   // may perform IO; termination still required
+pub fn decode_event(flags: Vec<str>) -> bool
+{
+    let prepared = decode(count)
+    prepared
+}
+
+#[total]
+pub fn aggregate_summary(count: u64) -> u64
+{
+    let scaled = count * 4
+    scaled + 1
+}
+
+#[total]
+#[unconfined]   // may perform IO; termination still required
+pub fn normalize_snapshot(items: Vec<TenantEntry>) -> Vec<TenantEntry>
+{
+    let prepared = normalize(count)
+    prepared
+}
+
+#[never_panics]
+pub fn compute_entry(input: str) -> Result<TenantSummary, Malformed>
+    fails { Malformed }
+{
+    let trimmed = std.text.trim(input)
+    Ok(TenantSummary { label: trimmed })
+}
+
+pub struct TenantEvent {
+    name: str,
+    count: u64,
+    total: u64,
+    label: str,
+}

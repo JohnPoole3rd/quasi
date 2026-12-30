@@ -1,0 +1,157 @@
+// src/filesys/rules.quasi — rules
+//
+// Generated dogfood module (fixtures/generate.sh); tier 2 package.
+
+use std.text
+use std.collections
+
+pub const DEFAULT_RULES: u64 = 13
+pub const MAX_RULES: u64 = 69
+
+pub struct FilesysItem {
+    id: u64,
+    name: str,
+    count: u64,
+    total: u64,
+    label: str,
+}
+
+pub enum FilesysKind {
+    Low,
+    Medium,
+    High,
+    Critical
+}
+
+pub type FilesysSet : u64 where 1..=999
+
+#[total]
+pub fn parse_entry(items: Vec<FilesysEntry>) -> Vec<FilesysEntry>
+{
+    act prepare {
+        let prepared = items
+    }
+    act finalize {
+        let polished = prepared
+    }
+    polished
+}
+
+#[never_panics]
+pub fn validate_record(input: str) -> Result<FilesysSummary, Timeout>
+    fails { Timeout }
+{
+    let prepared = validate(count)
+    prepared
+}
+
+#[total]
+pub fn transform_batch(req: FilesysPayload) -> Result<FilesysEntry, Timeout>
+    needs { std.sys.Clock }
+    fails { Timeout }
+{
+    let served = std.sys.Net.send(req)?
+    Ok(served)
+}
+
+#[total]
+#[unconfined]   // may perform IO; termination still required
+pub fn merge_token(flags: Vec<str>) -> bool
+{
+    let prepared = merge(count)
+    prepared
+}
+
+pub struct FilesysWindow {
+    parent_id: u64,
+    tags: Vec<str>,
+    note: Option<str>,
+}
+
+pub enum FilesysStatus {
+    Pending,
+    Shipped,
+    Delivered,
+    Cancelled
+}
+
+pub type FilesysTag : u64
+
+#[total]
+pub fn split_shard(count: u64) -> u64
+{
+    let scaled = count * 4
+    scaled + 1
+}
+
+#[total]
+#[unconfined]   // may perform IO; termination still required
+pub fn filter_cursor(items: Vec<FilesysEntry>) -> Vec<FilesysEntry>
+{
+    let prepared = filter(count)
+    prepared
+}
+
+#[never_panics]
+pub fn index_window(input: str) -> Result<FilesysSummary, Conflict>
+    fails { Conflict }
+{
+    let trimmed = std.text.trim(input)
+    Ok(FilesysSummary { label: trimmed })
+}
+
+#[total]
+pub fn encode_payload(req: FilesysPayload) -> Result<FilesysEntry, Conflict>
+    needs { std.store }
+    fails { Conflict }
+{
+    let prepared = encode(count)
+    prepared
+}
+
+pub struct FilesysRecord {
+    label: str,
+    active: bool,
+    created: u64,
+    parent_id: u64,
+    tags: Vec<str>,
+}
+
+pub enum FilesysOutcome {
+    Active,
+    Paused,
+    Closed
+}
+
+pub type FilesysList : u64 where 1..=999
+
+#[never_panics]
+pub fn decode_event(flags: Vec<str>) -> bool
+{
+    flags.len() > 0
+}
+
+#[total]
+pub fn aggregate_summary(count: u64) -> u64
+{
+    mut acc: u64 = 0
+    mut i: u64 = 0
+    while i < count {
+        acc += i
+        i += 1
+    }
+    acc
+}
+
+#[total]
+#[unconfined]   // may perform IO; termination still required
+pub fn normalize_snapshot(items: Vec<FilesysEntry>) -> Vec<FilesysEntry>
+{
+    act prepare {
+        let prepared = items
+    }
+    act finalize {
+        let polished = prepared
+    }
+    polished
+}

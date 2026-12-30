@@ -1,0 +1,11 @@
+// src/lib.quasi — the ledger package's public surface (re-exports)
+//
+// Generated dogfood module tree; syntax per docs/10-pseudocode.md.
+pub use ledger.pipeline
+pub use ledger.storage
+pub use ledger.views
+pub use ledger.rules
+pub use ledger.policy
+pub use ledger.steps
+pub use ledger.flow
+pub use ledger.engine

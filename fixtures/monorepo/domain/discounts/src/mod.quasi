@@ -1,0 +1,10 @@
+// src/discounts/mod.quasi — module surface for discounts (what `use discounts` exposes)
+use discounts.flow
+use discounts.engine
+use discounts.core
+use discounts.surface
+use discounts.pipeline
+use discounts.storage
+use discounts.views
+use discounts.rules
+use discounts.policy

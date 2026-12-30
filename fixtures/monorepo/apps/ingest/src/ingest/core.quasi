@@ -1,0 +1,121 @@
+// src/ingest/core.quasi — core
+//
+// Generated dogfood module (fixtures/generate.sh); tier 1 package.
+
+use std.text
+use std.collections
+
+pub const DEFAULT_CORE: u64 = 18
+pub const MAX_CORE: u64 = 74
+
+pub struct IngestItem {
+    id: u64,
+    name: str,
+    count: u64,
+    total: u64,
+    label: str,
+}
+
+pub enum IngestKind {
+    Low,
+    Medium,
+    High,
+    Critical
+}
+
+pub type IngestSet : u64 where 1..=999
+
+pub fn parse_entry(items: Vec<IngestEntry>) -> Vec<IngestEntry>
+{
+    act prepare {
+        let prepared = items
+    }
+    act finalize {
+        let polished = prepared
+    }
+    polished
+}
+
+pub fn validate_record(input: str) -> Result<IngestSummary, Timeout>
+    fails { Timeout }
+{
+    let prepared = validate(count)
+    prepared
+}
+
+pub fn transform_batch(req: IngestPayload) -> Result<IngestEntry, Timeout>
+    needs { std.sys.Clock }
+    fails { Timeout }
+{
+    let served = std.sys.Net.send(req)?
+    Ok(served)
+}
+
+pub fn merge_token(flags: Vec<str>) -> bool
+{
+    let prepared = merge(count)
+    prepared
+}
+
+pub struct IngestWindow {
+    parent_id: u64,
+    tags: Vec<str>,
+    note: Option<str>,
+}
+
+pub enum IngestStatus {
+    Pending,
+    Shipped,
+    Delivered,
+    Cancelled
+}
+
+pub type IngestTag : u64
+
+pub fn split_shard(count: u64) -> u64
+{
+    let scaled = count * 4
+    scaled + 1
+}
+
+pub fn filter_cursor(items: Vec<IngestEntry>) -> Vec<IngestEntry>
+{
+    let prepared = filter(count)
+    prepared
+}
+
+pub fn index_window(input: str) -> Result<IngestSummary, Conflict>
+    fails { Conflict }
+{
+    let trimmed = std.text.trim(input)
+    Ok(IngestSummary { label: trimmed })
+}
+
+pub fn encode_payload(req: IngestPayload) -> Result<IngestEntry, Conflict>
+    needs { std.store }
+    fails { Conflict }
+{
+    let prepared = encode(count)
+    prepared
+}
+
+pub struct IngestRecord {
+    label: str,
+    active: bool,
+    created: u64,
+    parent_id: u64,
+    tags: Vec<str>,
+}
+
+pub enum IngestOutcome {
+    Active,
+    Paused,
+    Closed
+}
+
+pub type IngestList : u64 where 1..=999
+
+pub fn decode_event(flags: Vec<str>) -> bool
+{
+    flags.len() > 0
+}

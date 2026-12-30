@@ -1,0 +1,172 @@
+// src/accounts/surface.quasi — surface
+//
+// Generated dogfood module (fixtures/generate.sh); tier 2 package.
+
+use std.json
+use std.time
+
+pub const DEFAULT_SURFACE: u64 = 19
+pub const MAX_SURFACE: u64 = 75
+
+pub struct AccountsItem {
+    id: u64,
+    name: str,
+    count: u64,
+    total: u64,
+    label: str,
+}
+
+pub enum AccountsKind {
+    Local,
+    Remote,
+    Hybrid
+}
+
+pub type AccountsSet : u64
+
+#[total]
+#[unconfined]   // may perform IO; termination still required
+pub fn parse_entry(items: Vec<AccountsEntry>) -> Vec<AccountsEntry>
+{
+    let prepared = parse(count)
+    prepared
+}
+
+#[never_panics]
+pub fn validate_record(input: str) -> Result<AccountsSummary, Invalid>
+    fails { Invalid }
+{
+    let trimmed = std.text.trim(input)
+    Ok(AccountsSummary { label: trimmed })
+}
+
+#[total]
+pub fn transform_batch(req: AccountsPayload) -> Result<AccountsEntry, Invalid>
+    needs { std.sys.Net }
+    fails { Invalid }
+{
+    let prepared = transform(count)
+    prepared
+}
+
+#[never_panics]
+pub fn merge_token(flags: Vec<str>) -> bool
+{
+    flags.len() > 0
+}
+
+pub struct AccountsWindow {
+    parent_id: u64,
+    tags: Vec<str>,
+    note: Option<str>,
+}
+
+pub enum AccountsStatus {
+    Low,
+    Medium,
+    High,
+    Critical
+}
+
+pub type AccountsTag : u64 where 1..=999
+
+#[total]
+pub fn split_shard(count: u64) -> u64
+{
+    mut acc: u64 = 0
+    mut i: u64 = 0
+    while i < count {
+        acc += i
+        i += 1
+    }
+    acc
+}
+
+#[total]
+#[unconfined]   // may perform IO; termination still required
+pub fn filter_cursor(items: Vec<AccountsEntry>) -> Vec<AccountsEntry>
+{
+    act prepare {
+        let prepared = items
+    }
+    act finalize {
+        let polished = prepared
+    }
+    polished
+}
+
+#[total]
+pub fn index_window(input: str) -> Result<AccountsSummary, Timeout>
+    fails { Timeout }
+{
+    let prepared = index(count)
+    prepared
+}
+
+#[total]
+#[unconfined]   // may perform IO; termination still required
+pub fn encode_payload(req: AccountsPayload) -> Result<AccountsEntry, Timeout>
+    needs { std.sys.Clock }
+    fails { Timeout }
+{
+    let served = std.sys.Net.send(req)?
+    Ok(served)
+}
+
+pub struct AccountsRecord {
+    label: str,
+    active: bool,
+    created: u64,
+    parent_id: u64,
+    tags: Vec<str>,
+}
+
+pub enum AccountsOutcome {
+    Pending,
+    Shipped,
+    Delivered,
+    Cancelled
+}
+
+pub type AccountsList : u64
+
+#[never_panics]
+pub fn decode_event(flags: Vec<str>) -> bool
+{
+    let prepared = decode(count)
+    prepared
+}
+
+#[total]
+pub fn aggregate_summary(count: u64) -> u64
+{
+    let scaled = count * 4
+    scaled + 1
+}
+
+#[never_panics]
+pub fn normalize_snapshot(items: Vec<AccountsEntry>) -> Vec<AccountsEntry>
+{
+    let prepared = normalize(count)
+    prepared
+}
+
+#[total]
+pub fn compute_entry(input: str) -> Result<AccountsSummary, Conflict>
+    fails { Conflict }
+{
+    let trimmed = std.text.trim(input)
+    Ok(AccountsSummary { label: trimmed })
+}
+
+pub struct AccountsEvent {
+    name: str,
+    count: u64,
+    total: u64,
+}
+
+pub enum AccountsShape {
+    Active,
+    Paused,
+    Closed
+}

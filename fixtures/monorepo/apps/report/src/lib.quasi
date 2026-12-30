@@ -1,0 +1,13 @@
+// src/lib.quasi — the report package's public surface (re-exports)
+//
+// Generated dogfood module tree; syntax per docs/10-pseudocode.md.
+pub use report.views
+pub use report.rules
+pub use report.policy
+pub use report.steps
+pub use report.flow
+pub use report.engine
+pub use report.core
+pub use report.surface
+pub use report.pipeline
+pub use report.storage

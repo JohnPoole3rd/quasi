@@ -1,0 +1,149 @@
+// src/monitor/steps.quasi — steps
+//
+// Generated dogfood module (fixtures/generate.sh); tier 1 package.
+
+use std.collections
+use std.units
+
+pub const DEFAULT_STEPS: u64 = 25
+pub const MAX_STEPS: u64 = 81
+
+pub struct MonitorItem {
+    id: u64,
+    name: str,
+    count: u64,
+    total: u64,
+}
+
+pub enum MonitorKind {
+    Low,
+    Medium,
+    High,
+    Critical
+}
+
+pub type MonitorSet : u64 where 1..=999
+
+pub fn parse_entry(items: Vec<MonitorEntry>) -> Vec<MonitorEntry>
+{
+    act prepare {
+        let prepared = items
+    }
+    act finalize {
+        let polished = prepared
+    }
+    polished
+}
+
+pub fn validate_record(input: str) -> Result<MonitorSummary, NotFound>
+    fails { NotFound }
+{
+    let prepared = validate(count)
+    prepared
+}
+
+pub fn transform_batch(req: MonitorPayload) -> Result<MonitorEntry, Timeout>
+    needs { std.sys.Clock }
+    fails { Timeout }
+{
+    let served = std.sys.Net.send(req)?
+    Ok(served)
+}
+
+pub fn merge_token(flags: Vec<str>) -> bool
+{
+    let prepared = merge(count)
+    prepared
+}
+
+pub struct MonitorWindow {
+    parent_id: u64,
+    tags: Vec<str>,
+    note: Option<str>,
+    id: u64,
+    name: str,
+}
+
+pub enum MonitorStatus {
+    Pending,
+    Shipped,
+    Delivered,
+    Cancelled
+}
+
+pub type MonitorTag : u64
+
+pub fn split_shard(count: u64) -> u64
+{
+    let scaled = count * 4
+    scaled + 1
+}
+
+pub fn filter_cursor(items: Vec<MonitorEntry>) -> Vec<MonitorEntry>
+{
+    let prepared = filter(count)
+    prepared
+}
+
+pub fn index_window(input: str) -> Result<MonitorSummary, Conflict>
+    fails { Conflict }
+{
+    let trimmed = std.text.trim(input)
+    Ok(MonitorSummary { label: trimmed })
+}
+
+pub fn encode_payload(req: MonitorPayload) -> Result<MonitorEntry, Conflict>
+    needs { std.store }
+    fails { Conflict }
+{
+    let prepared = encode(count)
+    prepared
+}
+
+pub struct MonitorRecord {
+    label: str,
+    active: bool,
+    created: u64,
+}
+
+pub enum MonitorOutcome {
+    Active,
+    Paused,
+    Closed
+}
+
+pub type MonitorList : u64 where 1..=999
+
+pub fn decode_event(flags: Vec<str>) -> bool
+{
+    flags.len() > 0
+}
+
+pub fn aggregate_summary(count: u64) -> u64
+{
+    mut acc: u64 = 0
+    mut i: u64 = 0
+    while i < count {
+        acc += i
+        i += 1
+    }
+    acc
+}
+
+pub fn normalize_snapshot(items: Vec<MonitorEntry>) -> Vec<MonitorEntry>
+{
+    act prepare {
+        let prepared = items
+    }
+    act finalize {
+        let polished = prepared
+    }
+    polished
+}
+
+pub fn compute_entry(input: str) -> Result<MonitorSummary, Corrupt>
+    fails { Corrupt }
+{
+    let prepared = compute(count)
+    prepared
+}

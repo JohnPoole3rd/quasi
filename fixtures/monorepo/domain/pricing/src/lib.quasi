@@ -1,0 +1,9 @@
+// src/lib.quasi — the pricing package's public surface (re-exports)
+//
+// Generated dogfood module tree; syntax per docs/10-pseudocode.md.
+pub use pricing.rules
+pub use pricing.policy
+pub use pricing.steps
+pub use pricing.flow
+pub use pricing.engine
+pub use pricing.core

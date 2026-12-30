@@ -1,0 +1,11 @@
+// src/lib.quasi — the returns package's public surface (re-exports)
+//
+// Generated dogfood module tree; syntax per docs/10-pseudocode.md.
+pub use returns.steps
+pub use returns.flow
+pub use returns.engine
+pub use returns.core
+pub use returns.surface
+pub use returns.pipeline
+pub use returns.storage
+pub use returns.views

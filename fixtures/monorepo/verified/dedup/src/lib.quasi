@@ -1,0 +1,11 @@
+// src/lib.quasi — the dedup package's public surface (re-exports)
+//
+// Generated dogfood module tree; syntax per docs/10-pseudocode.md.
+pub use dedup.steps
+pub use dedup.flow
+pub use dedup.engine
+pub use dedup.core
+pub use dedup.surface
+pub use dedup.pipeline
+pub use dedup.storage
+pub use dedup.views

@@ -1,0 +1,12 @@
+// src/lib.quasi — the relay package's public surface (re-exports)
+//
+// Generated dogfood module tree; syntax per docs/10-pseudocode.md.
+pub use relay.storage
+pub use relay.views
+pub use relay.rules
+pub use relay.policy
+pub use relay.steps
+pub use relay.flow
+pub use relay.engine
+pub use relay.core
+pub use relay.surface

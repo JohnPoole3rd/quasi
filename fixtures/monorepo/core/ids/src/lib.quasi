@@ -1,0 +1,9 @@
+// src/lib.quasi — the ids package's public surface (re-exports)
+//
+// Generated dogfood module tree; syntax per docs/10-pseudocode.md.
+pub use ids.core
+pub use ids.surface
+pub use ids.pipeline
+pub use ids.storage
+pub use ids.views
+pub use ids.rules

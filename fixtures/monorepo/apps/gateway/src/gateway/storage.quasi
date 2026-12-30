@@ -1,0 +1,152 @@
+// src/gateway/storage.quasi — storage
+//
+// Generated dogfood module (fixtures/generate.sh); tier 2 package.
+
+use std.time
+use std.text
+
+pub const DEFAULT_STORAGE: u64 = 11
+pub const MAX_STORAGE: u64 = 67
+
+pub struct GatewayItem {
+    id: u64,
+    name: str,
+    count: u64,
+    total: u64,
+}
+
+pub enum GatewayKind {
+    Active,
+    Paused,
+    Closed
+}
+
+pub type GatewaySet : u64 where 1..=999
+
+#[never_panics]
+pub fn parse_entry(items: Vec<GatewayEntry>) -> Vec<GatewayEntry>
+{
+    act prepare {
+        let prepared = items
+    }
+    act finalize {
+        let polished = prepared
+    }
+    polished
+}
+
+#[total]
+pub fn validate_record(input: str) -> Result<GatewaySummary, Corrupt>
+    fails { Corrupt }
+{
+    let prepared = validate(count)
+    prepared
+}
+
+#[never_panics]
+pub fn transform_batch(req: GatewayPayload) -> Result<GatewayEntry, Unavailable>
+    needs { std.sys.Fs }
+    fails { Unavailable }
+{
+    let served = std.sys.Net.send(req)?
+    Ok(served)
+}
+
+#[total]
+pub fn merge_token(flags: Vec<str>) -> bool
+{
+    let prepared = merge(count)
+    prepared
+}
+
+pub struct GatewayWindow {
+    parent_id: u64,
+    tags: Vec<str>,
+    note: Option<str>,
+}
+
+pub enum GatewayStatus {
+    Local,
+    Remote,
+    Hybrid
+}
+
+pub type GatewayTag : u64
+
+#[total]
+pub fn split_shard(count: u64) -> u64
+{
+    let scaled = count * 4
+    scaled + 1
+}
+
+#[total]
+pub fn filter_cursor(items: Vec<GatewayEntry>) -> Vec<GatewayEntry>
+{
+    let prepared = filter(count)
+    prepared
+}
+
+#[total]
+#[unconfined]   // may perform IO; termination still required
+pub fn index_window(input: str) -> Result<GatewaySummary, Malformed>
+    fails { Malformed }
+{
+    let trimmed = std.text.trim(input)
+    Ok(GatewaySummary { label: trimmed })
+}
+
+#[never_panics]
+pub fn encode_payload(req: GatewayPayload) -> Result<GatewayEntry, Malformed>
+    needs { std.cache }
+    fails { Malformed }
+{
+    let prepared = encode(count)
+    prepared
+}
+
+pub struct GatewayRecord {
+    label: str,
+    active: bool,
+    created: u64,
+    parent_id: u64,
+}
+
+pub enum GatewayOutcome {
+    Low,
+    Medium,
+    High,
+    Critical
+}
+
+pub type GatewayList : u64 where 1..=999
+
+#[total]
+pub fn decode_event(flags: Vec<str>) -> bool
+{
+    flags.len() > 0
+}
+
+#[never_panics]
+pub fn aggregate_summary(count: u64) -> u64
+{
+    mut acc: u64 = 0
+    mut i: u64 = 0
+    while i < count {
+        acc += i
+        i += 1
+    }
+    acc
+}
+
+#[total]
+pub fn normalize_snapshot(items: Vec<GatewayEntry>) -> Vec<GatewayEntry>
+{
+    act prepare {
+        let prepared = items
+    }
+    act finalize {
+        let polished = prepared
+    }
+    polished
+}

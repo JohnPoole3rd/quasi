@@ -1,0 +1,10 @@
+// src/lib.quasi — the consistency package's public surface (re-exports)
+//
+// Generated dogfood module tree; syntax per docs/10-pseudocode.md.
+pub use consistency.surface
+pub use consistency.pipeline
+pub use consistency.storage
+pub use consistency.views
+pub use consistency.rules
+pub use consistency.policy
+pub use consistency.steps

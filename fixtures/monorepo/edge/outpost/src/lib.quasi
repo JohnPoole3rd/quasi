@@ -1,0 +1,13 @@
+// src/lib.quasi — the outpost package's public surface (re-exports)
+//
+// Generated dogfood module tree; syntax per docs/10-pseudocode.md.
+pub use outpost.engine
+pub use outpost.core
+pub use outpost.surface
+pub use outpost.pipeline
+pub use outpost.storage
+pub use outpost.views
+pub use outpost.rules
+pub use outpost.policy
+pub use outpost.steps
+pub use outpost.flow

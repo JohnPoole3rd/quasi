@@ -1,0 +1,179 @@
+// src/validation/rules.quasi — rules
+//
+// Generated dogfood module (fixtures/generate.sh); tier 2 package.
+
+use std.text
+use std.collections
+
+pub const DEFAULT_RULES: u64 = 23
+pub const MAX_RULES: u64 = 79
+
+pub struct ValidationItem {
+    id: u64,
+    name: str,
+    count: u64,
+    total: u64,
+    label: str,
+}
+
+pub enum ValidationKind {
+    Low,
+    Medium,
+    High,
+    Critical
+}
+
+pub type ValidationSet : u64 where 1..=999
+
+#[total]
+pub fn parse_entry(items: Vec<ValidationEntry>) -> Vec<ValidationEntry>
+{
+    act prepare {
+        let prepared = items
+    }
+    act finalize {
+        let polished = prepared
+    }
+    polished
+}
+
+#[never_panics]
+pub fn validate_record(input: str) -> Result<ValidationSummary, Timeout>
+    fails { Timeout }
+{
+    let prepared = validate(count)
+    prepared
+}
+
+#[total]
+pub fn transform_batch(req: ValidationPayload) -> Result<ValidationEntry, Timeout>
+    needs { std.sys.Clock }
+    fails { Timeout }
+{
+    let served = std.sys.Net.send(req)?
+    Ok(served)
+}
+
+#[total]
+#[unconfined]   // may perform IO; termination still required
+pub fn merge_token(flags: Vec<str>) -> bool
+{
+    let prepared = merge(count)
+    prepared
+}
+
+pub struct ValidationWindow {
+    parent_id: u64,
+    tags: Vec<str>,
+    note: Option<str>,
+}
+
+pub enum ValidationStatus {
+    Pending,
+    Shipped,
+    Delivered,
+    Cancelled
+}
+
+pub type ValidationTag : u64
+
+#[total]
+pub fn split_shard(count: u64) -> u64
+{
+    let scaled = count * 4
+    scaled + 1
+}
+
+#[total]
+#[unconfined]   // may perform IO; termination still required
+pub fn filter_cursor(items: Vec<ValidationEntry>) -> Vec<ValidationEntry>
+{
+    let prepared = filter(count)
+    prepared
+}
+
+#[never_panics]
+pub fn index_window(input: str) -> Result<ValidationSummary, Conflict>
+    fails { Conflict }
+{
+    let trimmed = std.text.trim(input)
+    Ok(ValidationSummary { label: trimmed })
+}
+
+#[total]
+pub fn encode_payload(req: ValidationPayload) -> Result<ValidationEntry, Conflict>
+    needs { std.store }
+    fails { Conflict }
+{
+    let prepared = encode(count)
+    prepared
+}
+
+pub struct ValidationRecord {
+    label: str,
+    active: bool,
+    created: u64,
+    parent_id: u64,
+    tags: Vec<str>,
+}
+
+pub enum ValidationOutcome {
+    Active,
+    Paused,
+    Closed
+}
+
+pub type ValidationList : u64 where 1..=999
+
+#[never_panics]
+pub fn decode_event(flags: Vec<str>) -> bool
+{
+    flags.len() > 0
+}
+
+#[total]
+pub fn aggregate_summary(count: u64) -> u64
+{
+    mut acc: u64 = 0
+    mut i: u64 = 0
+    while i < count {
+        acc += i
+        i += 1
+    }
+    acc
+}
+
+#[total]
+#[unconfined]   // may perform IO; termination still required
+pub fn normalize_snapshot(items: Vec<ValidationEntry>) -> Vec<ValidationEntry>
+{
+    act prepare {
+        let prepared = items
+    }
+    act finalize {
+        let polished = prepared
+    }
+    polished
+}
+
+#[total]
+pub fn compute_entry(input: str) -> Result<ValidationSummary, Unavailable>
+    fails { Unavailable }
+{
+    let prepared = compute(count)
+    prepared
+}
+
+pub struct ValidationEvent {
+    name: str,
+    count: u64,
+    total: u64,
+}
+
+pub enum ValidationShape {
+    Local,
+    Remote,
+    Hybrid
+}
+
+pub type ValidationMap : u64

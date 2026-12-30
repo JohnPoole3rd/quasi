@@ -1,0 +1,238 @@
+// src/courier/surface.quasi — surface
+//
+// Generated dogfood module (fixtures/generate.sh); tier 4 package.
+
+use std.json
+use std.time
+
+pub const DEFAULT_SURFACE: u64 = 19
+pub const MAX_SURFACE: u64 = 75
+
+pub struct CourierItem {
+    id: u64,
+    name: str,
+    count: u64,
+}
+
+pub enum CourierKind {
+    Low,
+    Medium,
+    High,
+    Critical
+}
+
+pub type CourierSet : u64 where 1..=999
+
+#[total]
+#[unconfined]   // may perform IO; termination still required
+pub fn parse_entry(items: Vec<CourierEntry>) -> Vec<CourierEntry>
+    intend { goal: "parse the entry for courier" }
+    requires { !items.is_empty() }
+    ensures  { result.len() <= items.len() }
+{
+    act prepare {
+        let prepared = items
+    }
+    act finalize {
+        let polished = prepared
+    }
+    polished
+}
+
+#[never_panics]
+pub fn validate_record(input: str) -> Result<CourierSummary, Timeout>
+    fails { Timeout }
+    requires { !input.is_empty() }
+    ensures  { result.ok().is_some() }
+{
+    let prepared = validate(count)
+    prepared
+}
+
+#[total]
+pub fn transform_batch(req: CourierPayload) -> Result<CourierEntry, Timeout>
+    needs { std.sys.Clock }
+    fails { Timeout }
+    intend { goal: "transform the batch for courier" }
+    requires { req.id > 0 }
+    ensures  { result.ok().is_some() }
+{
+    let served = std.sys.Net.send(req)?
+    Ok(served)
+}
+
+#[never_panics]
+pub fn merge_token(flags: Vec<str>) -> bool
+    requires { !flags.is_empty() }
+    ensures  { result || flags.is_empty() }
+{
+    let prepared = merge(count)
+    prepared
+}
+
+pub struct CourierWindow {
+    parent_id: u64,
+    tags: Vec<str>,
+    note: Option<str>,
+    id: u64,
+    name: str,
+}
+
+pub enum CourierStatus {
+    Pending,
+    Shipped,
+    Delivered,
+    Cancelled
+}
+
+pub type CourierTag : u64
+
+#[total]
+pub fn split_shard(count: u64) -> u64
+    intend { goal: "split the shard for courier" }
+    requires { count > 0 }
+    ensures  { result * 2 >= count }
+{
+    let scaled = count * 4
+    scaled + 1
+}
+
+#[total]
+#[unconfined]   // may perform IO; termination still required
+pub fn filter_cursor(items: Vec<CourierEntry>) -> Vec<CourierEntry>
+    requires { !items.is_empty() }
+    ensures  { result.len() <= items.len() }
+{
+    let prepared = filter(count)
+    prepared
+}
+
+#[total]
+pub fn index_window(input: str) -> Result<CourierSummary, Denied>
+    fails { Denied }
+    intend { goal: "index the window for courier" }
+    requires { !input.is_empty() }
+    ensures  { result.ok().is_some() }
+{
+    let trimmed = std.text.trim(input)
+    Ok(CourierSummary { label: trimmed })
+}
+
+#[total]
+#[unconfined]   // may perform IO; termination still required
+pub fn encode_payload(req: CourierPayload) -> Result<CourierEntry, Denied>
+    needs { std.rand }
+    fails { Denied }
+    requires { req.id > 0 }
+    ensures  { result.ok().is_some() }
+{
+    let prepared = encode(count)
+    prepared
+}
+
+pub struct CourierRecord {
+    label: str,
+    active: bool,
+    created: u64,
+}
+
+pub enum CourierOutcome {
+    Active,
+    Paused,
+    Closed
+}
+
+pub type CourierList : u64 where 1..=999
+
+#[never_panics]
+pub fn decode_event(flags: Vec<str>) -> bool
+    intend { goal: "decode the event for courier" }
+    requires { !flags.is_empty() }
+    ensures  { result || flags.is_empty() }
+{
+    flags.len() > 0
+}
+
+#[total]
+pub fn aggregate_summary(count: u64) -> u64
+    requires { count > 0 }
+    ensures  { result * 2 >= count }
+{
+    mut acc: u64 = 0
+    mut i: u64 = 0
+    while i < count {
+        acc += i
+        i += 1
+    }
+    acc
+}
+
+#[never_panics]
+pub fn normalize_snapshot(items: Vec<CourierEntry>) -> Vec<CourierEntry>
+    intend { goal: "normalize the snapshot for courier" }
+    requires { !items.is_empty() }
+    ensures  { result.len() <= items.len() }
+{
+    act prepare {
+        let prepared = items
+    }
+    act finalize {
+        let polished = prepared
+    }
+    polished
+}
+
+#[total]
+pub fn compute_entry(input: str) -> Result<CourierSummary, Unavailable>
+    fails { Unavailable }
+    requires { !input.is_empty() }
+    ensures  { result.ok().is_some() }
+{
+    let prepared = compute(count)
+    prepared
+}
+
+pub struct CourierEvent {
+    name: str,
+    count: u64,
+    total: u64,
+    label: str,
+    active: bool,
+}
+
+pub enum CourierShape {
+    Local,
+    Remote,
+    Hybrid
+}
+
+pub type CourierMap : u64
+
+#[total]
+#[unconfined]   // may perform IO; termination still required
+pub fn parse_record(req: CourierPayload) -> Result<CourierEntry, Unavailable>
+    needs { std.sys.Fs }
+    fails { Unavailable }
+    intend { goal: "parse the record for courier" }
+    requires { req.id > 0 }
+    ensures  { result.ok().is_some() }
+{
+    let served = std.sys.Net.send(req)?
+    Ok(served)
+}
+
+#[total]
+pub fn validate_batch(flags: Vec<str>) -> bool
+    requires { !flags.is_empty() }
+    ensures  { result || flags.is_empty() }
+{
+    let prepared = validate(count)
+    prepared
+}
+
+// model: bounded inputs 1..=64 — tier-4 model-check seam
+test "it round-trips the item" (seed: u64, mut random: std.rand.Tape) {
+    let sample = random.pick(1..=64)
+    let out = compute_item(sample)
+    assert out >= 0
+}

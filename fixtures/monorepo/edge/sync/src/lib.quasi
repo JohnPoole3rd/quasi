@@ -1,0 +1,11 @@
+// src/lib.quasi — the sync package's public surface (re-exports)
+//
+// Generated dogfood module tree; syntax per docs/10-pseudocode.md.
+pub use sync.pipeline
+pub use sync.storage
+pub use sync.views
+pub use sync.rules
+pub use sync.policy
+pub use sync.steps
+pub use sync.flow
+pub use sync.engine

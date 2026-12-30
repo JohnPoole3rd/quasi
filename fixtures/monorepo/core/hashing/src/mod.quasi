@@ -1,0 +1,10 @@
+// src/hashing/mod.quasi — module surface for hashing (what `use hashing` exposes)
+use hashing.flow
+use hashing.engine
+use hashing.core
+use hashing.surface
+use hashing.pipeline
+use hashing.storage
+use hashing.views
+use hashing.rules
+use hashing.policy

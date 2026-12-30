@@ -1,0 +1,8 @@
+// src/queue/mod.quasi — module surface for queue (what `use queue` exposes)
+use queue.policy
+use queue.steps
+use queue.flow
+use queue.engine
+use queue.core
+use queue.surface
+use queue.pipeline

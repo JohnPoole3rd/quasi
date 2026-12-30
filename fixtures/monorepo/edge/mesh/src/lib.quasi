@@ -1,0 +1,12 @@
+// src/lib.quasi — the mesh package's public surface (re-exports)
+//
+// Generated dogfood module tree; syntax per docs/10-pseudocode.md.
+pub use mesh.flow
+pub use mesh.engine
+pub use mesh.core
+pub use mesh.surface
+pub use mesh.pipeline
+pub use mesh.storage
+pub use mesh.views
+pub use mesh.rules
+pub use mesh.policy

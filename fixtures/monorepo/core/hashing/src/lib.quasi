@@ -1,0 +1,12 @@
+// src/lib.quasi — the hashing package's public surface (re-exports)
+//
+// Generated dogfood module tree; syntax per docs/10-pseudocode.md.
+pub use hashing.flow
+pub use hashing.engine
+pub use hashing.core
+pub use hashing.surface
+pub use hashing.pipeline
+pub use hashing.storage
+pub use hashing.views
+pub use hashing.rules
+pub use hashing.policy

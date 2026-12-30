@@ -1,0 +1,13 @@
+// src/lib.quasi — the logging package's public surface (re-exports)
+//
+// Generated dogfood module tree; syntax per docs/10-pseudocode.md.
+pub use logging.views
+pub use logging.rules
+pub use logging.policy
+pub use logging.steps
+pub use logging.flow
+pub use logging.engine
+pub use logging.core
+pub use logging.surface
+pub use logging.pipeline
+pub use logging.storage

@@ -1,0 +1,13 @@
+// src/lib.quasi — the quota package's public surface (re-exports)
+//
+// Generated dogfood module tree; syntax per docs/10-pseudocode.md.
+pub use quota.views
+pub use quota.rules
+pub use quota.policy
+pub use quota.steps
+pub use quota.flow
+pub use quota.engine
+pub use quota.core
+pub use quota.surface
+pub use quota.pipeline
+pub use quota.storage

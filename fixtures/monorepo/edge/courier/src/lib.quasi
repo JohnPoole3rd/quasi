@@ -1,0 +1,10 @@
+// src/lib.quasi — the courier package's public surface (re-exports)
+//
+// Generated dogfood module tree; syntax per docs/10-pseudocode.md.
+pub use courier.surface
+pub use courier.pipeline
+pub use courier.storage
+pub use courier.views
+pub use courier.rules
+pub use courier.policy
+pub use courier.steps

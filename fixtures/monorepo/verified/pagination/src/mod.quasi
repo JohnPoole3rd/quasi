@@ -1,0 +1,7 @@
+// src/pagination/mod.quasi — module surface for pagination (what `use pagination` exposes)
+use pagination.core
+use pagination.surface
+use pagination.pipeline
+use pagination.storage
+use pagination.views
+use pagination.rules

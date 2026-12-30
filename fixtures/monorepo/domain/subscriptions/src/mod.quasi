@@ -1,0 +1,8 @@
+// src/subscriptions/mod.quasi — module surface for subscriptions (what `use subscriptions` exposes)
+use subscriptions.surface
+use subscriptions.pipeline
+use subscriptions.storage
+use subscriptions.views
+use subscriptions.rules
+use subscriptions.policy
+use subscriptions.steps

@@ -1,0 +1,177 @@
+// src/fulfillment/core.quasi — core
+//
+// Generated dogfood module (fixtures/generate.sh); tier 2 package.
+
+use std.text
+use std.collections
+
+pub const DEFAULT_CORE: u64 = 18
+pub const MAX_CORE: u64 = 74
+
+pub struct FulfillmentItem {
+    id: u64,
+    name: str,
+    count: u64,
+}
+
+pub enum FulfillmentKind {
+    Low,
+    Medium,
+    High,
+    Critical
+}
+
+pub type FulfillmentSet : u64 where 1..=999
+
+#[total]
+#[unconfined]   // may perform IO; termination still required
+pub fn parse_entry(items: Vec<FulfillmentEntry>) -> Vec<FulfillmentEntry>
+{
+    act prepare {
+        let prepared = items
+    }
+    act finalize {
+        let polished = prepared
+    }
+    polished
+}
+
+#[never_panics]
+pub fn validate_record(input: str) -> Result<FulfillmentSummary, Timeout>
+    fails { Timeout }
+{
+    let prepared = validate(count)
+    prepared
+}
+
+#[total]
+pub fn transform_batch(req: FulfillmentPayload) -> Result<FulfillmentEntry, Timeout>
+    needs { std.sys.Clock }
+    fails { Timeout }
+{
+    let served = std.sys.Net.send(req)?
+    Ok(served)
+}
+
+#[never_panics]
+pub fn merge_token(flags: Vec<str>) -> bool
+{
+    let prepared = merge(count)
+    prepared
+}
+
+pub struct FulfillmentWindow {
+    parent_id: u64,
+    tags: Vec<str>,
+    note: Option<str>,
+    id: u64,
+    name: str,
+}
+
+pub enum FulfillmentStatus {
+    Pending,
+    Shipped,
+    Delivered,
+    Cancelled
+}
+
+pub type FulfillmentTag : u64
+
+#[total]
+pub fn split_shard(count: u64) -> u64
+{
+    let scaled = count * 4
+    scaled + 1
+}
+
+#[total]
+#[unconfined]   // may perform IO; termination still required
+pub fn filter_cursor(items: Vec<FulfillmentEntry>) -> Vec<FulfillmentEntry>
+{
+    let prepared = filter(count)
+    prepared
+}
+
+#[total]
+pub fn index_window(input: str) -> Result<FulfillmentSummary, Denied>
+    fails { Denied }
+{
+    let trimmed = std.text.trim(input)
+    Ok(FulfillmentSummary { label: trimmed })
+}
+
+#[total]
+#[unconfined]   // may perform IO; termination still required
+pub fn encode_payload(req: FulfillmentPayload) -> Result<FulfillmentEntry, Denied>
+    needs { std.rand }
+    fails { Denied }
+{
+    let prepared = encode(count)
+    prepared
+}
+
+pub struct FulfillmentRecord {
+    label: str,
+    active: bool,
+    created: u64,
+}
+
+pub enum FulfillmentOutcome {
+    Active,
+    Paused,
+    Closed
+}
+
+pub type FulfillmentList : u64 where 1..=999
+
+#[never_panics]
+pub fn decode_event(flags: Vec<str>) -> bool
+{
+    flags.len() > 0
+}
+
+#[total]
+pub fn aggregate_summary(count: u64) -> u64
+{
+    mut acc: u64 = 0
+    mut i: u64 = 0
+    while i < count {
+        acc += i
+        i += 1
+    }
+    acc
+}
+
+#[never_panics]
+pub fn normalize_snapshot(items: Vec<FulfillmentEntry>) -> Vec<FulfillmentEntry>
+{
+    act prepare {
+        let prepared = items
+    }
+    act finalize {
+        let polished = prepared
+    }
+    polished
+}
+
+#[total]
+pub fn compute_entry(input: str) -> Result<FulfillmentSummary, Unavailable>
+    fails { Unavailable }
+{
+    let prepared = compute(count)
+    prepared
+}
+
+pub struct FulfillmentEvent {
+    name: str,
+    count: u64,
+    total: u64,
+    label: str,
+    active: bool,
+}
+
+pub enum FulfillmentShape {
+    Local,
+    Remote,
+    Hybrid
+}

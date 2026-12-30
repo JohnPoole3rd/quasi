@@ -1,0 +1,11 @@
+// src/lib.quasi — the invoices package's public surface (re-exports)
+//
+// Generated dogfood module tree; syntax per docs/10-pseudocode.md.
+pub use invoices.pipeline
+pub use invoices.storage
+pub use invoices.views
+pub use invoices.rules
+pub use invoices.policy
+pub use invoices.steps
+pub use invoices.flow
+pub use invoices.engine

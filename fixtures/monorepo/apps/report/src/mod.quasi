@@ -1,0 +1,11 @@
+// src/report/mod.quasi — module surface for report (what `use report` exposes)
+use report.views
+use report.rules
+use report.policy
+use report.steps
+use report.flow
+use report.engine
+use report.core
+use report.surface
+use report.pipeline
+use report.storage

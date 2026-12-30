@@ -1,0 +1,10 @@
+// src/lib.quasi — the filesys package's public surface (re-exports)
+//
+// Generated dogfood module tree; syntax per docs/10-pseudocode.md.
+pub use filesys.surface
+pub use filesys.pipeline
+pub use filesys.storage
+pub use filesys.views
+pub use filesys.rules
+pub use filesys.policy
+pub use filesys.steps

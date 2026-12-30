@@ -1,0 +1,11 @@
+// src/metrics/mod.quasi — module surface for metrics (what `use metrics` exposes)
+use metrics.engine
+use metrics.core
+use metrics.surface
+use metrics.pipeline
+use metrics.storage
+use metrics.views
+use metrics.rules
+use metrics.policy
+use metrics.steps
+use metrics.flow

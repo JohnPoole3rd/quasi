@@ -1,0 +1,9 @@
+// src/lib.quasi — the pipeline package's public surface (re-exports)
+//
+// Generated dogfood module tree; syntax per docs/10-pseudocode.md.
+pub use pipeline.core
+pub use pipeline.surface
+pub use pipeline.pipeline
+pub use pipeline.storage
+pub use pipeline.views
+pub use pipeline.rules

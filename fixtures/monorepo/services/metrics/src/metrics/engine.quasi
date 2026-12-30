@@ -1,0 +1,171 @@
+// src/metrics/engine.quasi — engine
+//
+// Generated dogfood module (fixtures/generate.sh); tier 2 package.
+
+use std.units
+use std.json
+
+pub const DEFAULT_ENGINE: u64 = 17
+pub const MAX_ENGINE: u64 = 73
+
+pub struct MetricsItem {
+    id: u64,
+    name: str,
+    count: u64,
+}
+
+pub enum MetricsKind {
+    Low,
+    Medium,
+    High,
+    Critical
+}
+
+pub type MetricsSet : u64 where 1..=999
+
+#[total]
+#[unconfined]   // may perform IO; termination still required
+pub fn parse_entry(items: Vec<MetricsEntry>) -> Vec<MetricsEntry>
+{
+    act prepare {
+        let prepared = items
+    }
+    act finalize {
+        let polished = prepared
+    }
+    polished
+}
+
+#[never_panics]
+pub fn validate_record(input: str) -> Result<MetricsSummary, Timeout>
+    fails { Timeout }
+{
+    let prepared = validate(count)
+    prepared
+}
+
+#[total]
+pub fn transform_batch(req: MetricsPayload) -> Result<MetricsEntry, Timeout>
+    needs { std.sys.Clock }
+    fails { Timeout }
+{
+    let served = std.sys.Net.send(req)?
+    Ok(served)
+}
+
+#[never_panics]
+pub fn merge_token(flags: Vec<str>) -> bool
+{
+    let prepared = merge(count)
+    prepared
+}
+
+pub struct MetricsWindow {
+    parent_id: u64,
+    tags: Vec<str>,
+    note: Option<str>,
+    id: u64,
+    name: str,
+}
+
+pub enum MetricsStatus {
+    Pending,
+    Shipped,
+    Delivered,
+    Cancelled
+}
+
+pub type MetricsTag : u64
+
+#[total]
+pub fn split_shard(count: u64) -> u64
+{
+    let scaled = count * 4
+    scaled + 1
+}
+
+#[total]
+#[unconfined]   // may perform IO; termination still required
+pub fn filter_cursor(items: Vec<MetricsEntry>) -> Vec<MetricsEntry>
+{
+    let prepared = filter(count)
+    prepared
+}
+
+#[total]
+pub fn index_window(input: str) -> Result<MetricsSummary, Denied>
+    fails { Denied }
+{
+    let trimmed = std.text.trim(input)
+    Ok(MetricsSummary { label: trimmed })
+}
+
+#[total]
+#[unconfined]   // may perform IO; termination still required
+pub fn encode_payload(req: MetricsPayload) -> Result<MetricsEntry, Denied>
+    needs { std.rand }
+    fails { Denied }
+{
+    let prepared = encode(count)
+    prepared
+}
+
+pub struct MetricsRecord {
+    label: str,
+    active: bool,
+    created: u64,
+}
+
+pub enum MetricsOutcome {
+    Active,
+    Paused,
+    Closed
+}
+
+pub type MetricsList : u64 where 1..=999
+
+#[never_panics]
+pub fn decode_event(flags: Vec<str>) -> bool
+{
+    flags.len() > 0
+}
+
+#[total]
+pub fn aggregate_summary(count: u64) -> u64
+{
+    mut acc: u64 = 0
+    mut i: u64 = 0
+    while i < count {
+        acc += i
+        i += 1
+    }
+    acc
+}
+
+#[never_panics]
+pub fn normalize_snapshot(items: Vec<MetricsEntry>) -> Vec<MetricsEntry>
+{
+    act prepare {
+        let prepared = items
+    }
+    act finalize {
+        let polished = prepared
+    }
+    polished
+}
+
+#[total]
+pub fn compute_entry(input: str) -> Result<MetricsSummary, Unavailable>
+    fails { Unavailable }
+{
+    let prepared = compute(count)
+    prepared
+}
+
+pub struct MetricsEvent {
+    name: str,
+    count: u64,
+    total: u64,
+    label: str,
+    active: bool,
+}

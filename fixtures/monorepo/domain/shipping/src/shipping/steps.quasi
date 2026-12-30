@@ -1,0 +1,219 @@
+// src/shipping/steps.quasi — steps
+//
+// Generated dogfood module (fixtures/generate.sh); tier 3 package.
+
+use std.collections
+use std.units
+
+pub const DEFAULT_STEPS: u64 = 15
+pub const MAX_STEPS: u64 = 71
+
+pub struct ShippingItem {
+    id: u64,
+    name: str,
+    count: u64,
+    total: u64,
+    label: str,
+}
+
+pub enum ShippingKind {
+    Low,
+    Medium,
+    High,
+    Critical
+}
+
+pub type ShippingSet : u64 where 1..=999
+
+#[total]
+pub fn parse_entry(items: Vec<ShippingEntry>) -> Vec<ShippingEntry>
+    intend { goal: "parse the entry for shipping" }
+    requires { !items.is_empty() }
+    ensures  { result.len() <= items.len() }
+{
+    act prepare {
+        let prepared = items
+    }
+    act finalize {
+        let polished = prepared
+    }
+    polished
+}
+
+#[never_panics]
+pub fn validate_record(input: str) -> Result<ShippingSummary, Timeout>
+    fails { Timeout }
+    requires { !input.is_empty() }
+    ensures  { result.ok().is_some() }
+{
+    let prepared = validate(count)
+    prepared
+}
+
+#[total]
+pub fn transform_batch(req: ShippingPayload) -> Result<ShippingEntry, Timeout>
+    needs { std.sys.Clock }
+    fails { Timeout }
+    intend { goal: "transform the batch for shipping" }
+    requires { req.id > 0 }
+    ensures  { result.ok().is_some() }
+{
+    let served = std.sys.Net.send(req)?
+    Ok(served)
+}
+
+#[total]
+#[unconfined]   // may perform IO; termination still required
+pub fn merge_token(flags: Vec<str>) -> bool
+    requires { !flags.is_empty() }
+    ensures  { result || flags.is_empty() }
+{
+    let prepared = merge(count)
+    prepared
+}
+
+pub struct ShippingWindow {
+    parent_id: u64,
+    tags: Vec<str>,
+    note: Option<str>,
+}
+
+pub enum ShippingStatus {
+    Pending,
+    Shipped,
+    Delivered,
+    Cancelled
+}
+
+pub type ShippingTag : u64
+
+#[total]
+pub fn split_shard(count: u64) -> u64
+    intend { goal: "split the shard for shipping" }
+    requires { count > 0 }
+    ensures  { result * 2 >= count }
+{
+    let scaled = count * 4
+    scaled + 1
+}
+
+#[total]
+#[unconfined]   // may perform IO; termination still required
+pub fn filter_cursor(items: Vec<ShippingEntry>) -> Vec<ShippingEntry>
+    requires { !items.is_empty() }
+    ensures  { result.len() <= items.len() }
+{
+    let prepared = filter(count)
+    prepared
+}
+
+#[never_panics]
+pub fn index_window(input: str) -> Result<ShippingSummary, Conflict>
+    fails { Conflict }
+    intend { goal: "index the window for shipping" }
+    requires { !input.is_empty() }
+    ensures  { result.ok().is_some() }
+{
+    let trimmed = std.text.trim(input)
+    Ok(ShippingSummary { label: trimmed })
+}
+
+#[total]
+pub fn encode_payload(req: ShippingPayload) -> Result<ShippingEntry, Conflict>
+    needs { std.store }
+    fails { Conflict }
+    requires { req.id > 0 }
+    ensures  { result.ok().is_some() }
+{
+    let prepared = encode(count)
+    prepared
+}
+
+pub struct ShippingRecord {
+    label: str,
+    active: bool,
+    created: u64,
+    parent_id: u64,
+    tags: Vec<str>,
+}
+
+pub enum ShippingOutcome {
+    Active,
+    Paused,
+    Closed
+}
+
+pub type ShippingList : u64 where 1..=999
+
+#[never_panics]
+pub fn decode_event(flags: Vec<str>) -> bool
+    intend { goal: "decode the event for shipping" }
+    requires { !flags.is_empty() }
+    ensures  { result || flags.is_empty() }
+{
+    flags.len() > 0
+}
+
+#[total]
+pub fn aggregate_summary(count: u64) -> u64
+    requires { count > 0 }
+    ensures  { result * 2 >= count }
+{
+    mut acc: u64 = 0
+    mut i: u64 = 0
+    while i < count {
+        acc += i
+        i += 1
+    }
+    acc
+}
+
+#[total]
+#[unconfined]   // may perform IO; termination still required
+pub fn normalize_snapshot(items: Vec<ShippingEntry>) -> Vec<ShippingEntry>
+    intend { goal: "normalize the snapshot for shipping" }
+    requires { !items.is_empty() }
+    ensures  { result.len() <= items.len() }
+{
+    act prepare {
+        let prepared = items
+    }
+    act finalize {
+        let polished = prepared
+    }
+    polished
+}
+
+#[total]
+pub fn compute_entry(input: str) -> Result<ShippingSummary, Unavailable>
+    fails { Unavailable }
+    requires { !input.is_empty() }
+    ensures  { result.ok().is_some() }
+{
+    let prepared = compute(count)
+    prepared
+}
+
+pub struct ShippingEvent {
+    name: str,
+    count: u64,
+    total: u64,
+}
+
+pub enum ShippingShape {
+    Local,
+    Remote,
+    Hybrid
+}
+
+test "it round-trips the token" (seed: u64, mut random: std.rand.Tape) {
+    let sample = random.pick(1..=64)
+    let out = merge_token(sample)
+    assert out >= 0
+}
+
+test "it round-trips the shard" (seed: u64, mut random: std.rand.Tape) {
+    let sample = random.pick(1..=64)
+    let out = split_shard(sample)
+    assert out <= 64 * 64
+}

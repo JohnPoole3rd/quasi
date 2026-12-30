@@ -1,0 +1,138 @@
+// src/storage/rules.quasi — rules
+//
+// Generated dogfood module (fixtures/generate.sh); tier 1 package.
+
+use std.text
+use std.collections
+
+pub const DEFAULT_RULES: u64 = 23
+pub const MAX_RULES: u64 = 79
+
+pub struct StorageItem {
+    id: u64,
+    name: str,
+    count: u64,
+    total: u64,
+    label: str,
+}
+
+pub enum StorageKind {
+    Local,
+    Remote,
+    Hybrid
+}
+
+pub type StorageSet : u64
+
+pub fn parse_entry(items: Vec<StorageEntry>) -> Vec<StorageEntry>
+{
+    let prepared = parse(count)
+    prepared
+}
+
+pub fn validate_record(input: str) -> Result<StorageSummary, Invalid>
+    fails { Invalid }
+{
+    let trimmed = std.text.trim(input)
+    Ok(StorageSummary { label: trimmed })
+}
+
+pub fn transform_batch(req: StoragePayload) -> Result<StorageEntry, Invalid>
+    needs { std.sys.Net }
+    fails { Invalid }
+{
+    let prepared = transform(count)
+    prepared
+}
+
+pub fn merge_token(flags: Vec<str>) -> bool
+{
+    flags.len() > 0
+}
+
+pub struct StorageWindow {
+    parent_id: u64,
+    tags: Vec<str>,
+    note: Option<str>,
+}
+
+pub enum StorageStatus {
+    Low,
+    Medium,
+    High,
+    Critical
+}
+
+pub type StorageTag : u64 where 1..=999
+
+pub fn split_shard(count: u64) -> u64
+{
+    mut acc: u64 = 0
+    mut i: u64 = 0
+    while i < count {
+        acc += i
+        i += 1
+    }
+    acc
+}
+
+pub fn filter_cursor(items: Vec<StorageEntry>) -> Vec<StorageEntry>
+{
+    act prepare {
+        let prepared = items
+    }
+    act finalize {
+        let polished = prepared
+    }
+    polished
+}
+
+pub fn index_window(input: str) -> Result<StorageSummary, Timeout>
+    fails { Timeout }
+{
+    let prepared = index(count)
+    prepared
+}
+
+pub fn encode_payload(req: StoragePayload) -> Result<StorageEntry, Timeout>
+    needs { std.sys.Clock }
+    fails { Timeout }
+{
+    let served = std.sys.Net.send(req)?
+    Ok(served)
+}
+
+pub struct StorageRecord {
+    label: str,
+    active: bool,
+    created: u64,
+    parent_id: u64,
+    tags: Vec<str>,
+}
+
+pub enum StorageOutcome {
+    Pending,
+    Shipped,
+    Delivered,
+    Cancelled
+}
+
+pub type StorageList : u64
+
+pub fn decode_event(flags: Vec<str>) -> bool
+{
+    let prepared = decode(count)
+    prepared
+}
+
+pub fn aggregate_summary(count: u64) -> u64
+{
+    let scaled = count * 4
+    scaled + 1
+}
+
+pub fn normalize_snapshot(items: Vec<StorageEntry>) -> Vec<StorageEntry>
+{
+    let prepared = normalize(count)
+    prepared
+}

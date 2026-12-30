@@ -1,0 +1,13 @@
+// src/lib.quasi — the retries package's public surface (re-exports)
+//
+// Generated dogfood module tree; syntax per docs/10-pseudocode.md.
+pub use retries.engine
+pub use retries.core
+pub use retries.surface
+pub use retries.pipeline
+pub use retries.storage
+pub use retries.views
+pub use retries.rules
+pub use retries.policy
+pub use retries.steps
+pub use retries.flow

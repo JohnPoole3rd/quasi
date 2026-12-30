@@ -1,0 +1,11 @@
+// src/lib.quasi — the collections package's public surface (re-exports)
+//
+// Generated dogfood module tree; syntax per docs/10-pseudocode.md.
+pub use collections.pipeline
+pub use collections.storage
+pub use collections.views
+pub use collections.rules
+pub use collections.policy
+pub use collections.steps
+pub use collections.flow
+pub use collections.engine

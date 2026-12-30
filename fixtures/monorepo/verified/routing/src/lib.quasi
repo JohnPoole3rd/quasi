@@ -1,0 +1,10 @@
+// src/lib.quasi — the routing package's public surface (re-exports)
+//
+// Generated dogfood module tree; syntax per docs/10-pseudocode.md.
+pub use routing.policy
+pub use routing.steps
+pub use routing.flow
+pub use routing.engine
+pub use routing.core
+pub use routing.surface
+pub use routing.pipeline

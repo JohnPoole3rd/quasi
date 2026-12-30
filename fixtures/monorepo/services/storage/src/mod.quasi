@@ -1,0 +1,10 @@
+// src/storage/mod.quasi — module surface for storage (what `use storage` exposes)
+use storage.flow
+use storage.engine
+use storage.core
+use storage.surface
+use storage.pipeline
+use storage.storage
+use storage.views
+use storage.rules
+use storage.policy
