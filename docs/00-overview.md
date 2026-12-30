@@ -259,6 +259,7 @@ Read in this order; each note links forward and back. `→` = "see also".
 | 40 | `40-multi-tenancy-isolation.md` | **Multi-tenancy & isolation** — tenant/boundary support forms, segregation obligations, TI1–TI4 | → 03, → 04, → 10 |
 | 41 | `41-scheduling-automation.md` | **Scheduling & time-driven automation** — schedule kind, trigger/delay vocabulary, SC1–SC4 | → 03, → 10, → 27 |
 | 42 | `42-concurrency-task-model.md` | **Concurrency & task model** — task clause, lifecycle states, CONC1–CONC5 | → 03, → 04, → 10 |
+| 43 | `43-threat-model.md` | **Threat model** — trusted/trusted-tested/proved per stage, assumption register A1–A9 | → 02, → 04, → 06, → 08, → 09, → 12 |
 
 ## How to navigate
 
