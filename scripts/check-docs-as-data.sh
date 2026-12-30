@@ -20,9 +20,10 @@
 #      - every embedded <!-- BEGIN GENERATED: tag --> ... <!-- END GENERATED -->
 #        block in markdown (fence-aware: examples inside code fences are
 #        illustrative and skipped) parses with the same grammar
-#      - when a package ships a .sig file, item names are cross-checked
-#        against the package's .quasi declarations, both directions
-#        (sig -> source = error, source -> sig = warning)
+#      - when a package ships a .sig file, item paths are cross-checked
+#        against the package's .quasi declarations (full normalized paths:
+#        module-qualified source declarations vs sig item paths), both
+#        directions (sig -> source = error, source -> sig = warning)
 #
 # Usage: scripts/check-docs-as-data.sh [--report PATH] [--log PATH] [-q]
 #   --report PATH  machine-readable report (default:
@@ -45,8 +46,16 @@ QUIET=0
 
 while [ $# -gt 0 ]; do
   case "$1" in
-    --report)  REPORT=${2:?--report needs a path}; shift 2 ;;
-    --log)     LOG=${2:?--log needs a path}; shift 2 ;;
+    --report)
+      if [ $# -lt 2 ] || [ -z "$2" ]; then
+        echo "usage: --report needs a path (try --help)" >&2; exit 2
+      fi
+      REPORT=$2; shift 2 ;;
+    --log)
+      if [ $# -lt 2 ] || [ -z "$2" ]; then
+        echo "usage: --log needs a path (try --help)" >&2; exit 2
+      fi
+      LOG=$2; shift 2 ;;
     -q|--quiet) QUIET=1; shift ;;
     -h|--help)
       cat <<USAGE
@@ -89,10 +98,36 @@ BEGIN {
   for (i = 1; i <= nf; i++) ORD[F[i]] = i
   nk = split("fn struct enum trait type const axiom service test macro policy embed refactor resource schedule env impl layer use plugin tenant boundary model", K, " ")
   for (i = 1; i <= nk; i++) KIND[K[i]] = 1
+  ncw = split("item sig needs fails requires ensures laws tier docs double since", CL, " ")
+  for (i = 1; i <= ncw; i++) CLAUSE[CL[i]] = 1
   inrec = 0; nrec = 0; nfail = 0; lastord = 0
   prev = ""; curkind = ""; curpath = ""
 }
 function bad(ln, msg) { nfail++; printf "FAIL|%s:%d: %s\n", label, ln, msg }
+# sig_tail_ok — validate the signature part following [pub ]keyword name:
+# generics <...>, params (...), annotation ": T", return "-> T", numeric
+# constraints. Rejects clause keywords, braces, and body punctuation.
+function sig_tail_ok(t,    s, i, nw, w) {
+  s = t
+  gsub(/[ \t]+/, " ", s)
+  sub(/^ /, "", s); sub(/ $/, "", s)
+  if (s == "") return 1
+  while (match(s, /<[^<>]*>/)) s = substr(s, 1, RSTART - 1) substr(s, RSTART + RLENGTH)
+  while (match(s, /\([^()]*\)/)) s = substr(s, 1, RSTART - 1) substr(s, RSTART + RLENGTH)
+  if (s ~ /[<()]/) return 0            # unbalanced generics/params (a bare >
+                                       # only arrives via ->, caught by tokens)
+  nw = split(s, W, / /)
+  for (i = 1; i <= nw; i++) {
+    w = W[i]
+    if (w == "") continue
+    if (w in CLAUSE) return 0
+    if (w ~ /^[A-Za-z_][A-Za-z0-9_]*(\.[A-Za-z_][A-Za-z0-9_]*)*$/) continue
+    if (w ~ /^[0-9][0-9_.=]*$/) continue
+    if (w == "->" || w == ":" || w == "," || w == "=") continue
+    return 0
+  }
+  return 1
+}
 function close_rec() {
   if (!inrec) return
   if (!("sig" in seen)) bad(startln, "record has no sig field (sig is required)")
@@ -152,27 +187,58 @@ function close_rec() {
   }
   if (tok == "sig") {
     # canonical declaration header: [pub ]keyword name [signature-part]
-    nv = split(val, SV, /[ \t]+/)
-    if (SV[1] == "pub" && nv >= 2) { kw = SV[2]; nm = SV[3] } else { kw = SV[1]; nm = SV[2] }
+    # — header only: no clauses, no body; clauses belong in their own fields.
+    sv = val
+    if (sv == "pub" || sv ~ /^pub[ \t]/) {
+      sub(/^pub[ \t]+/, "", sv)
+      sub(/[ \t]+$/, "", sv)
+    }
+    if (match(sv, /^[A-Za-z]+/)) {
+      kw = substr(sv, RSTART, RLENGTH)
+      rest = substr(sv, RSTART + RLENGTH)
+      sub(/^[ \t]+/, "", rest)
+    } else { kw = ""; rest = "" }
     if (kw == "")
       bad(NR, "sig is not a declaration header (need [pub ]keyword name ...)")
     else if (!(kw in KIND))
       bad(NR, "sig header keyword \"" kw "\" is not a known kind")
-    else if (!(nm ~ /^[A-Za-z_]/ || nm ~ /^"/))
-      bad(NR, "sig header keyword \"" kw "\" is not followed by a valid name: \"" val "\"")
     else {
-      match(nm, /^[A-Za-z_][A-Za-z0-9_]*(\.[A-Za-z_][A-Za-z0-9_]*)*/)
-      signame = substr(nm, 1, RLENGTH)
-      if (curkind != "" && kw != curkind)
-        bad(NR, "sig keyword \"" kw "\" does not match item kind \"" curkind "\"")
-      if (curpath != "" && curpath !~ /[ \t"()]/) {
-        # compare last dotted segments: sig name may be the full dotted path
-        sn = signame
-        sub(/^.*\./, "", sn)
-        last = curpath
-        sub(/^.*\./, "", last)
-        if (sn != last)
-          bad(NR, "sig name \"" signame "\" does not match the last segment of item path \"" curpath "\"")
+      # name: identifier/dotted path, or quoted string (test items use their
+      # string name as the canonical name)
+      if (rest ~ /^"/) {
+        if (match(rest, /^"[^"]*"/)) { signame = substr(rest, 1, RLENGTH); sigtail = substr(rest, RLENGTH + 1) }
+        else { signame = ""; sigtail = "" }
+      } else if (match(rest, /^[A-Za-z_][A-Za-z0-9_]*(\.[A-Za-z_][A-Za-z0-9_]*)*/)) {
+        signame = substr(rest, 1, RLENGTH); sigtail = substr(rest, RLENGTH + 1)
+      } else { signame = ""; sigtail = "" }
+      if (signame == "")
+        bad(NR, "sig header keyword \"" kw "\" is not followed by a valid name: \"" val "\"")
+      else {
+        if (curkind != "" && kw != curkind)
+          bad(NR, "sig keyword \"" kw "\" does not match item kind \"" curkind "\"")
+        # name vs item path: quoted item paths use the quoted string; dotted
+        # paths allow the full path or its last segment in the sig header
+        if (curpath ~ /^"/) {
+          if (signame !~ /^"/)
+            bad(NR, "item path is a quoted string but the sig name is not: " signame)
+          else if (signame != curpath)
+            bad(NR, "sig name " signame " does not match quoted item path " curpath)
+        } else if (curpath != "") {
+          if (signame ~ /^"/)
+            bad(NR, "sig uses a quoted name but the item path is unquoted: \"" curpath "\"")
+          else {
+            # last segment = text after the last "." or "/", whichever comes
+            # later (canonical dotted paths; slash-style module paths also OK)
+            last = curpath
+            sub(/^.*[./]/, "", last)
+            if (signame != curpath && signame != last)
+              bad(NR, "sig name \"" signame "\" does not match item path \"" curpath "\" (use the full path or its last segment)")
+          }
+        }
+        # signature part: generics/params/annotation/return only — no clauses,
+        # no braces, no body punctuation
+        if (!sig_tail_ok(sigtail))
+          bad(NR, "sig header \"" val "\" has an invalid signature part (no clauses or body; parameters in (...), return type after ->)")
       }
     }
   }
@@ -216,11 +282,27 @@ BEGIN { fence = 0; pending = 0 }
 END { if (pending) printf "UNCLOSED|%s|%d\n", ptag, pln }
 '
 
-# Extract declared item names (last path segment) from .quasi sources.
+# Extract declared item names (full normalized paths) from .quasi sources.
+# Module-path convention (docs/10 §"The skeleton"): files and directories are
+# modules — src/page/api.quasi is module page.api; a directory's mod.quasi is
+# its surface (page/mod.quasi -> module page); entry files (main.quasi,
+# lib.quasi) sit at the package root. Identifier declarations are
+# module-qualified; quoted declaration names (test items) are canonical as the
+# full quoted string.
 DECL_AWK='
 BEGIN {
   nk = split("fn struct enum trait type const axiom service test macro policy embed refactor resource schedule env impl layer use plugin tenant boundary model", K, " ")
   for (i = 1; i <= nk; i++) KIND[K[i]] = 1
+}
+function module_of(f,    m) {
+  m = f
+  if (pkgdir != "" && index(m, pkgdir "/") == 1) m = substr(m, length(pkgdir) + 2)
+  sub(/^src\//, "", m)
+  sub(/\/(mod|main|lib)\.quasi$/, "", m)   # surface/entry files -> containing dir
+  sub(/^[^\/]*\.quasi$/, "", m)            # root entry file -> package root
+  sub(/\.quasi$/, "", m)                   # page/api.quasi -> page/api
+  gsub(/\//, ".", m)                       # page/api -> page.api
+  return m
 }
 {
   line = $0
@@ -232,12 +314,19 @@ BEGIN {
   s = (T[1] == "pub") ? 2 : 1
   kw = T[s]
   nm = T[s + 1]
-  if ((kw in KIND) && nm ~ /^[A-Za-z_.][A-Za-z0-9_.]*/) {
-    match(nm, /^[A-Za-z_][A-Za-z0-9_]*(\.[A-Za-z_][A-Za-z0-9_]*)*/)
-    full = substr(nm, 1, RLENGTH)
-    last = full
-    sub(/^.*\./, "", last)
-    print last
+  if (!(kw in KIND)) next
+  if (nm ~ /^"/) {
+    # quoted declaration name (test items): canonical name is the full
+    # quoted string, unqualified
+    if (match(line, /"[^"]*"/))
+      print substr(line, RSTART, RLENGTH)
+  } else if (nm ~ /^[A-Za-z_]/) {
+    # identifier or dotted path: keep the full path, module-qualified
+    if (match(nm, /^[A-Za-z_][A-Za-z0-9_]*(\.[A-Za-z_][A-Za-z0-9_]*)*/)) {
+      full = substr(nm, 1, RLENGTH)
+      m = module_of(FILENAME)
+      print (m == "" ? full : m "." full)
+    }
   }
 }
 '
@@ -344,7 +433,16 @@ check_guides() {
 run_sigcheck() {
   label=$1
   src=$2
-  out=$(awk -v label="$label" "$SIGCHECK_AWK" "$src" 2>&1)
+  # Fail loudly if the checker itself breaks (awk syntax error, missing
+  # SUMMARY) — otherwise a broken program would pass every file vacuously.
+  if ! out=$(awk -v label="$label" "$SIGCHECK_AWK" "$src" 2>&1); then
+    err "$label: sig-grammar checker (awk) failed: $(printf '%s\n' "$out" | head -n 3 | tr '\n' '; ')"
+    return 1
+  fi
+  if ! printf '%s\n' "$out" | grep -q '^SUMMARY|'; then
+    err "$label: sig-grammar checker produced no SUMMARY line (checker broken?)"
+    return 1
+  fi
   msgs=$(printf '%s\n' "$out" | sed -n 's/^FAIL|//p')
   if [ -n "$msgs" ]; then
     while IFS= read -r m; do err "$m"; done <<MSGS
@@ -382,13 +480,11 @@ check_sig_files() {
       ok "$rel: no declarations found in package sources — cross-check skipped"
       continue
     fi
-    itemnames=$(awk -v label="$rel" "$SIGCHECK_AWK" "$f" | awk -F'|' '/^ITEM/ { print $3 }' |
-      while IFS= read -r p; do
-        case "$p" in
-          *[!A-Za-z0-9._-]*) ;;                              # complex/quoted path: no simple name
-          *) printf '%s\n' "${p##*.}" ;;                     # last dotted segment
-        esac
-      done | sort -u | grep -v '^$' || true)
+    # keep the full normalized item path (dotted paths stay dotted; quoted
+    # test names stay quoted) so different namespaces cannot collide
+    itemnames=$(awk -v label="$rel" "$SIGCHECK_AWK" "$f" |
+      awk '/^ITEM\|/ { p = $0; sub(/^ITEM\|[^|]*\|/, "", p); print p }' |
+      sort -u | grep -v '^$' || true)
 
     t1=$(mktemp); t2=$(mktemp)
     printf '%s\n' "$itemnames" > "$t1"
@@ -396,11 +492,21 @@ check_sig_files() {
     if [ -s "$t1" ]; then
       only_sig=$(comm -23 "$t1" "$t2")
       if [ -n "$only_sig" ]; then
-        for n in $only_sig; do err "$rel: sig item \"$n\" is not declared in the package .quasi sources"; done
+        # names may contain spaces (quoted test names): read whole lines,
+        # in the current shell so error counters propagate
+        while IFS= read -r n; do
+          err "$rel: sig item \"$n\" is not declared in the package .quasi sources"
+        done <<NAMES
+$only_sig
+NAMES
       fi
       only_src=$(comm -13 "$t1" "$t2")
       if [ -n "$only_src" ]; then
-        for n in $only_src; do warn "$rel: declaration \"$n\" missing from the sig items (add it or mark intentional)"; done
+        while IFS= read -r n; do
+          warn "$rel: declaration \"$n\" missing from the sig items (add it or mark intentional)"
+        done <<NAMES
+$only_src
+NAMES
       fi
     fi
     rm -f "$t1" "$t2"
