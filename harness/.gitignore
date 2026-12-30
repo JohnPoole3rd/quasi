@@ -1,0 +1,4 @@
+# harness-local generated artifacts (not committed)
+.tmp/
+.cache/
+*.log

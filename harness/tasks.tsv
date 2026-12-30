@@ -1,0 +1,8 @@
+T1	scaffold-cli	scaffold a CLI	quick	contracted	named-binding;guide-map;living-examples
+T2	add-service-test	add a service + test	quick	contracted	services;taint;test-quality
+T3	paginate-list	paginate a list	quick	contracted	intend;contracts;anchors;dialect-escalation
+T4	race-two-requests	race two requests	quick	contracted	tasks-deterministic;cancellation;budgets
+T5	prove-contract	prove a contract	contracted	verified	proof-loop;layer-s;speculative-proofs
+T6	fix-property-test	fix a failing property test	quick	contracted	budgets;shrinking;causal-diagnostics
+T7	migrate-pkg-version	migrate a package version	quick	contracted	contract-versioning;pkg-lifecycle;dialect-escalation
+T8	read-under-spec	read-under-specification	quick	contracted	intent-review;contract-quality

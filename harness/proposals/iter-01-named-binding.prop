@@ -1,0 +1,15 @@
+# Syntax-eval iteration — candidate syntax form under evaluation.
+# Line format: KEY=rest-of-line for scalars; METRIC<TAB>task<TAB>turns<TAB>form_pct<TAB>gate_failures.
+# Decisions are computed by harness/run.sh from protocol.md §5 — never hand-written here.
+ITER=1
+SLUG=named-binding
+FORM=Named-binding rule: call sites of functions with 3+ parameters must bind every parameter by name (QUASI0010); the formatter normalizes positional-only calls.
+NOTES=Grounded in the Write/Not-write table (docs/05 §1) and D12 (docs/09): named forms where meaning is type-dependent, infix for fixed-meaning primitives.
+METRIC	T1	4	97	0
+METRIC	T2	5	95	0
+METRIC	T3	6	96	0
+METRIC	T4	7	93	0
+METRIC	T5	5	94	0
+METRIC	T6	6	95	0
+METRIC	T7	6	92	0
+METRIC	T8	3	93	0
