@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: CC0-1.0
+
 // src/replica/fetch.quasi — the service + layers + concurrency tests.
 // Signatures in the service; bodies in the layers; the Race layer races two
 // single-replica fetches and returns the first completion (docs/10 §9,

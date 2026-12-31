@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+
 //! JSON-RPC protocol envelope skeleton.
 //!
 //! The stage-0 LSP speaks the same JSON protocol the Quasi-written LSP will

@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+
 //! Pipeline boundary types — stage-0 standalone fallback.
 //!
 //! quasi-store is cross-cutting (docs/06-compiler-architecture.md §2): every

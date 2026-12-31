@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 [package]
 name    = "quasi-hir"
 description = "High-level IR: semantic, name-resolved intermediate representation carrying effects and ownership facts (pipeline stage 2 — docs/06-compiler-architecture.md §1)."

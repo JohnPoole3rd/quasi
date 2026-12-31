@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+
 //! # quasi-parse
 //!
 //! Parser: Quasi source text to AST — pipeline stage 1

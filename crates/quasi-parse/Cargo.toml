@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 [package]
 name    = "quasi-parse"
 description = "Parser: Quasi source text to AST (pipeline stage 1 — docs/06-compiler-architecture.md §1)."

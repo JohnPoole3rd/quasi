@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+
 //! Verdict facts: the currency of the store
 //! (docs/06-compiler-architecture.md §2).
 //!

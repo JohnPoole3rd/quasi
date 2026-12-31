@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+
 //! Pipeline boundary types — stage-0 standalone fallback.
 //!
 //! The crate has no internal Cargo deps, so the upstream stage is mirrored

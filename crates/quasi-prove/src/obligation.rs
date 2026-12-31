@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+
 //! Obligations: the unit the proof engine reasons over.
 //!
 //! Generation + identity per docs/06-compiler-architecture.md §3 and

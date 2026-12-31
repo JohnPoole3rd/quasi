@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+
 //! MIR node vocabulary: the formal-semantics layer.
 //!
 //! Lowered from [`super::pipeline::HirInput`] — the stage-0 standalone mirror

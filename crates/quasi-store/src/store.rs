@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+
 //! The store: content-addressed verdict storage
 //! (docs/06-compiler-architecture.md §2).
 //!

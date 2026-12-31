@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+
 //! AST vocabulary: the canonical declaration forms of the Quasi surface.
 //!
 //! Item kinds and the zoned `fn` clause order are frozen in

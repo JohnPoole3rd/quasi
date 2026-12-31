@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+
 //! `--help` integration tests: the per-verb help surface for check /
 //! test / prove / bench must carry the spec vocabulary, the usage line,
 //! arguments, flags, and an example (docs/06 §6 canonical registry;

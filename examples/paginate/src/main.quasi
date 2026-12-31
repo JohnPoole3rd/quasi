@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: CC0-1.0
+
 // src/main.quasi — server entry (see docs/10-pseudocode.md §16).
 // Wiring only: serve the derived router on the real layer.
 #![dialect(contracted)]

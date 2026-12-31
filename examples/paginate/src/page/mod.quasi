@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: CC0-1.0
+
 // src/page/mod.quasi — the module surface for `page` (what `use page` exposes).
 // Types + the pure core; the service and layers live in `api`
 // (see docs/10-pseudocode.md §1, §16).

@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+
 //! The three checkers behind `quasi check`
 //! (docs/15-rust-bootstrap.md §4 CLI verb mapping).
 //!

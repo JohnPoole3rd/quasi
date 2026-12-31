@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: CC0-1.0
+
 // src/page/api.quasi — the service + layers + tests (see
 // docs/10-pseudocode.md §16). One definition, router + client derived;
 // testable without sockets via `Http.App` + `Call.Loopback`.

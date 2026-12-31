@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: CC0-1.0
+
 // src/replica/mod.quasi — the module surface for `replica` (what `use replica`
 // exposes). A directory's mod file is the module's public face; the pure core
 // lives in `model`, the service + layers + tests in `fetch`

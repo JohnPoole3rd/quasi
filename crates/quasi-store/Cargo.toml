@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 [package]
 name    = "quasi-store"
 description = "Incremental store: content-addressed verdict facts, schema-versioned (cross-cutting — docs/06-compiler-architecture.md §2)."

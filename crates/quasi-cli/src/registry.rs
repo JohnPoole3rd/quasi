@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+
 //! Verb registry — the quasi-cli surface, aligned with the phase-0 spec.
 //!
 //! Canonical source: docs/06-compiler-architecture.md §6 ("Toolchain surface

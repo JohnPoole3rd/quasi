@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+
 //! Stage-0 verdict rendering: one anatomy for every verb (docs/05 §4),
 //! three output formats (tty / compact / json — docs/06 §6).
 //!
