@@ -68,7 +68,7 @@ truth as the language itself:
 
 | Path | What it is |
 |---|---|
-| `docs/` | the planning knowledge base (43 notes); start at `00-overview.md` |
+| `docs/` | the planning knowledge base (notes `00`–`51`); start at `00-overview.md` |
 | `crates/` | stage-0 compiler, Rust cargo workspace (8 crates → one `quasi` binary) |
 | `SKILL.md`, `AGENTS.md`, `guides/` | onboarding artifacts (this file set) |
 | `corpus/layer-s/` | Layer-S benchmark corpus + `MANIFEST.md` (decidability + discharge verdicts) |
@@ -76,6 +76,7 @@ truth as the language itself:
 | `spikes/reproof/` | incremental-reproof spike (Z3, gate numbers via `run.sh`) |
 | `fixtures/` | dogfood monorepo generator (`generate.sh`, idempotent) + committed output |
 | `examples/` | reference example apps written in the spec (`cli-service`, `paginate`, `raced-replicas`) |
+| `scripts/` | repo check suite: `check-format.sh`, `check-links.sh`, `check-corpus.sh`, `check-docs-as-data.sh`, `check-editors.sh` (root `Makefile` wraps them) |
 | `package.quasi` | the project's own manifest, in Quasi's package format |
 
 ## 6. Toolchain and environment
@@ -84,8 +85,12 @@ truth as the language itself:
   (baseline checks; do not re-add per task). Self-hosting path: `docs/15`.
 - Harness/fixture tooling is **plain shell scripts or Rust — no Python
   tooling**.
-- Run packages (`rustc`, `cargo`, `z3`) are provisioned explicitly via Nix run
-  packages — no repo flake; do not assume them from the baseline.
+- Run packages (`rustc`, `cargo`, `gcc`, `z3`, `gnumake`, `nodejs`) are
+  provisioned explicitly via Nix run packages — no repo flake; do not assume
+  them from the baseline. `gcc` is load-bearing: without a C linker
+  `cargo test` fails ("linker `cc` not found") even when `cargo check`
+  passes. `gnumake` backs the root `Makefile`; `nodejs` backs the
+  editors/vscode npm-test auto-check.
 - License: **GPL-3.0-or-later** for project code (spec, toolchain, stdlib,
   first-party packages). Code *written in* Quasi is unrestricted — its license
   belongs to the project using Quasi. Example code is license-neutral.
