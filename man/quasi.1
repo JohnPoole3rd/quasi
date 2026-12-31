@@ -1,4 +1,4 @@
-.Dd December 30, 2026
+.Dd December 31, 2026
 .Dt QUASI 1
 .Os
 .Sh NAME
@@ -157,6 +157,28 @@ Takes no positional arguments.
 .It Cm --compare Ar ref
 Compare against a previous bench run (regression check in CI).
 .El
+.Ss All verbs, by group
+The full stage-0 registry (mirrors .Ql quasi --help and the canonical
+registry in docs/06-compiler-architecture.md §6); the four core verbs above
+are the inner loop, the rest complete the surface.
+Per-verb flags: .Cm quasi <verb> --help .
+.Pp
+.Bl -tag -width "start/learn" -compact
+.It Cm start/learn
+.Cm new , Cm guide , Cm show , Cm map
+.It Cm verify
+.Cm check , Cm test , Cm prove , Cm verify ,
+.Cm axioms , Cm laws , Cm debt , Cm log ,
+.Cm docs , Cm refine
+.It Cm ship
+.Cm build , Cm run , Cm bench , Cm profile , Cm lint , Cm rewrite , Cm hot
+.It Cm packages
+.Cm pkg , Cm cache , Cm toolchain , Cm update
+.Pq pkg operations: add , remove , update , lock , fetch , why , info ,
+search , publish , refresh , yank
+.It Cm integration
+.Cm lsp , Cm review
+.El
 .Sh GLOBAL FLAGS
 .Bl -tag -width ".Cm --all-errors" -compact
 .It Cm --json
@@ -177,6 +199,8 @@ A bare .Cm -- ends flags; later bare tokens are still verb / positionals.
 .Bl -tag -width "status" -compact
 .It Li 0
 Verdict or help printed successfully.
+.It Li 1
+Output write failed (e.g., a closed pipe) — a message on stderr.
 .It Li 2
 Usage error — a message and fix suggestions on stderr
 .Pq the exact fix, not just the fault.
@@ -206,8 +230,8 @@ quasi --json bench --compare main
 .Ed
 .Sh SEE ALSO
 .Ql quasi guide <topic>
-prints one-screen guide cards (language, ownership, effects, packages,
-concurrency, testing, perf, ffi, style, naming, traps, upgrading, proofs;
+prints one-screen guide cards (language, ownership, effects, bytes, packages,
+concurrency, testing, ui, perf, ffi, style, naming, traps, upgrading, proofs;
 or .Ql std for everyday std signatures).
 The canonical verb registry is docs/06-compiler-architecture.md §6; the
 inner-loop contract is docs/05-agent-workflow.md §3.
