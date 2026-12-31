@@ -1,0 +1,140 @@
+# Feature-request form — mirrors CONTRIBUTING.md §3 (decision-record
+# convention), §4 (house rules), and docs/48-diagnostics.md (suggestion
+# conventions: 1–3 concrete fixes; codes assigned once, never reused).
+name: Feature request
+description: Propose a new language feature, diagnostic, tool, or doc improvement.
+title: "[feat] "
+labels:
+  - enhancement
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for proposing. Two boundaries shape every Quasi request
+        (CONTRIBUTING.md §4):
+
+        - **Language vs harness** — the compiler owns syntax, types, effects,
+          ownership, contracts, verification, stdlib, pipeline, and build
+          verbs; orchestration, decisions, approvals, scheduling, and autonomy
+          belong to the wrapping harness.
+        - **Rust + shell only** — tooling is plain shell scripts or Rust; no
+          Python.
+
+        Diagnostics proposals follow docs/48-diagnostics.md: one causal shape
+        everywhere, every refusal ends in 1–3 concrete fixes, and every new
+        code is documented in its guide card.
+
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      description: Where does the request land? Mirrors the family table (docs/48 §3.2) plus the harness-side surfaces.
+      options:
+        - Syntax / formatting / parser
+        - Types / generics / refinements / newtypes
+        - Contracts / effects / intent governance
+        - Ownership / borrowing / cancellation
+        - Budgets & resource cost (@budget)
+        - Taint & provenance
+        - Lint / naming / style
+        - Toolchain / packages / docs
+        - Stdlib
+        - Pipeline / build verbs
+        - Harness / eval tooling (harness/, scripts/)
+        - Examples / fixtures / corpus
+        - Other / cross-cutting
+    validations:
+      required: true
+
+  - type: dropdown
+    id: diagnostic-family
+    attributes:
+      label: New diagnostic family (if any)
+      description: >-
+        If the feature emits diagnostics, which QUASI#### family? Codes are
+        assigned once and never reused; sub-band claims go through the band
+        registry (docs/18-consolidation-ledger.md §3, SSOT). Pick "None" if
+        the feature ships no new diagnostic code.
+      options:
+        - "QUASI0### — syntax, formatting, parser"
+        - "QUASI1### — types, generics, refinements, newtypes"
+        - "QUASI2### — contracts, effects, intent governance"
+        - "QUASI3### — ownership, borrowing, cancellation"
+        - "QUASI4### — budgets & resource cost (@budget)"
+        - "QUASI5### — taint & provenance"
+        - "QUASI6### — lint, naming, style, cognitive loop"
+        - "QUASI7### — toolchain, packages, docs"
+        - "QUASI8/9### — reserved (experimental)"
+        - "None — no new diagnostic code"
+    validations:
+      required: true
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem / gap
+      description: >-
+        What obligation is unmet, and what are the known facts today? State
+        the gap the way a diagnostic states a fault: obligation first, then
+        the facts that shape it. Link the note or ledger entry it implements
+        (SSOT: docs/18-consolidation-ledger.md — where a note and the ledger
+        disagree, the ledger wins).
+      placeholder: |
+        Today a package author cannot ... because ...
+    validations:
+      required: true
+
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposal
+      description: >-
+        The suggested feature, with **1–3 concrete options** — genuine forks,
+        not rewordings of one idea (docs/48 §4.1 `fixes` convention). Mark any
+        option that weakens a contract or adds an axiom
+        (`contract_delta: true`); those route as review events and are never
+        silent defaults.
+      placeholder: |
+        1. ...
+        2. ...
+    validations:
+      required: true
+
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+      description: What else was tried or rejected, and why? Include harness-side workarounds if the request is compiler-side.
+    validations:
+      required: false
+
+  - type: dropdown
+    id: decision-kind
+    attributes:
+      label: Decision record kind
+      description: >-
+        CONTRIBUTING.md §3 — decisions are recorded, not absorbed. Which kind
+        does this request belong to? (Syntax/form decisions are computed
+        mechanically from harness/protocol.md §5 with evidence in
+        harness/results/; gate decisions land in the decisions/ ledger
+        mirroring docs/18 §12; spec/stance decisions live in
+        docs/18-consolidation-ledger.md.)
+      options:
+        - Syntax / form (harness evidence required before merge)
+        - Gate (D6 auto-discharge ≥ 60%, D7 reproof < 1 s, …)
+        - Spec / stance (docs/18-consolidation-ledger.md SSOT)
+        - None — pure addition, no existing decision touched
+    validations:
+      required: true
+
+  - type: checkboxes
+    id: house-rules
+    attributes:
+      label: House rules (CONTRIBUTING.md §4)
+      description: Confirm the request respects the repo policy.
+      options:
+        - label: "**Language vs harness** — compiler-side concerns stay in the compiler; orchestration stays in the wrapping harness"
+        - label: "**Rust + shell only** — no Python tooling proposed"
+        - label: "**Generated artifacts are generated** — nothing hand-edited between `BEGIN GENERATED` / `END GENERATED` markers"
+        - label: "**Docs are data** — new/changed diagnostic codes are documented in their guide card (`guides/NN-<topic>.md`, served by `quasi guide <topic>`)"
+        - label: "**License** — project code GPL-3.0-or-later; code written *in* Quasi stays license-neutral"

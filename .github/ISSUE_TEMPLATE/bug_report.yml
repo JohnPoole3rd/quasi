@@ -1,0 +1,156 @@
+# Bug report form — mirrors CONTRIBUTING.md §2 (checks) and
+# docs/48-diagnostics.md (causal-diagnostic anatomy, severity vocabulary,
+# QUASI#### code families). Quasi is a compiler/language: correctness as a
+# compile-time fact; keep orchestration concerns in the wrapping harness.
+name: Bug report
+description: Report a defect in the compiler, language, docs, or tooling.
+title: "[bug] "
+labels:
+  - bug
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for filing. Quasi diagnostics are **causal** (docs/48-diagnostics.md
+        §2): headline → context → expected vs actual → derivation → 1–3 fixes.
+        The closer your report follows that shape, the faster it triages.
+        Start at `README.md`, `docs/00-overview.md` (knowledge-base map),
+        `SKILL.md` (API), `AGENTS.md` (repo policy).
+
+  - type: dropdown
+    id: family
+    attributes:
+      label: Diagnostic family
+      description: >-
+        Which family does the fault belong to? (docs/48-diagnostics.md §3.2 —
+        first digit of the QUASI#### code is the family; sub-band SSOT is
+        docs/18-consolidation-ledger.md §3.)
+      options:
+        - "QUASI0### — syntax, formatting, parser"
+        - "QUASI1### — types, generics, refinements, newtypes"
+        - "QUASI2### — contracts, effects, intent governance"
+        - "QUASI3### — ownership, borrowing, cancellation"
+        - "QUASI4### — budgets & resource cost (@budget)"
+        - "QUASI5### — taint & provenance"
+        - "QUASI6### — lint, naming, style, cognitive loop"
+        - "QUASI7### — toolchain, packages, docs"
+        - "QUASI8/9### — reserved (experimental)"
+        - "None — not a diagnostic (general bug)"
+    validations:
+      required: true
+
+  - type: input
+    id: code
+    attributes:
+      label: Diagnostic code
+      description: >-
+        The exact code from the one-liner, e.g. `QUASI1004`. Codes are stable
+        identifiers (docs/48 §3.1). Leave blank if this is not a diagnostic.
+      placeholder: QUASI1004
+    validations:
+      required: false
+
+  - type: dropdown
+    id: severity
+    attributes:
+      label: Severity
+      description: >-
+        Diagnostic severity vocabulary (docs/48 §2.3). `error` blocks
+        `quasi check`; `warning` is advisory (formatter/lint); `note` is
+        informational context.
+      options:
+        - error
+        - warning
+        - note
+        - n/a — not a diagnostic
+    validations:
+      required: true
+
+  - type: input
+    id: version
+    attributes:
+      label: Version / commit
+      description: Output of `quasi --version` (or the `VERSION` file / commit SHA), plus toolchain if relevant (`rustc`, `cargo`, `gcc`, `z3` — Nix run packages, no repo flake).
+      placeholder: "e.g. quasi 0.1.0 (abc1234), rustc 1.xx, z3 4.x"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: verb
+    attributes:
+      label: quasi verb
+      description: Which verb surfaced the fault? (CONTRIBUTING.md §2 inner loop: `quasi check → quasi test → quasi prove`.)
+      options:
+        - check
+        - test
+        - prove
+        - build
+        - lint
+        - guide
+        - other / multiple
+    validations:
+      required: true
+
+  - type: textarea
+    id: repro
+    attributes:
+      label: Reproduction steps
+      description: Exact steps from a clean checkout. Include the full diagnostic output if the fault is a diagnostic — the causal form is the evidence.
+      placeholder: |
+        1. quasi check ...
+        2. observed ...
+    validations:
+      required: true
+
+  - type: textarea
+    id: code-repro
+    attributes:
+      label: Minimal reproduction (Quasi)
+      description: >-
+        Smallest package/function that reproduces the fault. Code written *in*
+        Quasi is license-neutral (CONTRIBUTING.md §4); project code is
+        GPL-3.0-or-later.
+      render: text
+    validations:
+      required: false
+
+  - type: textarea
+    id: expected-actual
+    attributes:
+      label: Expected vs actual
+      description: >-
+        Each side with its provenance tag, per docs/48 §2.1 — where the
+        expectation comes from (signature, contract, call site) and where the
+        actual came from. If the fault is in a diagnostic's derivation, name
+        the earliest divergent step (the `⚠` line).
+      placeholder: |
+        expected: ...  (source: ...)
+        actual:   ...  (source: ...)
+    validations:
+      required: true
+
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Checks run
+      description: CONTRIBUTING.md §2 — run before pushing; CI runs the same gates. Check what you ran (or tried and failed).
+      options:
+        - label: "`cargo build --workspace` (baseline)"
+        - label: "`cargo test --workspace` (baseline; needs gcc C linker)"
+        - label: "`sh harness/run.sh` (syntax-eval harness)"
+        - label: "`sh scripts/check-docs.sh` (docs-as-data gate)"
+        - label: "Area-specific: `sh fixtures/generate.sh` / `sh spikes/reproof/run.sh` / `corpus/layer-s/MANIFEST.md`"
+        - label: "Inner loop: `quasi check` → `quasi test` → `quasi prove`"
+
+  - type: checkboxes
+    id: contract-hygiene
+    attributes:
+      label: Contract hygiene
+      description: >-
+        CONTRIBUTING.md §3 — weakening a `requires`/`ensures` or adding an
+        axiom needs a decision-log entry with rationale (QUASI2100 axiom
+        registration, QUASI2110 rationale lint); strengthening is safe to
+        apply directly.
+      options:
+        - label: "The fix would weaken a `requires`/`ensures` or add an axiom (needs a decision-log entry)"
+        - label: "The fix touches syntax, contracts, or a phase gate (needs harness evidence per AGENTS.md §2)"
