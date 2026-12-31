@@ -70,13 +70,28 @@ invariants.
 
 Manifest `[storage]` (→ 18 §10c) is **declarative-only** — generated from
 in-code `schema` blocks, CI-checked by `quasi check --schema-drift`
-(docs-as-data, → 05 §7); it *names* what persists, it does not pick backends:
+(docs-as-data, → 05 §7); it *names* what persists, it does not pick backends.
+It is one of the optional `package.quasi` sections (→ 10 §15) and slots into
+the standard manifest layout — the `name`/`version`/`quasi`-pin header +
+`[deps]` + `[project]` (the root workspace manifest ships those; a member
+package's `[storage]` appears once its `schema` blocks declare persisted
+data):
 
 ```toml
-# package.quasi
-[storage]
+# package.quasi — member package with a declared schema
+# (header: name / version / quasi pin / license — → 10 §15)
+[deps]
+std     = "1.2"            # std ships with the toolchain; pinned like any dep
+
+[storage]                  # optional section (→ 10 §15; → 18 §10c)
 Order = { bind = "std.store.Kv", version = 2 }
 ```
+
+Stage-0 host: the store layer lives in `crates/quasi-store` — content-hashed
+facts and schemas, the incremental store (scaffold per → 15 §4; crate role in
+→ 06 §2). Declared schemas and the verdicts recorded against them (§4) are
+persisted there as content-addressed, schema-versioned entries; the store
+schema is plain JSON data by construction (→ 15 §4, §6 guardrail).
 
 ### 1c. Migration as verifiable evolution (extends → 17 §3 to data-at-rest)
 
@@ -216,8 +231,9 @@ rung, named gaps carry prices with an `area` discriminator inside the existing
 Drift surfaces emit the two generic envelope kinds; area granularity comes from
 the `area` discriminator + `entries`, each entry keeping its own `kind` for
 grep-ability. JSON `kind` snake_case / prose kebab-case (L6). *Storage* =
-verdicts recorded per structural hash (→ 06 §2, schema-versioned);
-*invocation* = the flags above (→ 06 §6):
+verdicts recorded per structural hash in `crates/quasi-store`
+(content-addressed, schema-versioned; → 06 §2, → 15 §4); *invocation* = the
+flags above (→ 06 §6):
 
 ```json
 {
@@ -306,7 +322,12 @@ anatomy (→ 11 §12).
   coverage via `--grades` + `quasi debt`, no new coverage flag).
 - **D241** — dataset determinism (seeded generation + snapshot/restore as a
   persistence concern; composes with testing fixtures, simulation replay,
-  → 17 hot-reload).
+  → 17 hot-reload). Phase-0 instance: the committed dogfood fixture
+  (`fixtures/generate.sh` → `fixtures/monorepo/`, ~102k lines / 788 files)
+  regenerates byte-identically — fixed vocabulary tables + integer arithmetic
+  only, no clock, no RNG — and every generated package manifest follows the
+  same `package.quasi` layout (§1b); generated `needs` sets already include
+  `std.store`.
 - **D242** — persistence ladder = cross-cutting column (`DATA1–DATA5`; folds
   into type-system/quality/memory-state axes, no new tiers).
 - **D243** — diagnostic band claim (36xx primary; 15xx–17xx recorded dormant).
@@ -362,6 +383,7 @@ Rule of thumb: "is this data model well-typed, migration-safe, drift-verifiable?
   → 29-governance-audit.md (schema weakening = governance review event)
 - → 03-language-design.md · → 04-verification-system.md §3b ·
   → 06-compiler-architecture.md §2/§3/§6 · → 07-stdlib-ecosystem.md ·
+  → 15-rust-bootstrap.md (stage-0 store crate) ·
   → 17-hot-reload.md (migrate vocabulary) · → 33-structural-evolution.md
   (versioning fold) · → 35-resource-lifecycle.md (stored-resource lifecycle)
 - → 18-consolidation-ledger.md (SSOT)
