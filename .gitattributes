@@ -1,0 +1,40 @@
+# .gitattributes — line-ending normalization + diff/language hints (quasi).
+#
+# Repo-wide policy: text files are stored with LF in the index and checked
+# out with LF on every platform. Git auto-detects binary files, so images
+# and other binaries keep their bytes. Quasi sources/manifests, docs,
+# harness data, and Makefiles are all text; the per-type rules below
+# confirm the baseline and add type-specific hints.
+# File layout conventions: docs/49-naming-conventions.md.
+
+# --- Baseline ----------------------------------------------------------------
+# Auto-detect text vs binary; normalize line endings to LF.
+* text=auto eol=lf
+
+# --- *.quasi: Quasi language files (manifests + sources) ----------------------
+# Covers package.quasi manifests (TOML-ish) and main/lib/mod/topic .quasi
+# sources (Rust-ish). Without a hint, linguist sniffs content and would
+# label these files inconsistently (Rust vs TOML vs YAML); pin the label
+# instead. Quasi is defined by this repo (docs/03, docs/10) and has no
+# upstream grammar yet, so `linguist-detectable` keeps the files visible
+# in language stats until a grammar exists.
+*.quasi text eol=lf
+*.quasi linguist-language=Quasi linguist-detectable
+
+# --- Markdown: docs/, guides/, README, CHANGELOG, ... -------------------------
+# `diff=markdown` selects git's built-in word-level diff driver, so prose
+# and spec edits review as words rather than whole lines.
+*.md text eol=lf
+*.md diff=markdown
+
+# --- JSON: harness results, tool output ---------------------------------------
+# No .json files are committed yet; the rules are in place for generated
+# artifacts (harness/, scripts/out/) and future manifests.
+*.json text eol=lf
+*.json linguist-language=JSON
+
+# --- Makefile: root + nested ---------------------------------------------------
+# The bare pattern matches any file named `Makefile` at any depth. Recipes
+# are tab-indented — keep literal tabs (editors should not expand them to
+# spaces); LF endings keep `make` output deterministic across platforms.
+Makefile text eol=lf
