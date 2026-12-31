@@ -340,9 +340,25 @@ Blood's repo policy, adopted whole:
 > The project chooses between them by weighing the trouble the form causes in
 > the evals against the cost to the compiler.
 
-Quasi's harness operationalizes that policy as a Phase 0 deliverable — synced
-with → 09-open-questions.md D9 and → 08-roadmap.md Phase 0 (one corpus list,
-three notes).
+Quasi operationalizes that policy with a **shipped harness** — synced with
+→ 09-open-questions.md D9/D14 and → 08-roadmap.md Phase 0 (one corpus list,
+three notes):
+
+- `harness/protocol.md` — the operational protocol (SSOT for harness
+  mechanics: task schema, scoring, thresholds, coverage matrix, runner
+  contract). This §5 is the policy surface; the protocol is what `run.sh`
+  enforces.
+- `harness/tasks.tsv` — the canonical 8-task list in machine-readable form
+  (§5.2); `harness/baseline.tsv` — baseline turns per task.
+- `harness/proposals/iter-NN-<slug>.prop` — one candidate syntax form per
+  iteration (§5.5).
+- `harness/run.sh` — the mechanical scorer: computes every decision from the
+  thresholds in §5.4; decisions are never hand-written (§5.5).
+- `harness/results/` — recorded iteration verdicts + `INDEX.md`.
+
+Boundary rule (→ 03-language-design.md): Quasi is strictly compiler/language;
+all orchestration lives in the harness. The harness never edits language
+files; it decides syntax-form candidates and records the decisions.
 
 ### 5.1 Task schema
 
@@ -365,7 +381,18 @@ Every eval task is a data object (stored, versioned with the harness):
 }
 ```
 
+The machine-readable form is `harness/tasks.tsv` — the same fields in TSV
+(`id ⇥ slug ⇥ brief ⇥ start_dialect ⇥ escalation_target ⇥ hypotheses`),
+versioned with the harness; `hypotheses` is a semicolon list over the → 11
+vocabulary used by the coverage matrix (§5.2). `harness/run.sh` scores
+against this list, not the prose table.
+
 ### 5.2 Corpus (the canonical 8 — synced with → 09 D9)
+
+One list, three synced surfaces: this table (policy), `harness/tasks.tsv`
+(machine-readable — what the runner scores), and → 09 D9 (the decision
+record). T5 draws its contract obligations from `corpus/layer-s/NNN-<slug>.quasi`
+when the spec lane's corpus is present; the harness stays runnable without it.
 
 | # | Task | Primary hypotheses exercised |
 |---|---|---|
@@ -406,7 +433,10 @@ kind.
 
 ### 5.3 Scoring definitions
 
-Who counts what — no metric is scored by feel:
+Who counts what — no metric is scored by feel. The harness splits metrics by
+what Phase 0 scores mechanically (→ `harness/protocol.md` §3):
+
+**Scored mechanically per task per iteration:**
 
 - **turns-to-done** — the harness counts *agent turns*, not tokens or model
   calls: one turn = one agent message that either edits a file or runs a CLI
@@ -420,6 +450,9 @@ Who counts what — no metric is scored by feel:
 - **form-consistency** — fraction of generated items matching the canonical
   form, scored from the checker's canonical-form verdicts in the store (not
   by regex on source).
+
+**Telemetry (recorded, not gated in Phase 0):**
+
 - **diagnostic-comprehension rate** — fraction of presented diagnostics where
   the agent's *next* edit addresses the named root cause and re-verification
   of that diagnostic family passes (the harness re-runs the family; no human
@@ -438,22 +471,84 @@ Who counts what — no metric is scored by feel:
 - **token spend** — tokens per successful edit (harness telemetry); feeds the
   cost rows in → 13 §6–7.
 
-### 5.4 Thresholds (reject vs warn-and-normalize vs accept)
+### 5.4 Thresholds (reject vs warn-normalize vs accept)
 
-- **Reject** a candidate form if any blocking acceptance fails, or if
-  turns-to-done or failed-verify worsens ≥ 10% (relative) across ≥ 3 corpus
-  runs.
-- **Warn-and-normalize** if the form is used inconsistently (form-consistency
-  < 90%) but verdicts are unaffected — the formatter normalizes, lint warns.
-- **Accept** if metrics are neutral or better.
-- Bindings: D6's quantitative trigger — auto-discharge rate on the corpus
-  < 60% → revisit Layer S (→ 09 D6); D5's watch metric — ownership-diagnostic
-  comprehension < 70% → consider the Copy-default fallback (→ 09 D5).
-- Results published in the repo (Blood keeps evals private; Quasi publishes
-  the harness + summaries so the community can re-run).
-- Same policy for `AGENTS.md`/`CLAUDE.md` routing: repo policy files send an
-  agent to the matching skill before it writes code (Rattle does this for
-  Rattle + AnTT; Quasi does it for Quasi + spec language).
+Decisions are two-tier and **mechanical** — `harness/run.sh` computes them
+from integer arithmetic; they are never hand-written into proposal files or
+result records (→ `harness/protocol.md` §5).
+
+**Per-task decision** (`base` = baseline turns from `harness/baseline.tsv`):
+
+- **reject** — turns-to-done worsened ≥ 10% relative (`cand·10 ≥ base·11`),
+  or ≥ 1 blocking acceptance gate failed (failed-verify, per verdict kind —
+  `prove` counts only when the task's tier requires it).
+- **warn-normalize** — not rejected, but form-consistency < 90%: the form is
+  used inconsistently yet verdicts are unaffected — the formatter
+  normalizes, lint warns.
+- **accept** — not rejected and form-consistency ≥ 90%: metrics neutral or
+  better.
+
+**Iteration decision** (aggregate over the 8 canonical tasks):
+
+- **REJECT** — ≥ 2 tasks reject (the form systematically hurts agent
+  performance; rework it), or the same slug has been rejected across ≥ 3
+  recorded runs (history visible in `harness/results/INDEX.md`).
+- **WARN-NORMALIZE** — not REJECT and (exactly 1 task rejects, or ≥ 1 task
+  warn-normalizes): ship the form; normalize the weak spots with formatter
+  defaults + lint warnings.
+- **ACCEPT** — all 8 tasks accept: ship the form as canonical.
+
+Bindings: D6's quantitative trigger — corpus auto-discharge rate < 60% forces
+a Layer-S redesign (→ 09 D6); D5's watch metric — ownership-diagnostic
+comprehension < 70% triggers the `@derive(Copy)`-everywhere fallback
+discussion (→ 09 D5). These are corpus-level gates measured by the
+spike/corpus lanes; the harness scores them when their telemetry lands.
+
+Results published in the repo (Blood keeps evals private; Quasi publishes the
+harness + summaries so the community can re-run `harness/run.sh` and audit
+every decision).
+
+Same policy for `AGENTS.md`/`CLAUDE.md` routing: repo policy files send an
+agent to the matching skill before it writes code (Rattle does this for
+Rattle + AnTT; Quasi does it for Quasi + spec language).
+
+### 5.5 The iteration loop (runner contract)
+
+An **iteration** = one candidate syntax form evaluated over the full
+canonical corpus, producing recorded decisions. The loop:
+
+```
+write proposal  →  harness/proposals/iter-NN-<slug>.prop
+                   (ITER / SLUG / FORM / NOTES + one METRIC row per task;
+                   decisions are never written into the file — §5.4)
+run             →  harness/run.sh           (record every planned iteration)
+                   harness/run.sh --check   (validate inputs + print planned
+                                             decisions, write nothing)
+record          →  harness/results/iter-NN-<slug>.md  (per-task + iteration
+                   decisions) and harness/results/INDEX.md (rebuilt each run)
+telemetry       →  harness/.tmp/last-run.jsonl  (local data, gitignored)
+```
+
+- Inputs: `harness/tasks.tsv`, `harness/baseline.tsv`,
+  `harness/proposals/*.prop` (≥ 3 files; unique `ITER` numbers).
+- Exit codes: **0** = every planned iteration ran and was recorded with
+  complete decisions (8/8 per-task + iteration decision); **1** = run
+  completed but a recording is incomplete; **2** = harness/data error
+  (missing or malformed inputs, fewer than 3 planned iterations).
+- Determinism: reruns are byte-stable given the same inputs; set
+  `HARNESS_DATE=YYYY-MM-DD` to pin the recorded run date.
+- Phase 0 mode: the stage-0 compiler is a stub, so metric values are
+  recorded eval inputs (protocol dry-runs against the docs/18 canonical
+  forms), not checker telemetry. The runner is unchanged when real `quasi`
+  verbs land — only the metric source changes.
+
+Phase 0 gate status: **4 recorded iterations** covering all three decision
+kinds (→ `harness/results/INDEX.md`, synced with → 09 D9): named-binding →
+ACCEPT · intend-blocks → WARN-NORMALIZE (T2 form-consistency 87% < 90% →
+formatter/lint normalization) · contract-delta → ACCEPT · dialect-escalation
+→ REJECT (T4/T6 gate failures → rework the count-triggered escalation). The
+≥ 3-iteration requirement is met; the list — not taste — gates future syntax
+changes.
 
 ## 6. The human review surface
 
