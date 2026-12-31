@@ -56,7 +56,7 @@ pub trait Ord {
 
 - `quasi map --outline --kind fn|type|trait|impl|test` — structure of a file.
 - `quasi check --grades` — tier mix of the package.
-- `quasi guide <topic>` — the other 14 cards.
+- `quasi guide <topic>` — the other 15 cards.
 
 ## Common mistakes
 

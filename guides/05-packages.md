@@ -46,7 +46,7 @@ std = "1.0"                // std ships with the toolchain; pinned like any dep
 
 ## Package lifecycle
 
-- `pkg add|remove|update|lock|fetch|why|info|search|publish|yank|deprecate`.
+- `pkg add|remove|update|lock|fetch|why|info|search|publish|refresh|yank|deprecate`.
 - **`pkg publish`:** validates (tier-3 contracts present, signature files
   regenerated, docs gate passes), derives the version from the **contract
   diff**, signs the artifact, uploads to the catalog. CI gate:
