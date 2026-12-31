@@ -38,7 +38,7 @@
 
 set -u
 
-ROOT=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
+ROOT=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd) || exit 2
 
 REPORT="$ROOT/target/quasi/docs-check/report.txt"
 LOG=""
@@ -59,12 +59,20 @@ while [ $# -gt 0 ]; do
     -q|--quiet) QUIET=1; shift ;;
     -h|--help)
       cat <<USAGE
-Usage: scripts/check-docs-as-data.sh [--report PATH] [--log PATH] [-q]
+usage: scripts/check-docs-as-data.sh [options]
 
-Docs-as-data CI gate: guide cards (guides/) + signature data (*.sig files and
-embedded BEGIN/END GENERATED blocks in markdown), validated against the
-package sources. Exit 0 = pass, 1 = drift found.
-Default report: target/quasi/docs-check/report.txt (git-ignored).
+Docs-as-data CI gate: guide cards (guides/) + signature data (*.sig files
+and embedded BEGIN/END GENERATED blocks in markdown), validated against
+the package sources.
+
+Options:
+  --report PATH   machine-readable report (default:
+                  target/quasi/docs-check/report.txt, git-ignored via /target)
+  --log PATH      append a one-line run record to PATH
+  -q, --quiet     stdout shows warnings/failures/summary only
+  -h, --help      show this help
+
+Exit codes: 0 = pass (warnings allowed), 1 = drift found, 2 = usage error.
 USAGE
       exit 0 ;;
     *) echo "unknown option: $1 (try --help)" >&2; exit 2 ;;
@@ -77,9 +85,10 @@ REPORT_TMP=$(mktemp)
 trap 'rm -f "$REPORT_TMP"' EXIT
 
 emit() { # emit LEVEL message — recorded in the report; quiet hides ok-lines on stdout
-  printf '%s %s\n' "[$1]" "$2" >> "$REPORT_TMP"
+  if [ -n "$1" ]; then line="[$1] $2"; else line="$2"; fi
+  printf '%s\n' "$line" >> "$REPORT_TMP"
   if [ "$QUIET" -eq 0 ] || [ "$1" != "ok" ]; then
-    printf '%s %s\n' "[$1]" "$2"
+    printf '%s\n' "$line"
   fi
   return 0
 }

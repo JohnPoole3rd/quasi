@@ -1,5 +1,78 @@
 # scripts/ — repo tooling
 
+Suite conventions: every gate is offline, deterministic, and dependency-free
+beyond coreutils/awk (node only where noted). Gates exit `0` on pass
+(warnings allowed), `1` on errors, `2` on usage errors unless a section says
+otherwise. The three doc gates (`check-format`, `check-links`,
+`check-docs-as-data`) share one flag contract:
+
+| flag | meaning | default report (git-ignored via `/target`) |
+| ---- | ------- | ------------------------------------------ |
+| `--report PATH` | machine-readable report | `target/quasi/<gate>/report.txt` |
+| `--log PATH` | append a one-line UTC-timestamped run record | — |
+| `-q`, `--quiet` | stdout shows warnings/failures/summary only | — |
+| `-h`, `--help` | show usage | — |
+
+Run logs by convention land in `scripts/out/` (git-ignored), e.g.
+`--log scripts/out/link-check.log`. CI wiring: run alongside the cargo
+baseline, e.g. `cargo build && cargo test && sh scripts/check-format.sh &&
+sh scripts/check-links.sh && sh scripts/check-corpus.sh &&
+sh scripts/check-docs-as-data.sh` (or the `make` targets in the root
+Makefile).
+
+## check-format.sh — source-formatting gate
+
+Checks every text file (build output, git internals, and the generated
+`fixtures/monorepo` tree excluded) against `.editorconfig` when present, or
+built-in quasi defaults when absent: line endings, final newline, indent
+style/size, trailing whitespace (markdown allows up to 2 trailing spaces),
+max line length, and valid UTF-8. Rule resolution: built-in base defaults →
+per-family defaults → `.editorconfig` sections in file order (later wins).
+
+Errors fail the gate (`end_of_line`, `indent_style`, `insert_final_newline`,
+`trim_trailing_whitespace`, charset); `indent_size` and `max_line_length` are
+advisory warnings. Pure POSIX sh + awk (gawk) + iconv + coreutils.
+
+```sh
+sh scripts/check-format.sh            # human-readable, exit 0/1/2
+sh scripts/check-format.sh -q         # warnings/failures/summary only
+make fmt-check                        # same gate via the Makefile
+```
+
+## check-links.sh — markdown cross-link gate
+
+Validates every markdown cross-link in `docs/`, `guides/`, and repo-root
+`*.md`: inline/image targets must exist on disk (external schemes skipped,
+`%20` fallback tried), reference-style usages must have `[ref]:`
+definitions in the same file (undefined shortcut refs are warnings), unused
+definitions are warned, and `#fragments` are checked against the target
+file's headings (GitHub-style slugs + explicit HTML anchors). Fence-aware:
+link syntax inside code fences and inline `code` spans is illustrative and
+skipped.
+
+```sh
+sh scripts/check-links.sh             # human-readable, exit 0/1/2
+sh scripts/check-links.sh -q          # warnings/failures/summary only
+```
+
+## check-corpus.sh — Layer-S benchmark corpus gate
+
+Validates `corpus/layer-s/` against the frozen phase-0 conventions
+(docs/08 deliverable 2): `NNN-<slug>.quasi` naming, unique numbering with
+gap warnings (including a numbering start that is not 001), contract
+headers (first non-empty line a `//` comment carrying the NNN, at least one
+`requires`/`ensures` clause), MANIFEST.md consistency (every file referenced,
+every reference resolving, spelled-out slugs matching the filename exactly,
+decidability + discharge verdict keywords on referencing lines — the last
+two warning-level), and the ≥ 30-contract size floor (warning). Console
+output only; exit 0/1/2 as per suite convention.
+
+```sh
+sh scripts/check-corpus.sh                    # default: corpus/layer-s
+sh scripts/check-corpus.sh path/to/corpus     # explicit dir (abs or cwd-relative)
+sh scripts/check-corpus.sh --help
+```
+
 ## check-docs-as-data.sh — docs-as-data CI gate (QUASI7010 family)
 
 Validates the machine-readable halves of the docs against the source of
@@ -66,6 +139,26 @@ Errors fail the gate; warnings are advisory (vocabulary/coverage nudges).
 Base (16): `fn struct enum trait type const axiom service test macro policy
 embed refactor resource schedule env`
 Supporting: `impl layer use plugin tenant boundary model`
+
+## new-package.sh — idempotent package scaffold (generator, not a gate)
+
+Writes the canonical phase-0 package skeleton (`package.quasi` manifest +
+`src/{main,lib,contracts}.quasi` + `src/core/mod.quasi`), per
+`guides/05-packages.md` and docs/10 §15. Deterministic content; existing
+files are kept by default, so re-running is idempotent (`--force`
+overwrites the scaffold-owned stubs). Options: `-C/--root DIR`,
+`-k/--kind lib|bin|workspace`, `-d/--dialect quick|contracted|proved`,
+`-V/--version X.Y.Z`, `-P/--pin VER`, `-L/--license SPDX`, `-f/--force`,
+`-n/--dry-run`, `-h/--help`. Unlike the read-only gates this script writes
+files, so point `--root` at scratch space when experimenting. Bash (not
+POSIX sh) — the only script here that uses bash extensions. Exit `0`
+success · `2` usage/validation error.
+
+```sh
+scripts/new-package.sh my-service                 # scaffold ./my-service
+scripts/new-package.sh -k bin -n demo             # dry run, binary kind
+```
+
 ## check-editors.sh — editor-asset gate (`npm test`)
 
 Validates the `editors/` asset tree against `editors/README.md`: every
