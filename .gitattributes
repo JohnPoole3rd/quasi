@@ -38,3 +38,47 @@
 # are tab-indented — keep literal tabs (editors should not expand them to
 # spaces); LF endings keep `make` output deterministic across platforms.
 Makefile text eol=lf
+
+# --- Shell scripts: scripts/*.sh, fixtures/generate.sh, spikes/*/run.sh --------
+# POSIX sh gates; LF endings keep `sh script.sh` deterministic on every
+# platform. check-format verifies these as text under the same rules.
+*.sh text eol=lf
+
+# --- TOML: Cargo manifests + rust-toolchain.toml -------------------------------
+*.toml text eol=lf
+
+# --- YAML: CI workflows + GitHub issue templates (.github/) --------------------
+*.yml text eol=lf
+*.yaml text eol=lf
+
+# --- Binary: mirror the scripts/check-format.sh skip list -----------------------
+# check-format.sh skips these extensions as binary (extension list plus a
+# NUL-byte guard) and validates only their bytes. The `binary` macro
+# (-diff -merge -text) makes git store raw bytes with no line-ending
+# normalization, so both gates agree on what counts as binary.
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.ico binary
+*.pdf binary
+*.zip binary
+*.gz binary
+*.tgz binary
+*.bz2 binary
+*.xz binary
+*.tar binary
+*.woff binary
+*.woff2 binary
+*.ttf binary
+*.otf binary
+*.eot binary
+*.mp3 binary
+*.mp4 binary
+*.webp binary
+*.bin binary
+*.so binary
+*.o binary
+*.a binary
+*.class binary
+*.pyc binary

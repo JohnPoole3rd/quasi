@@ -31,6 +31,35 @@ trim_trailing_whitespace = false
 [*.{yml,yaml}]
 indent_size = 2
 
-# Tab-indented Makefiles (if added later):
+# JSON manifests + editor assets (editors/*.json, root package.json):
+# 2-space indent — matches the shipped JSON assets (quasi.tmLanguage.json,
+# quasi.language-configuration.json, vscode/package.json) and the
+# check-format built-in default for .json.
+[*.json]
+indent_size = 2
+
+# TOML config (Cargo.toml, rust-toolchain.toml): 2-space indent, matching
+# the check-format built-in default for .toml.
+[*.toml]
+indent_size = 2
+
+# Shell scripts (scripts/*.sh, fixtures/generate.sh, spikes/*/run.sh):
+# 2-space indent — the gate scripts' own style and the check-format
+# built-in default for .sh.
+[*.sh]
+indent_size = 2
+
+# Editor-script assets: vim script (editors/vim/) and elisp
+# (editors/emacs/quasi-mode.el) conventionally indent 2 spaces; the 4-space
+# [*] baseline stays for quasi sources and Rust.
+[*.vim]
+indent_size = 2
+
+[*.el]
+indent_size = 2
+
+# Makefiles (root + any nested): tab-indented recipes; check-format counts
+# one tab as one indent level = 8 columns (its built-in Makefile default).
 [Makefile]
 indent_style = tab
+indent_size = 8
