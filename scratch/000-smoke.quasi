@@ -1,5 +1,0 @@
-// smoke test: F0 shape
-contract page_count
-fn page_count(rows: int) -> int { (rows + 24) / 25 }
-requires { rows > 0 }
-ensures { result * 25 >= rows }
