@@ -18,9 +18,10 @@ sizing, provisioning, quota policy).
 
 ## 1. Language surface — `tenant` + `boundary` support forms
 
-Both are new **slot-pattern support forms** (ledger L3/§10a — join
-`impl`/`layer`/`use`; same skeleton `attributes → keyword → name →
-structure`, no ordinal claim, distinct from the 16 base kinds).
+Both are new **slot-pattern support forms** (ledger L3/§10a — join the
+support-form set `impl`/`layer`/`use` + `plugin` (→ 37-plugin-architecture.md);
+same skeleton `attributes → keyword → name → structure` (→ 10 §2), no ordinal
+claim, distinct from the 16 base kinds (→ 10 §2)).
 
 ### 1.1 `tenant` — persistent named isolation scope
 
@@ -50,12 +51,15 @@ Fixed clause order `intend → provides → partition → requires → ensures`
 | `ensures` | per-tenant guarantee | contracts + totality (→ 04 tier 2/3) |
 
 **Key integration — `provides`:** a tenant binding *is* a `provide` made
-persistent. `needs { Store }` inside acme resolves to `Store.Sqlite`; a
-test's `provide { … }` overrides tenant bindings **for the test scope
-only**. Every binding must satisfy the service's `requires`/`ensures` —
-double-conformance (→ 07 §1) applies per tenant. Resources acquired inside
-a tenant scope release *to that tenant's partition* — `errdefer` cleanup is
-tenant-scoped (→ 03 §4).
+persistent. `needs { Store }` inside acme resolves to `Store.Sqlite` —
+dotted-path service resolution per the phase-0 module model (→ 07 §3), with
+`<Service>.<Impl>` layer naming (→ 03 §7) keeping bindings inside the frozen
+effect vocabulary (→ 03 §3, → 07 §1; SSOT → 44-glossary.md §2). A test's
+`provide { … }` overrides tenant bindings **for the test scope only**. Every
+binding must satisfy the service's `requires`/`ensures` — double-conformance
+(→ 07 §1) applies per tenant. Resources acquired inside a tenant scope
+release *to that tenant's partition* — `errdefer` cleanup is tenant-scoped
+(→ 03 §4).
 
 ### 1.2 `boundary` — contract-carrying seam
 
@@ -114,8 +118,8 @@ obligations are per-tenant-instantiated and content-addressed.
 
 ## 3. Drift & coverage
 
-Drift family per ledger L6. Area word: **`tenant`**. Registered in 06 §6
-(ledger §4), alongside `--intent-drift`.
+Drift family per ledger L6. Area word: **`tenant`**. Registered in 06 §6a
+(drift-family flag registry; ledger §4), alongside `--intent-drift`.
 
 | flag | verb | reports |
 |---|---|---|
@@ -136,13 +140,22 @@ structural hash (→ 06 §2, additive minor bump); invocation via flags. Area
 store kind (ledger §6b): **`tenant_verdict`**. Causal-trace anatomy (→ 11
 §12) for every tenant diagnostic: expected-vs-actual + derivation + fixes.
 
+Phase-0 storage layout (→ 06 §2, §9a): records land in the content-addressed
+verdict store (`quasi-store` crate; `--db DIR` / `$QUASI_DB`, cache at
+`~/.cache/quasi`, prunable + branch-aware via `--store-branch`), keyed by the
+structural hash incl. tenant/boundary declaration hashes + tenant label set;
+every record carries `schema_version` — `tenant_verdict` is an additive kind
+(minor bump, no migration, ledger §6b). The invalidation graph keeps re-proof
+narrow: editing a tenant invalidates only its own + citing leakage
+obligations (§2).
+
 ```json
 {
   "kind": "drift_verdict",
   "area": "tenant",
   "artifact": { "name": "acme", "hash": "tenant-41c9…" },
   "entries": [
-    { "entry": "undeclared_shared", "item": "std.sync.Shared<SessionCache>",
+    { "entry": "undeclared_shared", "item": "Shared<SessionCache>",
       "detail": "crosses acme/globex seam with no boundary record",
       "code": "QUASI9301" }
   ]
@@ -219,7 +232,7 @@ discharges at tier 3), `tenant-totality:acme` (+ `tenant-budget-fit`: per-fn
 ```
 $ quasi check --tenant-drift
 QUASI9301  drift  ad-hoc shared state across a tenant seam
-  std.sync.Shared<SessionCache> crosses acme/globex with no boundary record
+  Shared<SessionCache> crosses acme/globex with no boundary record
   derivation:
     acme.provides   … no binding for SessionCache
     globex.needs    … resolves SessionCache outside the tenant namespace
@@ -258,6 +271,59 @@ tenant_coverage: TI1 100%  TI2 60%  TI3 40%  TI4 10%
 Rule of thumb: Quasi *checks* isolation is declared and verifiable; the
 harness *decides* the tenancy strategy.
 
+## 10. Phase-0 isolation surfaces (stage-0 workspace)
+
+Where the tenant/boundary layer lands in the phase-0 repo (→ 06 §9):
+compiler in Rust `crates/`, orchestration harness-side.
+
+### 10a. Crate boundaries (→ 06 §9a)
+
+| Crate | Isolation responsibility |
+|---|---|
+| `quasi-parse` | `tenant` / `boundary` support forms; fixed clause order `intend → provides → partition → requires → ensures` (§1.1) |
+| `quasi-hir` | tenant-scoped service resolution (`provides`/`needs`), effects + ownership facts with tenant labels (§1.2) |
+| `quasi-mir` | formal semantics: `Tenant<Name, T>` ghost labels, boundary contracts as the proof substrate (§1.2, §2) |
+| `quasi-store` | `tenant_verdict` records, content-addressed by structural hash (§4, §10b) |
+| `quasi-prove` | tenant obligation families, structural-hash identity, auto-discharge (§2) |
+| `quasi-codegen` | runtime representation per dialect: quick tag bytes vs contracted+ ghost labels (§1.2) |
+| `quasi-cli` | `--tenant-delta` / `--tenant-drift`, `quasi debt` `tenant_coverage`, TI column on `--grades` (§3, §5) |
+| `quasi-lsp` | inline tenant/boundary hints + drift decorations |
+
+The store and proof crates stay language-neutral so self-hosting is never
+blocked by the Rust host (→ 06 §9a guardrail, → 15-rust-bootstrap.md).
+
+### 10b. Store package layout
+
+Two "store" surfaces, one vocabulary:
+
+- **Verdict store (compiler side):** `quasi-store` — content-addressed facts
+  keyed by input hash (→ 06 §2). Tenant records: `tenant_verdict` kind
+  (ledger §6b), keyed by structural hash incl. tenant/boundary declaration
+  hashes + tenant label set; `schema_version` on every record; additive
+  minor bump per new kind (no migration); `--db DIR` / `$QUASI_DB`, cache at
+  `~/.cache/quasi` (prunable, branch-aware `--store-branch`); invalidation
+  graph over hashes keeps re-proof narrow (§2).
+- **Store service (language side):** the `Store` examples in §1.1 / §7
+  follow the frozen patterns — `pub service Store` (→ 10 §2),
+  `<Service>.<Impl>` layers (`Store.Sqlite`, `Store.Postgres`; → 03 §7),
+  `std.store.*` access package (→ 07 §1), dotted-path module model
+  (→ 07 §3). Tenant `partition { data: … }` binds these
+  (→ 26-data-persistence.md), and persisted rows carry tenant labels
+  (§2 obligation families).
+
+### 10c. Effect vocabulary (frozen palette)
+
+Tenant examples use only the phase-0 frozen effect vocabulary (→ 03 §3,
+→ 07 §1; SSOT → 44-glossary.md §2): `needs` / `fails` / `provide` clauses;
+OS-level services under `std.sys.*` (`std.sys.Fs`, `std.sys.Clock`, …) with
+named doubles carrying tier-3 conformance contracts (`std.sys.Clock.Fixed`,
+`std.sys.MemFs`, …); sharing kit `Shared<T>` / `Channel<T>` / `Sink<T>`
+(→ 03 §4) is the ad-hoc-shared surface QUASI9301 warns about (§1.3).
+Runtime permissions follow the needs-set-is-the-permission-set rule
+(→ 06 §6a): a tenant's `provides` bindings + `partition` budgets (`@budget`,
+→ 11 §4) bound what each tenant's effects may touch; the harness still
+decides quota policy (§9).
+
 ## See also
 
 → 18-consolidation-ledger.md (SSOT) · → 39-edge-constrained.md (tenant
@@ -265,4 +331,5 @@ harness *decides* the tenancy strategy.
 contracts) · → 41-scheduling-automation.md (schedules fire inside a tenant
 scope; `sched-no-conflict` with `tenant-budget-fit`) · →
 42-concurrency-task-model.md (lifecycle per tenant partition; `@budget(tasks)`)
-· → 03 §3–§5, → 11 §3–§4/§8, → 26-data-persistence.md, → 35-resource-lifecycle.md
+· → 03 §3–§5, → 06 §2/§6a/§9a, → 11 §3–§4/§8, → 26-data-persistence.md,
+→ 35-resource-lifecycle.md
