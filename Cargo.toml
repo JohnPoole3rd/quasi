@@ -18,4 +18,13 @@ members = [
 [workspace.package]
 version = "0.1.0"
 edition = "2021"
+# Phase-0 license vocabulary (README.md, AGENTS.md §6, package.quasi):
+# GPL-3.0-or-later for project code; code *written in* Quasi is unrestricted.
 license = "GPL-3.0-or-later"
+# Phase-0 description vocabulary (README.md, docs/00-overview.md): an
+# AI-agent-optimized language; "correctness as a compile-time fact". Quasi is
+# strictly a compiler/language — orchestration belongs to the coding harness.
+description = "An AI-agent-optimized programming language — correctness as a compile-time fact."
+# TODO(operator): placeholder — no canonical hosting URL exists anywhere in the
+# repo yet; confirm or replace with the real remote.
+repository = "https://github.com/quasi/quasi"
