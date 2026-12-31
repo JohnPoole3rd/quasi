@@ -31,7 +31,7 @@ stance, → 03 §9).
 
 ## 2. Language surface
 
-### 2a. `resource` — new base kind (slot pattern: `attributes → keyword → name → structure`, → 10 §2)
+### 2a. `resource` — new base kind (slot pattern: `attributes → keyword → name → clauses → body`, → 03 §8 / → 10 §2)
 
 **Fold-path recorded (ledger L3, §11):** `resource` can fold into `struct` —
 a resource is a shaped value with a lifecycle; the `quota`/`acquire`/
@@ -47,13 +47,14 @@ pub resource DbSessionPool
         goal:      "bound concurrent DB sessions; every acquire releases on every exit"
         rationale: "agents leak connections under retry loops; a declared quota makes the bound checkable"
         rejects:   "unbounded pool — hides the capacity fact from the checker"
-        anchor:    { live <= capacity }
+        anchor     { live <= capacity }
     }
-    needs  { std.sys.Net }                              // acquire surface (effects vocabulary, → 03 §3)
-    quota  { capacity: 64, ttl: 30min, waiters: 128 }  // declared bound (@budget key grammar, → 11 §4)
+    quota  { capacity: 64, ttl: 30min, waiters: 128 }   // CONCERN zone — declared bound (@budget key grammar, → 11 §4)
+    needs  { std.sys.Net }                              // EFFECT zone — acquire surface (effects vocabulary, → 03 §3)
+    fails  { std.sys.IoError }                          // EFFECT zone — acquire error set (effects vocabulary, → 03 §3)
 {
-    acquire: std.sys.Net.connect(host: db)              // acquisition — service call; linear transfer into scope
-    release: defer std.sys.Net.close(mut session)       // cleanup guarantee — defer runs on EVERY exit path (→ 10 §8)
+    acquire: session = std.sys.Net.connect(host: db)    // acquisition — service call; ownership transfer into scope (→ 03 §4)
+    release: defer std.sys.Net.close(mut session)       // cleanup guarantee — defer runs on EVERY exit path (→ 03 §4; → 10 §8)
 }
 ```
 
@@ -62,9 +63,15 @@ a subsystem:
 
 | Phase | Composes with | New syntax? |
 |---|---|---|
-| **acquire** | effects vocabulary (`needs` names the service) + linear ownership (transfer into scope) | `acquire:` slot on the kind |
-| **use** | the landed ownership algebra itself — ordinary scoped linear use | none — it *is* → 03 §4 |
-| **release** | landed `defer`/`errdefer` protocol (reverse order, every exit path incl. cancellation/panic) | `release:` slot naming the handler |
+| **acquire** | effects vocabulary (`needs` names the service, `fails` names its error set) + ownership algebra — a `let`-style binding **transfers ownership** into scope, one named owner (→ 03 §4 default) | `acquire:` slot on the kind |
+| **use** | the landed ownership algebra — **linear by default**: owned by exactly one scope at a time; borrow/transfer per call-site mode (`f(x)` / `f(mut x)` / `f(move x)`) | none — it *is* → 03 §4 |
+| **release** | landed `defer`/`errdefer` cleanup protocol — reverse registration order on **every** exit path: normal, `?`-fail, cancellation, panic-after-defer | `release:` slot naming the handler |
+
+Effect annotations on a `resource` kind use the frozen effects vocabulary
+verbatim: `needs`/`fails` name the acquire surface and its error set; test
+scopes swap in first-party service doubles via `provide { ... }` (compile-time
+resolution, → 03 §3), so acquire/release/quota obligations hold against
+deterministic doubles as well as live services.
 
 ### 2c. `quota` — declared bound clause (two forms)
 
@@ -73,6 +80,9 @@ a subsystem:
   full declaration — the cheap on-ramp, mirroring how `@budget` is an
   attribute (→ 10 §12). An item with `@quota` but no `resource` kind is a
   **bounded-but-undeclared-lifecycle** resource (legal, lower ladder rung).
+- **Zone placement (L4):** `quota` is a CONCERN-zone clause (declared bound =
+  operational how) — on a kind it precedes the EFFECT zone's `needs`/`fails`
+  (→ 18 L4; worked example §2b).
 
 Quota keys reuse the `@budget` upper-bound grammar (size/duration literals,
 → 10 §3), extended with resource keys:
@@ -93,11 +103,19 @@ subgraph, cited quota text, declaration hashes, solver/toolchain version +
 config) — obligation IDs are `ob-<family>-…` (ledger §5 naming rule). Heavy
 proofs dispatch to the async track (→ 04 §3b step 6).
 
+Obligation statements are **Layer S** propositions — first-order + equality +
+user-defined predicates, with quantifiers and induction over declared
+datatypes (frozen minimal grammar → 04 §3a). Lifecycle invariants are
+naturally quantified ("for every acquire, some release handler covers it"),
+so they land in the fragments the corpus measures: decidable shapes
+auto-discharge via the SMT mapping (Z3-style), the rest print as open goals
+per the per-fragment decidability rule (→ 04 §3a/§3b).
+
 | Family (ledger §5) | What it proves | Dependency set (hash keys on) | Composes with |
 |---|---|---|---|
-| `resource-acquire` | every acquire is declared, quota'd, and effect-consistent (∃ a release handler covering this acquire) | acquire site + release handler + MIR subgraph | ownership algebra (→ 03 §4); `@derive(Drop)` |
+| `resource-acquire` | every acquire is declared, quota'd, and effect-consistent (∃ a release handler covering this acquire) | acquire site + release handler + MIR subgraph | ownership algebra + `Drop` opt-in (custom cleanup; → 03 §4) |
 | `resource-release` | every acquired instance is released on **every** exit path — normal, `?`-fail, cancellation, panic-after-defer; every phase reachable & complete | exit-path enumeration + release handlers + phase-reachability graph | abort-after-defer model (→ 03 §4); totality (→ 04 tier 2); cancellation ownership (→ 03 §4/→ 10 §9) |
-| `quota-fit` | usage stays within declared bounds | quota declaration + usage expression + dep set | `@budget` check/measure duality (→ 11 §4) |
+| `quota-fit` | usage stays within declared bounds — Layer S predicates over usage (quantified bound checks auto-discharge where the fragment is decidable) | quota declaration + usage expression + dep set | `@budget` check/measure duality (→ 11 §4) |
 
 Auto-discharge pass discharges the obvious cases (a `defer` immediately after
 the acquire); open goals print with known facts (the acquire's service, the
@@ -171,7 +189,7 @@ ladder axis. Reporting shape (L5):
 | **RES2** | acquire/release paired | every acquire has a declared release handler (`resource-acquire` discharged) | 1–2 |
 | **RES3** | cleanup-complete | every exit path releases, incl. cancellation/panic (`resource-release` discharged) | 2+ |
 | **RES4** | quota-fit | usage provably within declared bounds; check + measure duality (`quota-fit` discharged) | 3+ |
-| **RES5** | lifecycle-proved | ghost invariant carries lifecycle state (`ghost live: { live <= capacity }`); quota saturation model-checked (`model "pool never exceeds capacity"`, → 10 §13); `measure` runs under deterministic doubles | 4–5 |
+| **RES5** | lifecycle-proved | ghost invariant carries lifecycle state as a Layer S user predicate (`ghost live: { live <= capacity }`, frozen predicate library → 04 §3a); quota saturation model-checked (`model "pool never exceeds capacity"`, → 10 §13); `measure` runs under first-party deterministic doubles via `provide` (→ 03 §3) | 4–5 |
 
 ## 7. Diagnostic bands (ledger §3b)
 
@@ -226,7 +244,7 @@ Composes with: → 42-concurrency-task-model.md (`waiters` quota vs task caps),
 
 - → 18-consolidation-ledger.md (L1–L7, §2b D302–D307, §3b bands, §4a flags, §5 obligations, §6b verdicts, §7 rungs)
 - → 03-language-design.md §4 (ownership algebra, defer/cleanup protocol)
-- → 04-verification-system.md §3b (obligation pipeline)
+- → 04-verification-system.md §3a (frozen Layer S grammar: quantifiers, datatype induction, predicate library, SMT mapping), §3b (obligation pipeline)
 - → 06-compiler-architecture.md §2/§3/§6 (store, invalidation graph, CLI registry)
 - → 10-pseudocode.md §2 (slot pattern), §8 (defer protocol), §12 (`@budget`)
 - → 11-new-ideas.md §4 (`@budget`), §8 (debt machinery)
