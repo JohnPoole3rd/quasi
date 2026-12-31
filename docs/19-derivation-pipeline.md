@@ -8,7 +8,10 @@ regeneration that would weaken a contract is a *review event*, never a silent sw
 Quasi already owns the *mechanisms* (`@derive` usage → 03 §7, the fixed derive
 table → 10 §10, the slot pattern → 10 §2); this note adds the **unifying named
 layer** — declare → generate → verify → keep-in-sync — that makes derivation
-checkable, cacheable, and drift-verifiable.
+checkable, cacheable, and drift-verifiable. In the stage-0 host the four stages
+land in the crate pipeline — `quasi-parse` → `quasi-hir` → `quasi-mir` →
+`quasi-codegen`, with `quasi-prove` + `quasi-store` as the verify and
+keep-in-sync engines (§10; → 06 §9a, → 15 §3–4).
 
 Ledger ground: → 18-consolidation-ledger.md — L1 (generic verdict envelope),
 L3 (16 base kinds; `derive` is a support form, not a kind), L4 (zoned clause
@@ -142,7 +145,12 @@ Obligation IDs are `ob-derive-…` (ledger §5 naming rule). Heavy proofs dispat
 to the async track (→ 04 §3b step 6). **The invalidation graph (→ 06 §3) gains a
 derive node**: an edit to `Row` re-derives only `Row`'s derivations, not the
 package (the incremental thesis, < 1 s); a family version bump re-keys verdicts
-exactly like a solver upgrade re-proves (→ 04 §3b step 5).
+exactly like a solver upgrade re-proves (→ 04 §3b step 5). The phase-0 spike
+measured this exact machinery — obligation identity = structural hash of
+statement + dependency set + solver config; after a single contract edit,
+**56 ms** re-prove with 31 of 33 verdicts cached and **97.0%** auto-discharge
+(`spikes/reproof/README.md`; gates → 08) — so the derivation hash rides a
+*measured* incremental mechanism, not an assumed one.
 
 ## 4. Drift & coverage (ledger L2, §4)
 
@@ -166,8 +174,9 @@ exactly like a solver upgrade re-proves (→ 04 §3b step 5).
 
 Regeneration is **a pipeline stage inside `check`/`build`, not a separate verb**
 — like obligation generation, automatic and incremental; it writes to the
-*store*, not source files (respects 05 §3 "never edit files"); `emit: source` is
-the opt-in for teams wanting checked-in generated code. Coverage rides the debt
+*store* (`quasi-store` — content-addressed verdicts, → 06 §2), not source files
+(respects 05 §3 "never edit files"); `emit: source` is the opt-in for teams
+wanting checked-in generated code. Coverage rides the debt
 machinery (L2 — no dedicated coverage flag): **derivation-debt** = weighted
 fraction of derived surface with unproven `derive-*` obligations, folded into the
 verification-debt score (→ 11 §8); weights inherit from kind (fn ×2, service ×3);
@@ -179,7 +188,9 @@ trend via store verdicts; `--next` proposes the cheapest derivation close ("add
 Generic envelope (L1): `delta_verdict` / `drift_verdict`, payload `{ area,
 artifact, entries }` — `area: "derivation"`; per-artifact granularity via
 `entry.kind`, so one parser reads every area. Store verdict kind (ledger §6b):
-**`derive_verdict`** — keyed by derivation hash; records source symbol +
+**`derive_verdict`** — written by the pipeline to the content-addressed store
+(`quasi-store`; `~/.cache/quasi`, → 06 §2), queryable with `--json` like every
+other verdict kind; keyed by derivation hash; records source symbol +
 structural hash, family `name@version` + config hash, generated surface (symbols
 + hashes), obligation IDs discharged/open, output hash (determinism audit),
 drift state + emit mode:
@@ -282,10 +293,51 @@ Rule of thumb: the compiler answers *"is this generated code correct,
 contract-satisfying, and in sync?"*; the harness answers *"what should the agent
 do about it?"*.
 
+## 10. Phase-0 crate mapping — where the layer lands
+
+The stage-0 host is a cargo workspace of **eight crates — one per pipeline
+stage** (→ 06 §9a, → 15 §3–4). The derivation layer adds **no new crates**: it
+is a pipeline stage that fills the existing boundaries, so the declare →
+generate → verify → keep-in-sync lifecycle maps onto the scaffold crates as
+follows (all eight are stage-0 scaffolds today — §2–§6 define what gets wired
+into each seam):
+
+| Lifecycle stage | Stage-0 crate | What lands there |
+|---|---|---|
+| **declare** | `quasi-parse` | `derive FamilyName { … }` parses as a slot-pattern support form (§2a); generated slots are ordinary items (§2d) |
+| | `quasi-hir` | Family names resolve against the derivation registry; `requires` delivery + config normalization (§2c) — resolved names, effects, ownership facts (→ 06 §9a) |
+| **generate** | `quasi-codegen` | Generated slots emitted as first-class items; `emit: store\|source` (§4); backend targets per 06 §4 (native / wasm / gpu) |
+| **verify** | `quasi-mir` | `derive-contract` / `derive-composition` obligations generated over the MIR subgraph — structural-hash identity (§3; MIR is the contract/proof substrate, 06 §1) |
+| | `quasi-prove` | Z3 auto-discharge of derive obligations; proof-object IR; open-goal printing (`quasi prove --goals`, 06 §3) |
+| **keep-in-sync** | `quasi-store` | `derive_verdict` records keyed by derivation hash; drift states fresh/stale/regressed/orphaned; the derive node in the invalidation graph (§4–§5; → 06 §2–3) |
+| | `quasi-cli` | Regeneration as a `check`/`build` pipeline stage (§4); `--derive-delta` / `--derive-drift` / `--derive` / `--derives` in the verb registry (→ 06 §6) |
+| **inspect** (cross-cutting) | `quasi-cli` + `quasi-lsp` | `quasi show` / `quasi map --derived` and editor services address derived slots as `<SourceItem>.<slot>` (§2d) — provenance is store-recorded, never source syntax |
+
+Two phase-0 facts keep the mapping honest:
+
+- **Scaffolds, not implementations.** Every crate is a stage-0 scaffold today
+  (→ 15 §3; e.g. `quasi-parse` ships a `scaffold()` stub). The derivation layer
+  is the *design layer* those scaffolds fill — the crate boundaries already
+  anticipate it, so wiring `derive` in touches no existing seam.
+- **Host-independent by construction.** The store schema and proof IR are plain
+  serde/JSON data (→ 15 §4, §6 guardrail), so `derive_verdict` — a
+  JSON-documented, `schema_version`-carrying record (§5) — stays portable
+  across the self-hosting stages; the porting order (→ 15 §4 P2-8) makes store
+  and parse data-first, so derivation verdicts round-trip before behavior ports.
+
+The incremental thesis is measured, not assumed: the phase-0 reproof spike
+(`spikes/reproof/`) verifies the same obligation-identity machinery —
+structural hash of statement + dependency set + solver config, cache-hit
+re-prove after a single edit — at **97.0% auto-discharge** (32/33 obligations,
+≥ 60% gate) and **56 ms re-prove** (< 1 s gate; `spikes/reproof/README.md`,
+gates → 08). Derivation hashes re-key verdicts exactly like that machinery
+re-proves (§3), so the < 1 s re-derivation budget inherits a proven mechanism.
+
 ## See also
 
 - → 18-consolidation-ledger.md (L1/L3/L4/L5/L6; D179–D185; §3b 34xx; §4b `--derive`/`--derives`; §6b `derive_verdict`)
-- → 04-verification-system.md §3b (obligation pipeline), → 06-compiler-architecture.md §2/§3/§6 (store, invalidation, CLI registry)
-- → 10-pseudocode.md §10 (metaprogramming — derive table becomes declaration examples), → 03-language-design.md §7
+- → 04-verification-system.md §3b (obligation pipeline), → 06-compiler-architecture.md §2/§3/§6/§9a (store, invalidation, CLI registry, phase-0 crate pipeline)
+- → 15-rust-bootstrap.md §3–4 (stage-0 host; crate pipeline + porting order), → 10-pseudocode.md §10 (metaprogramming — derive table becomes declaration examples), → 03-language-design.md §7
 - → 22-macro-system.md (macro-vs-derive-vs-template triad), → 17-hot-reload.md (swap-ready gate composition)
 - → 11-new-ideas.md §8 (debt machinery), → 12-glossary.md (derivation, family, drift state)
+- `spikes/reproof/README.md` — measured incremental-reproof gates (97.0% auto-discharge, 56 ms re-prove) backing the < 1 s derivation thesis
