@@ -1,0 +1,6 @@
+// 019 — head law with symbolic elements.
+pub fn head_cons(x: Int, rest: List) -> Int
+    ensures { head(cons(x, rest)) == x }
+{
+    head(cons(x, rest))
+}

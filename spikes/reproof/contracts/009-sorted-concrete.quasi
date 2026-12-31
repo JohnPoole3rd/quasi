@@ -1,0 +1,6 @@
+// 009 — sorted predicate on a concrete ascending list.
+pub fn sorted_ages() -> Bool
+    ensures { sorted(cons(1, cons(2, cons(3, nil)))) == true }
+{
+    sorted(cons(1, cons(2, cons(3, nil))))
+}

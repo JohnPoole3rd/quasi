@@ -1,0 +1,6 @@
+// 012 — quantifier: a page-size witness exists for a 100-row budget.
+pub fn page_witness() -> Bool
+    ensures { exists p: Int. p * 25 >= 25 and p <= 100 }
+{
+    true
+}

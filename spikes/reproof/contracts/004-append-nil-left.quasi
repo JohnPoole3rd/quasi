@@ -1,0 +1,6 @@
+// 004 — predicate library law: nil is a left identity for append.
+pub fn append_nil_left(items: List) -> List
+    ensures { append(nil, items) == items }
+{
+    append(nil, items)
+}

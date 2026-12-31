@@ -1,0 +1,6 @@
+// 011 — quantifier: every cons step grows length by exactly one.
+pub fn list_len_bound(items: List) -> Bool
+    ensures { forall n: Int. length(cons(n, items)) == length(items) + 1 }
+{
+    true
+}

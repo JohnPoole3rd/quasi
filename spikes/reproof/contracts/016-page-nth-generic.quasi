@@ -1,0 +1,7 @@
+// 016 — generic nth with index bounds (operator.index obligation).
+pub fn page_nth(items: List, i: Int) -> Int
+    requires { 0 <= i, i < length(items) }
+    ensures  { mem(result, items) }
+{
+    nth(items, i)
+}

@@ -1,0 +1,7 @@
+// 018 — take edge cases: empty list, zero count.
+pub fn take_nil() -> List
+    ensures { take(nil, 5) == nil }
+    ensures { length(take(cons(7, nil), 0)) == 0 }
+{
+    take(nil, 5)
+}

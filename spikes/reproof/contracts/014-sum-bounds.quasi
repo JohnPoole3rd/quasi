@@ -1,0 +1,8 @@
+// 014 — linear arithmetic bounds.
+pub fn sum_bounds(a: u64, b: u64) -> u64
+    requires { a >= 0, b >= 0 }
+    ensures  { result >= 0 }
+    ensures  { result >= a }
+{
+    a + b
+}

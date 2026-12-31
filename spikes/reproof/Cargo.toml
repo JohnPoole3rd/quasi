@@ -1,0 +1,12 @@
+[package]
+name = "quasi-reproof-spike"
+version = "0.1.0"
+edition = "2021"
+license = "GPL-3.0-or-later"
+description = "Phase 0 incremental-reproof spike: ~20 Layer-S contracts, Z3 auto-discharge, <1 s re-prove gate (docs/04 §3b, docs/09 D7)."
+
+# Standalone workspace: the spike is self-contained and does not join the
+# root cargo workspace (docs/15-rust-bootstrap.md stage-0 host).
+[workspace]
+
+[dependencies]

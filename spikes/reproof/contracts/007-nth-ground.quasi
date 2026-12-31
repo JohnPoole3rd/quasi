@@ -1,0 +1,7 @@
+// 007 — nth on a concrete list (operator.index obligation).
+pub fn nth_ground() -> Int
+    ensures { nth(cons(10, cons(20, nil)), 1) == 20 }
+    ensures { mem(nth(cons(10, cons(20, nil)), 1), cons(10, cons(20, nil))) == true }
+{
+    nth(cons(10, cons(20, nil)), 1)
+}

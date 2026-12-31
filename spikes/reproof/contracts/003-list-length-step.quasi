@@ -1,0 +1,6 @@
+// 003 — datatype: each cons adds exactly one to length.
+pub fn list_length_step(items: List) -> Int
+    ensures { length(cons(1, cons(2, items))) == length(items) + 2 }
+{
+    length(cons(1, cons(2, items)))
+}

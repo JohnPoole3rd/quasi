@@ -1,0 +1,7 @@
+// 002 — page index stays within the window.
+pub fn page_index(page: u64) -> u64
+    requires { 0 <= page, page < 100 }
+    ensures  { 0 <= result, result < 100 }
+{
+    page
+}

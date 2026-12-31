@@ -1,0 +1,7 @@
+// 006 — take returns a prefix of the requested length.
+pub fn take_prefix() -> List
+    ensures { result == take(cons(1, cons(2, cons(3, nil))), 2) }
+    ensures { length(result) == 2 }
+{
+    take(cons(1, cons(2, cons(3, nil))), 2)
+}
