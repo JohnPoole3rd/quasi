@@ -1,0 +1,9 @@
+// F5 — induction-shaped contract: the law must hold at every depth.
+// Closes via the auto-generated structural induction principle
+// (checker-internal, docs/04 §3a-ii); the solver-alone path is the
+// manual track (docs/04 §3a-iv F5).
+enum Nat: Zero | Succ(n: Nat)
+fn nadd(a: Nat, b: Nat) -> Nat { match a { .Zero => b, .Succ { n } => .Succ(nadd(n, b)) } }
+contract nadd
+requires { true }
+ensures { forall n: Nat . nadd(n, .Zero) == n }

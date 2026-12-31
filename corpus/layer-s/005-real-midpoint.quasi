@@ -1,0 +1,5 @@
+// F0 — LRA: the midpoint of two reals lies between them.
+fn midpoint(a: real, b: real) -> real { (a + b) * 0.5 }
+contract midpoint
+requires { a <= b }
+ensures { a <= result && result <= b && result * 2 == a + b }

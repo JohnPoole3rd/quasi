@@ -1,0 +1,5 @@
+// F1 — Seq update + membership: the updated element is a member of the result.
+fn bump_head(xs: Vec<int>) -> Vec<int> { xs.set(0, xs[0] + 1) }
+contract bump_head
+requires { NonEmpty(xs) }
+ensures { (xs[0] + 1) in result }

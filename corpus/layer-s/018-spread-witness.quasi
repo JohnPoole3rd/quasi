@@ -1,0 +1,7 @@
+// F6 — exists-forall alternation across a mixed domain: a spanning
+// upper bound exists for the window (manual track expected,
+// docs/04 §3a-iv F6).
+fn spread(lo: int, hi: int) -> int { hi - lo }
+contract spread
+requires { lo <= hi }
+ensures { result >= 0 && exists m: int . m >= result && forall x: int | x in lo..=hi . x <= m }

@@ -1,0 +1,5 @@
+// F2 — exists-prefix: the returned element is drawn from the vector.
+fn first(xs: Vec<int>) -> int { xs[0] }
+contract first
+requires { NonEmpty(xs) }
+ensures { exists i: int | 0 <= i && i < xs.len() . result == xs[i] }

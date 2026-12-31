@@ -1,0 +1,7 @@
+// F1 — user predicate + first-class axiom: positivity closes under add.
+pred Positive(n: int)
+axiom pos_add: forall a: int . forall b: int | Positive(a) && Positive(b) . Positive(a + b)
+fn add_pos(a: int, b: int) -> int { a + b }
+contract add_pos
+requires { Positive(a) && Positive(b) }
+ensures { Positive(result) }

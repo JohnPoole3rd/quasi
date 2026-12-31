@@ -1,0 +1,5 @@
+(declare-const xs (Seq Int))
+(assert (> (seq.len xs) 1))
+(assert (not (= (seq.nth (seq.++ (seq.unit 5) (seq.extract xs 1 (seq.len xs))) 0) 5)))
+(check-sat)
+(get-model)

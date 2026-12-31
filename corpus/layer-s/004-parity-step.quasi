@@ -1,0 +1,5 @@
+// F0 — mod: an even step preserves parity.
+fn even_step(n: int) -> int { n + 2 }
+contract even_step
+requires { n >= 0 }
+ensures { result % 2 == n % 2 }

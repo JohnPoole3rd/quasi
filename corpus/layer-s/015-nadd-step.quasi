@@ -1,0 +1,7 @@
+// F5 — structural recursion: nadd unfolds exactly one Succ step.
+enum Nat: Zero | Succ(n: Nat)
+fn nadd(a: Nat, b: Nat) -> Nat { match a { .Zero => b, .Succ { n } => .Succ(nadd(n, b)) } }
+decl k: Nat
+contract nadd
+requires { true }
+ensures { nadd(.Succ { n: k }, .Zero) == .Succ(nadd(k, .Zero)) }

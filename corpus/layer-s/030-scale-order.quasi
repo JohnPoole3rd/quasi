@@ -1,0 +1,5 @@
+// F0 — LRA: scaling a non-negative base by a factor >= 1 grows it.
+fn scale(x: real, k: real) -> real { x * k }
+contract scale
+requires { x >= 0.0 && k >= 1.0 }
+ensures { result >= x }

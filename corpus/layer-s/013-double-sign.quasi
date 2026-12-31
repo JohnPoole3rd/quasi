@@ -1,0 +1,5 @@
+// F4 — unbounded forall over Int, linear body: doubling preserves sign.
+fn double(x: int) -> int { x * 2 }
+contract double
+requires { true }
+ensures { forall a: int | a >= 0 . double(a) >= 0 && forall b: int | b <= 0 . double(b) <= 0 }
