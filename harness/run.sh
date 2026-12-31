@@ -101,7 +101,13 @@ parse_proposal() {
         m_turns=${rest%%"$TAB"*}
         rest=${rest#*"$TAB"}
         m_form=${rest%%"$TAB"*}
-        rest=${rest#*"$TAB"}
+        case "$rest" in
+          *"$TAB"*) rest=${rest#*"$TAB"} ;;
+          *)
+            err "$prop_file: METRIC line must have 5 fields (METRIC<TAB>id<TAB>turns<TAB>form_pct<TAB>gate_failures): $line"
+            return 1
+            ;;
+        esac
         m_fails=$rest
         [ -n "$m_id" ] || { err "$prop_file: METRIC line missing task id: $line"; return 1; }
         case "$prop_seen_m" in
