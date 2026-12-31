@@ -4,6 +4,8 @@
 // record why each command exists (docs/10 §2, §11).
 #![dialect(contracted)]
 
+use notes
+
 /// Where the report command writes (gitignored local data).
 pub const REPORT_FILE : str = "local/report.txt"
 
@@ -26,7 +28,7 @@ pub fn run(store: Notes) -> void
 @derive(cli.Command)
 pub fn add(store: Notes, id: u64, title: str) -> void
     needs { std.sys.Fs }
-    fails { NotesError }
+    fails { NotesError, std.sys.IoError }
 {
     store.add(new_note(id: id, title: title))?
 }
@@ -35,7 +37,7 @@ pub fn add(store: Notes, id: u64, title: str) -> void
 @derive(cli.Command)
 pub fn list(store: Notes) -> void
     needs { std.sys.Stdio }
-    fails { NotesError }
+    fails { NotesError, std.sys.IoError }
 {
     for note in store.list()? {
         std.sys.Stdio.println("${note.id}. ${note.title} — ${status_line(note.status)}")
@@ -46,7 +48,7 @@ pub fn list(store: Notes) -> void
 @derive(cli.Command)
 pub fn complete(store: Notes, id: u64) -> void
     needs { std.sys.Fs }
-    fails { NotesError }
+    fails { NotesError, std.sys.IoError }
 {
     store.complete(id: id)?
 }

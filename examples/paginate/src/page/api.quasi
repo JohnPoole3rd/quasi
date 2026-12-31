@@ -30,7 +30,7 @@ layer PageApi.Live: PageApi {
         needs { std.sys.Fs }
         fails { NotFound, std.sys.IoError }
     {
-        let rows = std.sys.Fs.read_json<Vec<Row>>("rows.json")?
+        let rows = std.sys.Fs.read_json<Vec<Row>>("local/rows.json")?
         paginate(rows, PageQuery { page: index, per_page: per_page })
     }
 }
@@ -69,7 +69,7 @@ pub fn sample_rows() -> Vec<Row> {
 /// (docs/10 §16).
 test "GET /pages/2 serves the right window" {
     provide { std.sys.MemFs } {
-        std.sys.Fs.write_json("rows.json", sample_rows())?
+        std.sys.Fs.write_json("local/rows.json", sample_rows())?
         let app = PageApi.Http.App                    // router + client, no socket
         let resp = http.Call.Loopback(app, PageApi.page(index: 2, per_page: 25))?
         let page = resp.json<Page>()?

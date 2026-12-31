@@ -3,6 +3,8 @@
 // swap the whole envelope with `provide` (docs/10 §4).
 #![dialect(contracted)]
 
+use notes
+
 /// Where the file-backed layer persists (gitignored local data).
 pub const NOTES_FILE : str = "local/notes.json"
 
