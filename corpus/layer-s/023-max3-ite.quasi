@@ -1,0 +1,8 @@
+// F0 — nested ite: three-way maximum dominates and is drawn from the inputs.
+fn max3(a: int, b: int, c: int) -> int {
+  if a >= b then (if a >= c then a else c) else (if b >= c then b else c)
+}
+contract max3
+requires { true }
+ensures { result >= a && result >= b && result >= c
+          && (result == a || result == b || result == c) }

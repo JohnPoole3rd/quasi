@@ -1,5 +1,27 @@
 # Quasi: Language Design (the fusion)
 
+> **Spec v0 — FROZEN (Phase 0, 2026-12-30).** This note *is* the language
+> spec v0. The five v0 pillars and where each lives:
+>
+> | Pillar | Section | Frozen content |
+> |---|---|---|
+> | types | §2 | primitives, refinements, structs/enums, traits+laws, generics |
+> | effects | §3 | `needs`/`fails`/`provide`, services with contracts, totality interplay |
+> | ownership | §4 | linear-by-default algebra, call-site modes, cleanup protocol |
+> | contracts | §5 | `requires`/`ensures`, operator obligations, auto-discharge, review events |
+> | dialects | §9 | `quick` / `contracted` / `proved`, per-function upgrade |
+>
+> The **Layer S spec language** (the grammar contracts are written in) is
+> frozen in → 04 §3a; its 30-contract benchmark corpus ships at
+> `corpus/layer-s/` with a `MANIFEST.md` of per-fragment decidability and
+> measured auto-discharge verdicts. v0 covers tiers 1–3 in depth; Layer D
+> depth (tier 5) and the proof-object IR (P1-2, → 16) are deferred to
+> Phase 1+ and do not block the Phase 0 gate.
+>
+> **One spelling ships:** collection length and membership use the method
+> form `xs.len()` / `x in xs` (not `length xs`); the formatter preserves the
+> form as written. (Drift reconciliation per P1-1, → 16-critique-fixes.md.)
+
 Goal: one language where **Blood's loop speed** and **Rattle's proof depth**
 coexist, and an agent can climb the verification ladder one function at a time.
 

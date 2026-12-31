@@ -1,0 +1,6 @@
+// F1 — datatype match without recursion: area dispatches on shape.
+enum Shape: Circle(r: real) | Rect(w: real, h: real)
+fn area(s: Shape) -> real { match s { .Circle { r } => 3.0 * r * r, .Rect { w, h } => w * h } }
+contract area
+requires { true }
+ensures { area(.Circle { r: 2.0 }) == 12.0 && area(.Rect { w: 3.0, h: 4.0 }) == 12.0 }

@@ -73,6 +73,134 @@ Rationale: Rattle shows dependently typed proofs scale to real artifacts
 auto-answer. Layer S gives the fast answer; Layer D is opt-in depth. A single
 tactic language (`grind`-style auto + `elim`/case splits) serves both.
 
+#### 3a-i. Frozen minimal Layer S grammar (v0)
+
+Contracts, axioms, and spec declarations are propositions in the grammar
+below. It is deliberately small: one proposition grammar, terms and
+propositions unified (the checker sorts by type), and sugar with named
+desugarings so the formatter can normalize without new syntax.
+
+```
+prop    ::= imp
+imp     ::= or { impop or }                     // impop: "=>" | "<=>"
+or      ::= and { "||" and }
+and     ::= rel { "&&" rel }
+rel     ::= arith [ cmpop arith ]               // bare terms are Bool props
+cmpop   ::= "==" | "!=" | "<" | "<=" | ">" | ">="
+arith   ::= unary { addop unary }               // addop: "+" | "-"
+unary   ::= "!" prop | "-" arith | mul
+mul     ::= postfix { ("*" | "/" | "%") postfix }
+postfix ::= primary { suffix }
+suffix  ::= "." name [ "(" args ")" ]           // field access / method (len)
+          | "[" arith "]"                       // indexing (Seq/Array theory)
+primary ::= quant | ite | variant | atom
+quant   ::= ("forall" | "exists") binder [ "|" prop ] "." prop
+binder  ::= name ":" type                       // type: base, datatype, Vec<T>,
+          //                            or "T -> T" (predicate variable, → F6)
+ite     ::= "if" prop "then" prop "else" prop
+variant ::= "." name [ "{" field [ ":" term ] { "," ... } "}" ]
+atom    ::= INT | BOOL | name | name "(" args ")" | "(" prop ")"
+          | arith "in" range
+range   ::= arith (".." | "..=") arith
+args    ::= [ term { "," term } ]
+```
+
+Frozen readings and desugarings (the checker lowers these before SMT):
+
+- **`result`** is the postcondition variable inside `ensures`; `self` inside
+  methods; parameters and `self` are the precondition variables inside
+  `requires`.
+- **Free spec variables are implicitly universally quantified** — in axioms
+  and in contract propositions alike (`pub axiom f_eq_g : f(x) == g(x)`
+  quantifies `x`). Explicit `forall`/`exists` binders shadow this.
+- **Sugar:** `a => b` ≡ `!a || b`; `a <=> b` ≡ Boolean equality of props;
+  `x in lo..hi` ≡ `lo <= x && x <= hi`; `x in lo..=hi` ≡ `lo <= x && x <= hi`
+  (inclusive); `x in xs` ≡ collection membership (→ 3a-iii).
+- **Quantifier form:** `forall x: T | guard . prop` ≡
+  `forall x: T . guard => prop`. The binder type `T` is a base type, a
+  declared datatype, `Vec<T>`, or a function type `T -> T` (predicate
+  variable — an F6/higher-order shape, → 3a-iv).
+- **Sorts:** `i*`/`u*` → integer arithmetic (bit-width range obligations are
+  the operator layer's job, → 03 §5, not Layer S's); `f*` → real arithmetic;
+  `bool` → Boolean; declared datatypes and `Vec<T>` → datatype/sequence
+  theories (→ 3a-iv).
+- **Match in spec bodies** uses the canonical `match` surface (→ 10 §7):
+  `match xs { .Nil => 0, .Cons { head, tail } => head + sum(tail), }` —
+  exhaustive by construction, arms separated by commas.
+
+#### 3a-ii. Datatype induction (frozen rules)
+
+- **Declared datatypes** (`pub enum`, → 10 §3) with recursive variants are
+  the induction domain. v0 freezes **structural induction only**: each
+  recursive datatype gets an auto-generated induction principle — base case
+  per nullary variant, step case per variant with one induction hypothesis
+  per recursive field. The principle is checker-internal (not author syntax);
+  authors write the *contract*, the checker closes the induction.
+- **Spec functions** are `pub fn` declarations used inside propositions:
+  no body → an uninterpreted symbol (F1); with a body → a definition,
+  structurally recursive when its body references itself (the recursive call
+  must be on a strict field subterm — the checker enforces structural
+  descent, so termination is free at tier 3).
+- **Spec predicates** are `pub pred Name(params)` — Bool-valued symbols,
+  uninterpreted unless given a body or axioms. Assumptions about them are
+  declared as first-class `pub axiom Name : prop` items (→ 03 §5), so every
+  discharge verdict names the axioms it used (`quasi axioms` lists them).
+- **Induction-shaped contracts** (∀ over a datatype whose property must
+  hold at every depth) are exactly the cases the auto-generated principle
+  closes; the SMT-only path alone returns `unknown` on them — that gradient
+  is measured in the corpus (→ 3a-v).
+
+#### 3a-iii. User-predicate library (frozen v0 set)
+
+| Group | Members | SMT mapping |
+|---|---|---|
+| logic | `!` `&&` `\|\|` `if..then..else` `=>` `<=>` | Boolean connectives, `ite` |
+| equality/order | `==` `!=` `<` `<=` `>` `>=` | `=`/`<`… over the term sort |
+| arithmetic | `+` `-` `*` `/` `%` | integer/real `+ - * / mod` (Euclidean for `/`,`%`) |
+| ranges | `a..b` `a..=b`, `x in range` | bounded comparisons (→ F3) |
+| collections | `xs.len()` (u64), `xs[i]`, `x in xs`, `Empty(xs)` ≡ `xs.len() == 0`, `NonEmpty(xs)` ≡ `xs.len() > 0`, `Sorted(xs)` ≡ `forall i j . 0 <= i < j < xs.len() => xs[i] <= xs[j]`, `NoDup(xs)` ≡ `forall i j . i < j < xs.len() => xs[i] != xs[j]` | sequence/array theory: `len`, `nth`, membership as `exists`-index; `Sorted`/`NoDup` are definitional (the desugarings above ship, not axioms) |
+| user | `pub pred P(...)` + `pub axiom A : prop` | uninterpreted function symbols + asserted axioms |
+
+One spelling ships for collections: `xs.len()` / `x in xs` (method form;
+`length xs` is abolished — see the v0 header in → 03).
+
+#### 3a-iv. SMT mapping & decidability per fragment
+
+Each Layer S shape maps to a solver fragment. "Auto" = the auto-discharge
+pass decides it silently; "manual" = it becomes a printed open goal (agent
+answers, or Layer D / induction principle closes it).
+
+| Fragment | Layer S shape | Theory | Decidable? | Discharge |
+|---|---|---|---|---|
+| **F0** | QF linear integer/real arithmetic + `ite` + ranges | LIA/LRA | yes (complete) | auto |
+| **F1** | QF equality over uninterpreted fns/preds, incl. congruence; collections via Seq/Array (`len`/`nth`/membership) | EUF + Seq/Array | yes (congruence closure; Seq is decidable for QF shapes) | auto |
+| **F2** | ∃-prefix only (∃ over arithmetic/datatype domains, QF body) | LIA/LRA + datatypes | yes (Presburger; datatype witness instantiation) | auto |
+| **F3** | bounded ∀ (`forall x \| x in range/guard . P`) | bounded expansion → QF | yes | auto |
+| **F4** | unbounded ∀ over numeric domains, linear body (Presburger, no UF mixing) | LIA/LRA | yes | auto |
+| **F5** | ∀/∃ over declared datatypes + structural recursion | datatypes + recursive-fn axioms + auto-generated induction principle (3a-ii) | yes for structural shapes; induction goals need the principle | auto with principle; solver-alone `unknown` on deep-induction goals → manual |
+| **F6** | ∃∀ alternation across mixed domains, ∀ over predicate variables (`T -> T` binders), nested alternation with UF | — | not in general | manual (Layer D / AnTT track) |
+
+Boundary rules (frozen): quantifier alternation beyond one level, UF mixing
+with unrestricted quantifiers, and predicate-variable quantification are
+the undecidable escapes — they land on the manual track rather than being
+rejected, so an agent can still ship a tier-3 contract in F6 shape by
+answering the open goal.
+
+#### 3a-v. Corpus & measurement (the D6 instrument)
+
+The frozen grammar is measured, not asserted: `corpus/layer-s/` ships
+**30 contracts** (`NNN-<slug>.quasi`, one obligation each, spanning F0–F6
+including quantifier and induction cases) plus `MANIFEST.md` (per-contract
+fragment, SMT theory, decidability, and *measured* discharge verdict) and
+`check.sh` — a self-contained POSIX shell + awk Layer S → SMT-LIB
+translator that drives the provisioned `z3` binary, checks
+`requires ⇒ ensures` validity per contract, and reports the
+auto-discharge rate. **D6 trigger (→ 09):** a measured rate below 60%
+forces a Layer S redesign (fewer auto-dischargeable shapes, richer
+predicate library, or tactic-language investment); the run must pass or
+the fallback decision must be logged (→ 04 §3b D7 wording). Run it with
+`sh corpus/layer-s/check.sh`.
+
 ### 3b. The obligation pipeline (per function)
 
 1. Compiler lowers function to MIR (formal semantics — `06`).

@@ -1,0 +1,6 @@
+// F1 — Seq append: head of the concatenation comes from the left operand,
+// the boundary element from the right operand.
+fn prefixed(xs: Vec<int>, ys: Vec<int>) -> Vec<int> { xs.cat(ys) }
+contract prefixed
+requires { NonEmpty(xs) && NonEmpty(ys) }
+ensures { result[0] == xs[0] && result[xs.len()] == ys[0] }

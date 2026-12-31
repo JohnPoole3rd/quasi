@@ -1,0 +1,5 @@
+// F1 — Seq append: concatenated length adds.
+fn merged(xs: Vec<int>, ys: Vec<int>) -> Vec<int> { xs.cat(ys) }
+contract merged
+requires { true }
+ensures { result.len() == xs.len() + ys.len() }

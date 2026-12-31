@@ -1,0 +1,6 @@
+// F3 — Sorted desugaring (docs/04 §3a-iii): a window of a sorted
+// vector is ordered.
+fn window_ok(xs: Vec<int>, i: int, j: int) -> bool { xs[i] <= xs[j] }
+contract window_ok
+requires { Sorted(xs) && i in 0..xs.len() && j in 0..xs.len() && i <= j }
+ensures { result }

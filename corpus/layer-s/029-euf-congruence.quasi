@@ -1,0 +1,6 @@
+// F1 — uninterpreted function (bodyless `fn`): congruence under equal args.
+fn h(x: int) -> int;
+fn congruence(a: int, b: int) -> bool { h(a) == h(b) }
+contract congruence
+requires { a == b }
+ensures { h(a) == h(b) }

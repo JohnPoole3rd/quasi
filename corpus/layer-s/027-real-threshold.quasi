@@ -1,0 +1,6 @@
+// F0 — LRA with a declared real constant: threshold comparison.
+decl threshold: real
+fn score_ok(x: real) -> bool { x >= threshold }
+contract score_ok
+requires { x >= threshold + 1.0 && threshold >= 0.0 }
+ensures { result && x >= threshold + 0.5 }
