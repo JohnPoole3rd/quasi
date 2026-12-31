@@ -12,13 +12,13 @@ One arc: how a Quasi package is **packaged** (identity, typed deps, registry dec
 | `[deps] http = "1.4"` — untyped strings | **Typed dependency specs** — a fixed grammar |
 | Prose: "signs the artifact", lockfile, `--frozen` | **Lockfile as verifiable, drift-detectable artifact**; transitive supply-chain verification |
 | `pkg publish` as a verb | **The Release Gate as a named layer** — readiness as obligations + verdict |
-| Channels (08); `swap-ready` (17) | **Release ladder as a measured dimension**; upgrade/rollback as verified ops |
+| Channels (08; operationalized in `RELEASE.md`); `swap-ready` (17) | **Release ladder as a measured dimension**; upgrade/rollback as verified ops |
 
 ## 1. Language surface — manifest + verbs + flags (no new kinds)
 
 ### 1a. Package identity & registries
 
-Identity = **(name, version, registry, content-hash)**. *Declared* (manifest): name, version, registry — version must agree with contract-derived derivation at publish (gate `--version-impact`, 11 §2). *Derived* (publish gate): content-hash (SHA-256) + publisher signature, minted by `quasi pkg publish`. `quasi pkg info` surfaces identity + registry + provenance — no new verb. **Declared vs ad-hoc:** a declared package (complete `package.quasi`) participates in resolution/lockfile/publishing; an ad-hoc directory is local-only until declared. Checker rule: any package depended on by ≥1 other must be declared (QUASI4801/4803). `quasi new` (→ 20-test-and-lifecycle.md) promotes ad-hoc → declared; distribution owns *distributability*, scaffolding owns *structure*.
+Identity = **(name, version, registry, content-hash)**. *Declared* (manifest): name, version, registry — version must agree with contract-derived derivation at publish (gate `--version-impact`, 11 §2) and with the root `VERSION` file — the project-version SSOT (`0.1.0-alpha`, the pre-release line tagged cuts promote from; `RELEASE.md` §2): bump `VERSION` first, then `package.quasi`/`Cargo.toml` (phase-0 wiring per the `VERSION` header). *Derived* (publish gate): content-hash (SHA-256) + publisher signature, minted by `quasi pkg publish`. `quasi pkg info` surfaces identity + registry + provenance — no new verb. **Declared vs ad-hoc:** a declared package (complete `package.quasi`) participates in resolution/lockfile/publishing; an ad-hoc directory is local-only until declared. Checker rule: any package depended on by ≥1 other must be declared (QUASI4801/4803). `quasi new` (→ 20-test-and-lifecycle.md; phase-0 shell scaffold: `scripts/new-package.sh`) promotes ad-hoc → declared; distribution owns *distributability*, scaffolding owns *structure*.
 
 ```toml
 # package.quasi / workspace.quasi — extends 10 §15
@@ -30,7 +30,7 @@ http     = "^1.4"                    # caret: contract-compatible bumps (MINOR/P
 sql      = "~2.1.0"                  # tilde: PATCH within a MINOR
 kv       = "=0.3.2"                  # exact pin
 bsqlite  = { path = "../bsqlite" }   # workspace/path dep
-std      = "=1.2"                    # std ships with toolchain; pinned like any dep
+std      = "1.2"                     # bare = default pin; std ships with toolchain, pinned like any dep
 
 [release]
 channel     = "stable"        # alpha|beta|canary|nightly|stable — METADATA; promotion = harness
@@ -39,7 +39,9 @@ debt_budget = 20%             # debt ceiling enforced by the gate (omit = off)
 artifacts   = ["lib", "wasm"] # artifact kinds to build & record
 ```
 
-A registry entry = **name + url + verification key + snapshot pin** — *declared, keyed, verified*, never ambient (06 §6 SSOT pattern applied to packages). **Registry trust is a trust surface:** adding/changing a registry or publisher key is a *review event* (like an axiom, 04 §3c), flagged by `--package-delta`, recorded as a decision (11 §5). v1 default = same-repo catalog (09 D15); external registries supported from day one. Dep ranges are *contract-compatibility ranges*: versioning derives bump semantics from contract diffs, so `^1.4` admitting only MINOR/PATCH is exactly the contract-compatible bump set — "compatible" means "contract-compatible by construction". `[release]` is a fixed four fields, fixed order (low entropy): `floor` reuses dialects (03 §9), `debt_budget` reuses `debt --budget` (11 §8), `channel` reuses 08 — and enters as a *registered manifest key* per governance (→ 20-test-and-lifecycle.md D193).
+**Phase-0 landed state.** The root `package.quasi` is a workspace manifest carrying the minimal declared form — `name`, `version` (tracks root `VERSION`: `0.1.0-alpha`), toolchain pin `quasi = "1.2"`, `license = "GPL-3.0-or-later"`, `[deps]` (`std` pinned like any dep), `[project]` (`kind`/`dialect`/`surface`); each `examples/` member package carries its own `package.quasi` + `src/` skeleton, versioned together with the root (10 §15). `[registries]` and `[release]` are design-time sections, omitted until the phase-1 pkg surface lands (09 D15 — open until then; phase 0 ships docs, corpus, and harness results, not a tagged toolchain — `RELEASE.md` §1).
+
+A registry entry = **name + url + verification key + snapshot pin** — *declared, keyed, verified*, never ambient (06 §6 SSOT pattern applied to packages). **Registry trust is a trust surface:** adding/changing a registry or publisher key is a *review event* (like an axiom, 04 §3c), flagged by `--package-delta`, recorded as a decision (11 §5). v1 policy = **same-repo-only** catalog — batteries-included, revisited at 1.0 (09 D15: open until phase 1 ships the pkg surface) — while the `[registries]` section supports external registries from day one (→ 07 §3). Dep ranges are *contract-compatibility ranges*: versioning derives bump semantics from contract diffs, so `^1.4` admitting only MINOR/PATCH is exactly the contract-compatible bump set — "compatible" means "contract-compatible by construction". `[release]` is a fixed four fields, fixed order (low entropy): `floor` reuses dialects (03 §9), `debt_budget` reuses `debt --budget` (11 §8), `channel` reuses the 08 channel track — operationalized in `RELEASE.md` §1–§3 (channel set nightly/canary/alpha/beta/stable; tag scheme `v0.<phase>.0-<channel>.<n>`; promotion is a harness event recorded as a decision-log entry, never a hand-edited manifest field) — and enters as a *registered manifest key* per governance (→ 20-test-and-lifecycle.md D193). The quasi repo itself sits on the `0.1.0-alpha` prerelease line (`VERSION`); no tags before phase 1 (`RELEASE.md` §1).
 
 ### 1b. `quasi.lock` — lockfile as verifiable artifact
 
@@ -153,7 +155,7 @@ Envelope form for `--package-delta`/`--release-delta`:
 }
 ```
 
-**Versioning integration:** `release.version-consistency` *consumes* the unified diff — contract/axiom table (11 §2) plus evolution rows (→ 33-structural-evolution.md), type-signature rows, `fails`-set rows — turning them into `derived_version` + `changelog`; `--version-impact` is the enforcing gate (QUASI7411). No new derivation rules — the release layer is downstream machinery the versioning fold feeds. **Verb extensions (no new verbs):** `quasi build --release` → artifacts + partial record (REL1–REL2); `quasi pkg publish [--dry-run]` → full gate, sign, upload, record provenance; `quasi pkg update --rollback [--to <prev>]` → re-lock to previous `release-ready` artifact — safe iff the prior record is still `release-ready` (store-cached) *and* contracts preserved old→new. Lockfile keeps history (store-recorded). The Release Gate rhymes with hot-reload's pre-swap gate (17 §5): *hot-reload gates a swap into a live heap; the Release Gate gates a publish into the store/catalog.*
+**Versioning integration:** `release.version-consistency` *consumes* the unified diff — contract/axiom table (11 §2) plus evolution rows (→ 33-structural-evolution.md), type-signature rows, `fails`-set rows — turning them into `derived_version` + `changelog`; `--version-impact` is the enforcing gate (QUASI7411). No new derivation rules — the release layer is downstream machinery the versioning fold feeds. Agreement is three-way at publish: derived version == manifest `version` key == root `VERSION` file (SSOT; phase-0 wiring `VERSION` → `package.quasi` → `Cargo.toml`, `RELEASE.md` §2). **Verb extensions (no new verbs):** `quasi build --release` → artifacts + partial record (REL1–REL2); `quasi pkg publish [--dry-run]` → full gate, sign, upload, record provenance; `quasi pkg update --rollback [--to <prev>]` → re-lock to previous `release-ready` artifact — safe iff the prior record is still `release-ready` (store-cached) *and* contracts preserved old→new. Lockfile keeps history (store-recorded). The Release Gate rhymes with hot-reload's pre-swap gate (17 §5): *hot-reload gates a swap into a live heap; the Release Gate gates a publish into the store/catalog.*
 
 ## 7. Worked example — the publish flow
 
@@ -189,7 +191,7 @@ Distribution — D200–D208:
 | D# | Decision |
 |---|---|
 | **D200** | Package identity & declared-vs-ad-hoc: identity = (name, version, registry, content-hash); only declared packages enter the graph; extend manifest, no new item kinds |
-| **D201** | Registry declaration & governance: `[registries]` (name + url + key + snapshot pin); v1 same-repo default, external from day one; registry/publisher-key change = review event |
+| **D201** | Registry declaration & governance: `[registries]` (name + url + key + snapshot pin); v1 same-repo-only policy (09 D15, revisited at 1.0), external registries supported from day one; registry/publisher-key change = review event |
 | **D202** | Publishing as verifiable artifact: extend 07 §3 gate with resolution determinism + lock consistency + provenance-record generation; `package_verdict` |
 | **D203** | Typed dependency specs: grammar `^`/`~`/`=`/range-set/`{path}`; ranges are contract-compatibility ranges composing with derived versions (11 §2) |
 | **D204** | Lockfile as verifiable artifact: `quasi.lock` pins full transitive closure + catalog snapshot hash; drift-detectable (lock-vs-manifest/fetched/catalog); `dist-lock-integrity` |
@@ -208,7 +210,7 @@ Deployment fold — D122–D128:
 | **D125** | Release ladder `REL1–REL5` (built/consistent/covered/budgeted/shippable) as **cross-cutting dimension** (re-anchored from "parallel ladder" per L5); collision-avoidance vs runtime tiers `R0–R2` |
 | **D126** | Release drift & coverage flags: `--release-delta` + `--release-coverage` on `check` and `pkg publish`; 06 §6 registry; grounded in 11 §8 debt machinery |
 | **D127** | Release verdict kind & band: `release_verdict` (06 §2 additive); QUASI7401–7444 across four sub-bands, within 7### family |
-| **D128** | Upgrade & rollback + channels: `rollback-safety` family; lockfile pins artifact hashes; rollback = re-lock to prior `release-ready` record; `channel` is compiler metadata — promotion cadence is harness (08) |
+| **D128** | Upgrade & rollback + channels: `rollback-safety` family; lockfile pins artifact hashes; rollback = re-lock to prior `release-ready` record; `channel` is compiler metadata — promotion cadence is harness (08; operationalized in `RELEASE.md` §1–§3) |
 
 ## 10. Language-vs-harness boundary (L7)
 
@@ -225,4 +227,4 @@ Rule of thumb: *"is this package well-formed, resolvable, publishable, provenanc
 
 ## See also
 
-→ 18-consolidation-ledger.md (SSOT) · → 20-test-and-lifecycle.md (`[project]`/`[template]` governance) · → 07-stdlib-ecosystem.md §3 (`pkg` verbs, publish gate) · → 10-pseudocode.md §15 (manifest, `quasi.lock`) · → 06-compiler-architecture.md §2/§6 · → 11-new-ideas.md §2/§8 · → 33-structural-evolution.md (versioning fold) · → 17-hot-reload.md · → 24-build-graph.md (reproducible builds)
+→ 18-consolidation-ledger.md (SSOT) · → 20-test-and-lifecycle.md (`[project]`/`[template]` governance) · → 07-stdlib-ecosystem.md §3 (`pkg` verbs, publish gate) · → 10-pseudocode.md §15 (manifest, `quasi.lock`) · → 06-compiler-architecture.md §2/§6 · → 11-new-ideas.md §2/§8 · → 33-structural-evolution.md (versioning fold) · → 17-hot-reload.md · → 24-build-graph.md (reproducible builds) · `RELEASE.md` §1–§3 (channels, tag scheme, harness-driven promotion) · `VERSION` (canonical `0.1.0-alpha` SSOT) · root `package.quasi` (phase-0 landed manifest)
