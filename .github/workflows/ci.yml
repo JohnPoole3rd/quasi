@@ -61,4 +61,4 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Check guide cards / signature files against source
-        run: sh scripts/check-docs.sh
+        run: sh scripts/check-docs-as-data.sh
