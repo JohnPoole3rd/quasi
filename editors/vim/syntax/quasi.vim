@@ -52,7 +52,7 @@ syntax match quasiDuration    "\<\d[\d_]*\%([\d_]*\%(ns\|ms\|min\|h\|s\)\)\+\>"
 
 " -- attributes -------------------------------------------------------------
 " #[total], #[perf(...)], #![dialect(...)] — attributes precede keywords.
-syntax match quasiAttribute /#\[\%(\w\+\)\?[^]]*]/ contains=quasiDialect
+syntax match quasiAttribute /#\(!\)\?\[\%(\w\+\)\?[^]]*]/ contains=quasiDialect
 syntax match quasiAttrAt    /@\w\+\%(([^)]*)\)\?/
 syntax match quasiDialect   /\v<(quick|contracted|proved)>/
 

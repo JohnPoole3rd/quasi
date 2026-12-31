@@ -15,6 +15,8 @@
 //   4. duration/size unit parity — every front end's literal regex accepts
 //      the full canonical unit vocabulary in combinable form (e.g. 1h30min,
 //      64mb), with _ digit separators allowed.
+//   5. attribute-form parity — every front end accepts both bracketed
+//      attribute forms #[name(...)] and #![dialect(...)] (docs/03 §8).
 //
 // Pure Node, offline, deterministic; exit 0 = pass, 1 = failure.
 'use strict';
@@ -181,6 +183,54 @@ checkUnits('vim', vimPattern('quasiDuration'), DURATION_UNITS, 'duration');
 checkUnits('vim', vimPattern('quasiNumberSize'), SIZE_UNITS, 'size');
 checkUnits('emacs', emacsLiterals.find((s) => s.includes('ns')), DURATION_UNITS, 'duration');
 checkUnits('emacs', emacsLiterals.find((s) => s.includes('kb')), SIZE_UNITS, 'size');
+
+// --- 5. Attribute-form parity (#[...] and #![...]) -------------------------
+// Both bracketed attribute forms must be accepted by every front end:
+// `#[total]` / `#[perf(...)]` and the bang form `#![dialect(proved)]`
+// (docs/03 §8; editors/examples/demo.quasi). Each front end's rule is
+// translated to a JS regex and tested against both samples.
+const attrSamples = ['#[total]', '#![dialect(proved)]'];
+const checkAttrForm = (label, jsPattern) => {
+    let re = null;
+    try {
+        re = new RegExp(jsPattern);
+    } catch (e) {
+        re = null;
+    }
+    const bad = re ? attrSamples.filter((s) => !re.test(s)) : attrSamples;
+    ok(label + ' accepts #[...] and #![...]',
+        !!re && bad.length === 0,
+        re ? (bad.length ? 'no match: ' + bad.join(', ') : undefined)
+            : 'pattern did not translate to a valid regex');
+};
+
+// Grammar: the attributes rule's begin pattern is already JS-regex syntax.
+checkAttrForm('grammar', grammar.repository.attributes.patterns[0].begin);
+
+// Vim: strip the /.../ delimiters (and the `contains=` tail), then translate
+// the vim-regex escapes these simple rules use into JS regex syntax.
+const vimToJs = (s) => s
+    .replace(/\[\^\]/g, '[^\\]')   // [^]] → [^\]] — JS lacks vim's
+                                   // first-position-] rule, so a leading
+                                   // ] member must be escaped
+    .replace(/\\%\(/g, '(?:')      // \%(  → (?:
+    .replace(/\\\(/g, '(?:')       // \(   → (?:
+    .replace(/\\\)/g, ')')         // \)   → )
+    .replace(/\\\|/g, '|')         // \|   → |
+    .replace(/\\([+*?])/g, '$1')   // \+ \* \? → + * ?
+    .replace(/\\<|\\>/g, '\\b');   // \< \> → \b
+const vimAttr = (vimPattern('quasiAttribute').match(/^\/(.*?)\//) || [])[1] || '';
+checkAttrForm('vim', vimToJs(vimAttr));
+
+// Emacs: the font-lock rule for bracketed attributes is an elisp string
+// literal with `\\[`-style escapes; collapse double backslashes, then
+// escape a leading ] in negated classes (JS parses [^]] as [^] plus a
+// literal ], unlike elisp) so the result is a valid JS regex.
+const emacsAttr = [...emacsSrc.matchAll(/"([^"]*)"/g)]
+    .map((m) => m[1])
+    .find((s) => s.includes('#[') && s.includes('\\\\['));
+checkAttrForm('emacs',
+    emacsAttr.replace(/\\\\/g, '\\').replace(/\[\^\]/g, '[^\\]'));
 
 // --- summary ---------------------------------------------------------------
 if (failures > 0) {
