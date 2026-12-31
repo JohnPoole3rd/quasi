@@ -38,21 +38,28 @@ pub service Sqlite {
 
 - `@ffi(...)` parameters: `lib:` (names the manifest `[ffi]` entry), `sym:` (foreign symbol), `abi:` (`c` | `wasm` | `objc` | `jni` — 07 §2 FFI/ABI row). Attribute form matches `@derive(...)`/`@budget(k: v)` (canonical D18 form).
 - **Slot-pattern exception to register** (10 §2): a `@ffi`-marked service/fn is a **bodyless binding** — `attributes → keyword → name → signature → clauses`, no `{ body }`. Joins existing exceptions (`impl`, `layer`, `use`, string-named `test`) without a new kind.
-- Clauses reuse the L4 fn zones verbatim; `schedule`/`cache`/`task` optional on bindings; `on_fail` carries recovery beyond `fails`.
+- Clauses reuse the L4 fn zones verbatim — the frozen effects vocabulary applies unchanged (03 §3: `needs { services }` / `fails { errors }`, least privilege per 10 §4 "no access by default"); `schedule`/`cache`/`task` optional on bindings; `on_fail` carries recovery beyond `fails`.
 - **Parameter ownership disposition** uses the call-site mode vocabulary (`f(x)` borrow / `f(mut x)` exclusive / `f(move x)` transfer) as a **declaration-site prefix** — a regular extension of the fn slot (modes already exist; 10 §5). Disposition (who frees) is part of the binding declaration, checked by `ffi-boundary`; cleanup composes with `defer`/`errdefer` (10 §8).
 
 ### 1b. Manifest — the `[ffi]` table (10 §15 extension; ledger §10c)
 
-Foreign libraries are **not** Quasi packages; they get their own governed manifest table:
+Foreign libraries are **not** Quasi packages; they get their own governed manifest table — one of the consolidated `package.quasi` sections (10 §15), slotting into the phase-0 manifest skeleton (name/version/quasi/license + `[deps]` + `[project]`; the root manifest follows the same shape):
 
 ```toml
-# package.quasi
-[ffi]
+# package.quasi — [ffi] slotted into the phase-0 manifest skeleton (10 §15)
+name    = "myapp"
+version = "0.1.0"
+quasi   = "1.2"              # toolchain pin — same vocabulary as [deps]/[project]
+
+[deps]
+std     = "1.2"              # std ships with the toolchain; pinned like any dep
+
+[ffi]                        # foreign libraries — manifest entries, not packages
 sqlite = { lib = "sqlite3", header = "sqlite3.h", version = "3.44", abi = "c" }
 zlib   = { lib = "z",       header = "zlib.h",    version = "1.3",  abi = "c" }
 ```
 
-Each entry is a **drift anchor**: lib + header + version pin + ABI mode. Pins compose with lockfile/toolchain pinning and `--frozen` hermetic mode (→ 21-distribution-registry.md): foreign artifacts pinned like deps, so `quasi pkg fetch --frozen` freezes them too. Keys registered per manifest-schema governance (→ 20-test-and-lifecycle.md D193).
+Each entry is a **drift anchor**: lib + header + version pin + ABI mode. Pins compose with lockfile/toolchain pinning and `--frozen` hermetic mode (→ 21-distribution-registry.md): foreign artifacts pinned like deps, so `quasi pkg fetch --frozen` freezes them too — `quasi.lock` records the resolved foreign-artifact hashes alongside dependency + toolchain pins (10 §15). The `pkg` verbs (`add`/`remove`/`update`/`version`/`lock`/`fetch`/`why`/`info`/`search`) are stage-0 registry data in `crates/quasi-cli/src/registry.rs` (→ 23-cli-tooling-registry.md). Keys registered per manifest-schema governance (→ 20-test-and-lifecycle.md D193).
 
 ### 1c. Declared binding vs ad-hoc linking
 
@@ -98,9 +105,9 @@ Composes with 11 §3 taint types and the security fold (trust boundaries) — ap
 | **F3 (crossing)** | **tier-3+ binding (contract shell) upgrades output to `Pure<T>`** — the contract is the proof, not a cast. Zero new clauses: *contract shell = taint crossing* |
 | **F4 (composition)** | labels flow elementwise through foreign containers — `Tainted<Vec<Row>>` keeps per-element labeling; foreign containers map through `ffi<...>`, label rides along |
 
-Leak diagnostics reuse the causal-trace anatomy (11 §12): "tainted `input` reached foreign sink `sqlite.query` via …; leak path: …" — general leaks in 5### taint band, FFI-specific in 38xx (§7).
+Leak diagnostics reuse the causal-trace anatomy (11 §12): "tainted `input` reached foreign sink `sqlite.query` via …; leak path: …" — general leaks in 5### taint band, FFI-specific in 38xx (§8).
 
-**Effects:** a foreign module **is a service**, so `needs { sqlite }` on the calling fn declares the foreign capability — least privilege (10 §4: "no access by default"); the runtime permission model (06 §6: "`needs` set *is* the permission set"; `quasi run --sandbox`) extends to foreign modules. `fails { SqliteError }` carries the foreign error surface; error-code→variant mapping lives in the **generated binding module** (first-class Quasi code) — no new clause. **Deterministic doubles** (07 §1 rule 2): a foreign module must ship ≥1 double — a `layer` implementing the same surface (e.g. `layer Sqlite.Memory: Sqlite`) conforming to the contract shell (or axiom) at tier 3+. `@budget` on bindings: `time`/`io`/`allocs` bounds checkable statically (declaration) and measured via doubles under deterministic sim services (`Tasks.Deterministic` + `SimClock`); measurement verdicts keyed by input hash.
+**Effects:** a foreign module **is a service**, so `needs { sqlite }` on the calling fn declares the foreign capability — least privilege (10 §4: "no access by default"); the runtime permission model (06 §6: "`needs` set *is* the permission set"; `quasi run --sandbox`) extends to foreign modules. The frozen effects vocabulary applies unchanged (03 §3; guides/03-effects.md): `needs { services }` / `fails { errors }`, error composition `f()?` / `f() ?? v` / `catch` / `fail`. `fails { SqliteError }` carries the foreign error surface; error-code→variant mapping lives in the **generated binding module** (first-class Quasi code) — no new clause. **Deterministic doubles** (07 §1 rule 2): a foreign module must ship ≥1 double — a `layer` implementing the same surface (e.g. `layer Sqlite.Memory: Sqlite`) conforming to the contract shell (or axiom) at tier 3+, swapped in via `provide { ... }` for test scopes exactly like std doubles (03 §3). `@budget` on bindings: `time`/`io`/`allocs` bounds — a subset of the frozen D18 key set (`time`/`memory`/`allocs`/`io`/`tasks`/`wall_clock`/`cost`, 11 §4) — checkable statically (declaration) and measured via doubles under deterministic sim services (`std.tasks.Tasks.Deterministic` + `std.sim.SimClock`, standard doubles per guides/03-effects.md); measurement verdicts keyed by input hash.
 
 ## 4. Obligation families & drift machinery (→ 04 §3b; ledger §5)
 
@@ -201,7 +208,33 @@ ffi delta (sqlite)
 
 Surfaces: `quasi check --grades` gains `ffi: 12 bindings — 4 tier1, 6 tier3, 2 tier5`; `quasi debt` gains the ffi sub-score; `--next` prices the cheapest rung per binding.
 
-## 7. Diagnostic bands (ledger §3b)
+## 7. Stage-0 host — where FFI lands in the crates
+
+The phase-0 workspace is a Rust cargo workspace — eight crates under `crates/`,
+one per pipeline stage (06 §9a), stage-0 scaffolds per 15 §3 (each crate ships
+a `scaffold()` stub the FFI machinery grows into). The FFI surface maps onto
+the pipeline stages without inventing host structure: declaration →
+resolution → formalization, with proof and storage as the verify/
+keep-in-sync layers (15 §4; → 19 preamble).
+
+| Crate (06 §9a role) | FFI surface it carries |
+|---|---|
+| `quasi-parse` | source → AST: `@ffi`/`@export` attributes + the bodyless-binding slot-pattern exception (§1a; 10 §2); reads the `[ffi]` manifest table (§1b) |
+| `quasi-hir` | resolved names, effects, ownership facts (06 §9a): foreign names resolve against `[ffi]` entries; `needs`/`fails` effect resolution (§3); ownership-disposition prefixes + F1–F4 taint flow |
+| `quasi-mir` | formal semantics — the contract/proof substrate: contract shells + `ffi<...>` mappings become formal obligations (§1e, §2); the per-binding tier ladder (§6) |
+| `quasi-store` | content-addressed verdict store (06 §2): `ffi_verdict` / `interop_verdict` kinds (§6); binding structural hash as an invalidation-graph node (§4) — plain JSON schemas, language-neutral (15 §4) |
+| `quasi-prove` | obligation generation + Z3 auto-discharge (06 §3): `ffi-contract` family obligations (§4); generated-axiom registration + review events (§2); open-goal printing via `quasi prove --goals` |
+| `quasi-codegen` | native / wasm / gpu backends (06 §4): C-ABI shim emission for `@export` as first-class generated code (§1d); deterministic binding-module generation (§4) |
+| `quasi-cli` | the `quasi` binary — verb registry (06 §6; registry data in `crates/quasi-cli/src/registry.rs`, → 23-cli-tooling-registry.md): `--ffi-delta` on `check` (registered 06 §6a); `quasi debt` ffi sub-score; `quasi axioms` audit surface; `quasi guide ffi` |
+| `quasi-lsp` | editor-protocol services (06 §6, `lsp`): binding inspection + mapping navigation over the `@ffi` surface (§1d, §6) |
+
+Two workspace guardrails carry over (06 §9a): the store and proof crates stay
+**language-neutral** so self-hosting is never blocked by the Rust host (FFI
+verdict kinds are plain JSON data, 15 §4), and the compiler/harness split of
+§10 is unchanged — the crates compile the boundary; the harness decides which
+libraries cross it.
+
+## 8. Diagnostic bands (ledger §3b)
 
 **Primary: QUASI38xx — FFI & interop (380x–389x). Fallback: QUASI39xx** (same sub-ranges shifted +100) — claim + fallback recorded per the allocation-registry convention (ledger §3; D236):
 
@@ -215,7 +248,7 @@ Surfaces: `quasi check --grades` gains `ffi: 12 bindings — 4 tier1, 6 tier3, 2
 
 **Reuse rule:** 38xx covers **FFI-specific** diagnostics only; general type/effect/taint violations at the seam reuse existing bands (1004 type mismatch, 2203 undeclared service, 5002 leak path) with FFI context — no duplication. Codes assigned once, never reused.
 
-## 8. Decisions (ledger §2 renumbered)
+## 9. Decisions (ledger §2 renumbered)
 
 | D# | Decision |
 |---|---|
@@ -229,7 +262,7 @@ Surfaces: `quasi check --grades` gains `ffi: 12 bindings — 4 tier1, 6 tier3, 2
 | **D235** | Ladder stance: cross-cutting column, no new rungs; `--grades` ffi column reports binding-tier mix; debt ffi sub-score (L5) |
 | **D236** | Band/flag allocation registry: machine-readable claim-and-fallback registry for bands, flags, D-numbers; CI cross-check (no collisions, every claim has a fallback) — converges with scaffolding D198, distribution, macros, CLI |
 
-## 9. Language-vs-harness boundary (L7)
+## 10. Language-vs-harness boundary (L7)
 
 | Quasi (compiler) | Harness (orchestration/decision) |
 |---|---|
@@ -242,4 +275,4 @@ The compiler **proposes** (repairs in diagnostics — "compiler drafts, author a
 
 ## See also
 
-→ 18-consolidation-ledger.md (SSOT) · → 03-language-design.md §7 (`@ffi`/`@export`, doubles) · → 04-verification-system.md (tiers, axiom register) · → 06-compiler-architecture.md §1/§2/§6 · → 07-stdlib-ecosystem.md §1/§2 · → 10-pseudocode.md §2/§4/§15 · → 11-new-ideas.md §3/§4/§5 · → 15-rust-bootstrap.md §5 · → 20-test-and-lifecycle.md (doubles; `[ffi]` registration) · → 21-distribution-registry.md (`[ffi]` pins ↔ lockfile/`--frozen`)
+→ 18-consolidation-ledger.md (SSOT) · → 03-language-design.md §3/§7 (effects vocabulary; `@ffi`/`@export`, doubles) · → 04-verification-system.md (tiers, axiom register) · → 06-compiler-architecture.md §1/§2/§6/§6a/§9a (drift-flag registry; crate roles) · → 07-stdlib-ecosystem.md §1/§2 · → 10-pseudocode.md §2/§4/§15 · → 11-new-ideas.md §3/§4/§5 · → 15-rust-bootstrap.md §3/§5 (stage-0 scaffolds) · → 20-test-and-lifecycle.md (doubles; `[ffi]` registration) · → 21-distribution-registry.md (`[ffi]` pins ↔ lockfile/`--frozen`) · → 23-cli-tooling-registry.md (`registry.rs` verb/flag data)
