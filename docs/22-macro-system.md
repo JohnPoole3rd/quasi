@@ -39,6 +39,8 @@ invariant that never varies (→ 10 §2): **attributes → keyword → name →
 structure**.
 
 ```quasi
+#![dialect(contracted)]          // frozen per-file attribute (→ 10 §14); default
+
 pub macro router_for($service: ident, $base: str) {
     rule { $service } => quote {
         @derive(http.Api)
@@ -95,14 +97,19 @@ code is verified identically regardless of mechanism: a **macro may emit a
 derive** (the §2a example emits `@derive(http.Api)`); a **derive may be
 implemented via macro machinery**; a **template may embed macros** for repeated
 parts. **Declared vs ad-hoc:** every transformation is a *declared* macro; an
-ad-hoc one-off is a `priv macro` (local scope). Dialects (→ 03 §9): a macro
-expands in the dialect of its **call site**; escalation is additive (→ 10 §14
-r4) — `quick → contracted` adds obligations to the expansion, never removes
-guarantees.
+ad-hoc one-off is a `priv macro` (local scope). Dialects are frozen per-file
+inner attributes — `#![dialect(quick | contracted | proved)]`, `contracted`
+the default (→ 03 §9, → 10 §14): a macro expands in the dialect of its
+**call-site file** (one declaration, expansions graded per call site);
+escalation is additive (→ 10 §14 r4) — moving a call-site file from
+`#![dialect(quick)]` to `#![dialect(contracted)]` adds obligations to the
+expansion, never removes guarantees.
 
 ### 2d. Worked example — compile-time-executing macro
 
 ```quasi
+#![dialect(contracted)]          // file-level grading applies to the expansion too
+
 pub macro table_of($spec) {
     rule { $spec } => quote {
         eval {
@@ -129,7 +136,7 @@ version):
 
 | Family (ledger §5) | What it holds | Facets | Dialect behavior |
 |---|---|---|---|
-| `macro-expansion` | the expanded code satisfies the **same contracts/invariants** as the source pattern (derived code inherits ghost fields/refinements — the macro analog of `@derive` contract-awareness); same input tokens ⇒ same expansion, **byte-stable**; if the macro carries `#[total]`/`@budget`, the **expansion inherits** the measure/budget | preservation · determinism · totality | `quick`: runtime check; `contracted`/`proved`: proof obligation, unproven fails ship gate |
+| `macro-expansion` | the expanded code satisfies the **same contracts/invariants** as the source pattern (derived code inherits ghost fields/refinements — the macro analog of `@derive` contract-awareness); same input tokens ⇒ same expansion, **byte-stable**; if the macro carries `#[total]`/`@budget`, the **expansion inherits** the measure/budget | preservation · determinism · totality | `#![dialect(quick)]`: runtime check; `#![dialect(contracted)]`/`#![dialect(proved)]`: proof obligation, unproven fails ship gate |
 | `macro-hygiene` | macro-introduced identifiers (loop vars, temporaries, gensym'd names) are **renamed to avoid capture**; no hidden capture — a macro-introduced name cannot shadow (or be shadowed by) a source name unless the author explicitly opts in (`@capture($name)`) | hygiene | always checked; failure is a diagnostic (371x) |
 
 Obligation IDs are `ob-macro-…` (ledger §5 naming rule). Editing a macro's
@@ -261,4 +268,4 @@ governance, and expansion scheduling.
 - → 10-pseudocode.md §2/§10 (item-kind list + metaprogramming — `macro` joins the kinds; triad lands here)
 - → 04-verification-system.md §3b (obligation pipeline), → 06-compiler-architecture.md §2/§4/§6 (store, compile-time execution, CLI registry)
 - → 19-derivation-pipeline.md (the derive half of the triad), → 20-test-and-lifecycle.md (`[template]` scaffolding section)
-- → 03-language-design.md §9 (dialects), → 11-new-ideas.md §4/§8 (`@budget`, debt machinery), → 12-glossary.md (macro, quasi-quotation, hygiene, expansion, template)
+- → 03-language-design.md §9 / → 10-pseudocode.md §14 (dialects — frozen per-file `#![dialect(...)]` attribute; `quick`/`contracted`/`proved`), → 11-new-ideas.md §4/§8 (`@budget`, debt machinery), → 12-glossary.md (macro, quasi-quotation, hygiene, expansion, template, dialect)
