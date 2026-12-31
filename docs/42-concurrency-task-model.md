@@ -66,7 +66,7 @@ spawned ──▶ running ──┬──▶ completed ──▶ joined
 |---|---|
 | **spawn** | `std.tasks.spawn(expr)` creates a child of the enclosing scope; valid **only inside a structured scope**; the scope **owns** the child |
 | **scope** | `fork`/`race`/`parallel`/`timeout` = TaskScope; **waits for all children before exiting** (implicit join); no detached tasks (→ 10 §9) |
-| **join** | at scope exit every child is completed (value/hand-off collected) or cancelled (`errdefer` ran) — join/completeness guarantee |
+| **join** | at scope exit every child is completed (value/handoff collected) or cancelled (`errdefer` ran) — join/completeness guarantee |
 | **cancel** | scope exit / race-loser / timeout-expiry cancels remaining children; each runs in-scope `errdefer` handlers (→ 03 §4, → 10 §9) |
 
 **Cancellation semantics:** cancellation-safe iff for **every reachable
@@ -80,22 +80,36 @@ to two slots.
 ### 1.3 Worked example
 
 ```quasi
-pub fn fetch_page(i: u64) -> Page
-    requires { i >= 1 }
-    ensures  { result.index >= 1 }
+pub fn fetch_from(source: Replica, key: str) -> ReadResult
+    requires { key.len() > 0 }
+    ensures  { result.source == source && result.revision.value > 0 }
     task     { policy: cancel-safe, join: value }   // cancellable anywhere; result returned
-    needs    { std.sys.Net }
-    fails    { IoError }
+    needs    { std.sys.Fs, std.tasks.Tasks }
+    fails    { ReadError, std.sys.IoError }
 {
-    std.sys.Net.get(url: "page-$i")?
+    let f = std.sys.Fs.open(store_path(source: source, key: key))?
+    defer std.sys.Fs.close(mut f)                   // every exit path…
+    errdefer std.sys.Fs.discard(mut f)              // …incl. race-loser cancellation
+    ReadResult { source: source, revision: 1, body: std.sys.Fs.read(mut f)? }
 }
 
-pub fn worker(rx: Channel<Job>) -> Channel<Result>
+pub fn serve_reads(rx: Channel<str>) -> Channel<ReadResult>
     task     { policy: graceful, join: handoff }    // drain-then-cancel; emits over a channel
     needs    { std.tasks.Tasks }
-    fails    { JobError }
+    fails    { ReadError }
 { … }
 ```
+
+**Effects (phase-0 vocabulary, → 03 §3):** `needs` names capabilities —
+`std.sys.Fs`, `std.tasks.Tasks`, … — and `fails` names the error set:
+domain enums (`ReadError`) plus service errors (`std.sys.IoError`),
+composed with `?`/`??`/`catch`/`fail` (→ 03 §3). Tests bind the same
+envelope with `provide { … }` doubles (`std.sys.MemFs`,
+`std.tasks.Tasks.Deterministic`, `std.{tasks,sim}.SimClock`) —
+compile-time resolution, no registry, no mocks. A `#[total]` task may not
+`need` IO services unless `#[unconfined]` — which waives **only** the
+no-IO restriction; termination is still required relative to the
+fair-scheduler contract (→ 03 §3/§6).
 
 **Composition:** a task's `needs` set is its permission set (→ 06 §6 runtime
 permissions); `std.tasks.Tasks` in `needs` marks a spawning/awaiting task.
@@ -116,11 +130,11 @@ subgraph.
 
 | family | property | sub-obligations (folded in) | check / measure |
 |---|---|---|---|
-| **`Conc.RaceFreedom`** | no two tasks mutate shared state without sync | race-freedom; handoff linearity (each `Channel`/`Sink` value handed off exactly once — extends the async/channel hand-off obligation) | **check** (static): borrow/ownership facts, solver-decidable goals |
-| **`Conc.NoBlockingWhileHolding`** | no blocking service call while holding a lock | lock-level order, re-entrant acquisition, blocking-while-holding, hand-off order — **extends** the existing 04 §3b obligation (lock levels alone don't prove deadlock freedom); cancel points preserve these | **check** (static) |
+| **`Conc.RaceFreedom`** | no two tasks mutate shared state without sync | race-freedom; handoff linearity (each `Channel`/`Sink` value handed off exactly once — extends the async/channel handoff obligation) | **check** (static): borrow/ownership facts, solver-decidable goals |
+| **`Conc.NoBlockingWhileHolding`** | no blocking service call while holding a lock | lock-level order, re-entrant acquisition, blocking-while-holding, handoff order — **extends** the existing 04 §3b obligation (lock levels alone don't prove deadlock freedom); cancel points preserve these | **check** (static) |
 | **`Conc.SchedulerTermination`** | every spawned task terminates or is collected, relative to the fair-scheduler contract | join/completeness (no orphan/detached); cancellation-safety (consistent at every cancel point, `errdefer` complete); liveness (no starvation, throughput under fair scheduler) — **extends** scheduler-termination relative to `std.tasks.Tasks.Deterministic` | join/cancel: **check**; liveness: **measure** (seeded) |
 
-Auto-discharge: structural facts (scope ownership, linear hand-off) silent;
+Auto-discharge: structural facts (scope ownership, linear handoff) silent;
 open goals print with known facts (→ 04 §3b step 4). Deep interleaving
 exploration → async proof track (→ 04 §3b step 6), off the interactive clock.
 
@@ -161,10 +175,10 @@ kebab-snake drift for new kinds). Envelope-compatible so one parser reads it:
 {
   "kind": "concurrency_check",
   "area": "concurrency",
-  "artifact": { "name": "worker", "hash": "fn-9f2c…" },
+  "artifact": { "name": "ReadApi.Race", "hash": "fn-9f2c…" },
   "entries": [
     { "family": "join", "result": "pass", "obligations": ["ob-…"],
-      "coverage": { "spawned": 4, "joined": 4, "cancelled": 0, "unjoined": 0 } },
+      "coverage": { "spawned": 2, "joined": 1, "cancelled": 1, "unjoined": 0 } },
     { "family": "liveness", "result": "pass", "seed": 8817263341,
       "replay": "quasi test --replay rt-9f2c…" }
   ]
@@ -210,36 +224,79 @@ Codes once, never reused; guide card per code (→ 05 §4.1); causal trace
 | 348x | liveness | 3480 starvation / scheduler-termination measure unproven |
 | 349x | drift & coverage | 3490 concurrency drift (`--concurrency-delta`); 3491 coverage gap (debt) |
 
-## 7. Worked example — paginated fetch under a task scope
+## 7. Worked example — the raced-replicas reference app
+
+`examples/raced-replicas/` is this layer's reference app: one read
+capability, two replicas, **first completion wins**. Service signature
+(§1.3 effects), task-declared fetches, and a race layer that composes
+them; the app's README mirrors this note (→ 10 §9):
 
 ```quasi
-pub fn fetch_all(indices: Vec<u64>) -> Vec<Page>
-    requires { indices.len() <= 64 }
-    ensures  { result.len() == indices.len() }
-    task     { policy: cancel-safe, join: value }
-    needs    { std.tasks.Tasks, std.sys.Net }
-    fails    { IoError }
+#![dialect(contracted)]
+
+pub service ReadApi {
+    fn fetch(key: str) -> ReadResult fails { ReadError, std.sys.IoError }
+}
+
+pub fn fetch_from(source: Replica, key: str) -> ReadResult
+    requires { key.len() > 0 }
+    ensures  { result.source == source && result.revision.value > 0 }
+    task { policy: cancel-safe, join: value }
+    needs { std.sys.Fs, std.tasks.Tasks }
+    fails { ReadError, std.sys.IoError }
 {
-    parallel {
-        for i in indices { std.tasks.spawn(fetch_page(i)) }   // scope owns each child
-    }                                                             // implicit join at exit
+    let f = std.sys.Fs.open(store_path(source: source, key: key))?
+    defer std.sys.Fs.close(mut f)                   // every exit path…
+    errdefer std.sys.Fs.discard(mut f)              // …incl. race-loser cancellation
+    std.tasks.sleep(std.time.millis(latency_of(source)))?   // modeled latency; a cancel point
+    ReadResult { source: source, revision: 1, body: std.sys.Fs.read(mut f)? }
+}
+
+layer ReadApi.Race: ReadApi {
+    fn fetch(key: str) -> ReadResult
+        task { policy: cancel-safe, join: value }
+        needs { std.sys.Fs, std.tasks.Tasks }
+        fails { ReadError, std.sys.IoError }
+    {
+        race {
+            fetch_from(source: .Primary, key: key),
+            fetch_from(source: .Secondary, key: key),
+        }                                  // winner joined; loser cancelled
+    }
+}
+```
+
+The race is tested deterministically — `provide` binds the doubles
+(§1.3), no sockets, no real clock; `parallel { … }` composes the same
+fetches when *all* results are wanted (joined at scope exit, declaration
+order). The pure decision rule (`race_winner` in the app's model module,
+tiers 2–4) stays the single source of truth the layer applies — the layer
+never invents its own race semantics:
+
+```quasi
+test "the faster replica serves the race" {
+    provide { std.sys.MemFs, std.tasks.Tasks.Deterministic, std.{tasks,sim}.SimClock } {
+        let result = ReadApi.Race.fetch(key: "phase-0")?
+        assert result.source == .Secondary        // 10 ms < 40 ms
+    }
 }
 ```
 
 ```
 $ quasi verify --interleavings 256 --shrink-interleavings --seed 8817263341
-concurrency_check  worker   pass
-  join:        4 spawned, 4 joined, 0 cancelled, 0 unjoined
-  race:        discharged (linear hand-off over Channel<Result>)
-  blocking:    discharged (no service call inside Mutex<Row, level-2>)
+concurrency_check  ReadApi.Race   pass
+  join:        2 spawned, 1 joined (winner), 1 cancelled (loser ran errdefer), 0 unjoined
+  race:        discharged (first completion wins; loser cancellation-safe)
+  blocking:    discharged (no blocking service call under a held lock)
   termination: measured under Tasks.Deterministic, seed 8817263341
   replay:      quasi test --replay rt-9f2c…
 
 $ quasi check --tasks
 concurrency coverage:
-  gap: 2 spawned tasks under `parallel` lack a `task` clause (contracted+)
-       cheapest close: `task { policy: cancel-safe, join: value }` (~1 obligation each)
-  gap: worker — cancellation-safety not discharged at the drain point
+  ok:  fetch_from — `task` clause (cancel-safe/value); errdefer set complete (CONC3)
+  ok:  ReadApi.Race.fetch — race children joined/cancelled at scope exit (CONC2)
+  gap: serve_reads — cancellation-safety not discharged at the graceful drain point
+       cheapest close: discharge the drain-point cancel obligations (~1 obligation each)
 ```
 
 A failure shrinks to a minimal interleaving (fewest preemptions) + replay
@@ -276,9 +333,11 @@ the system decide/schedule?"* → harness.
 
 ## See also
 
-→ 18-consolidation-ledger.md (SSOT) · → 41-scheduling-automation.md
+→ 18-consolidation-ledger.md (SSOT) · `examples/raced-replicas/`
+(the reference app for this layer — service + `task` clauses + `race`/
+`parallel` scopes + `provide` doubles) · → 41-scheduling-automation.md
 (`sched-repetition-total` extends the same scheduler-termination obligation;
 firings run under structured scopes) · → 39-edge-constrained.md
 (`@budget(tasks)` guards as degrade pressures) · →
 40-multi-tenancy-isolation.md (lifecycle per tenant partition;
-`tenant-budget-fit`) · → 03 §6, → 04 §3b, → 10 §5/§9, → 11 §4/§8, → 17 §4
+`tenant-budget-fit`) · → 03 §3/§6, → 04 §3b, → 10 §5/§9, → 11 §4/§8, → 17 §4
