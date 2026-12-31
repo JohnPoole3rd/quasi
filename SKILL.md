@@ -20,7 +20,7 @@ something that already exists:
 | Command | Gives you |
 |---|---|
 | `quasi guide` | one-screen start card |
-| `quasi guide <topic>` | one-screen card — 15 topics, see §8 |
+| `quasi guide <topic>` | one-screen card — 15 topics, see §9 |
 | `quasi guide std` | everyday std signatures (exact) |
 | `quasi pkg search <kw>` | offline package catalog — check before hand-rolling |
 | `quasi map --sig 'std.*<kw>*'` | matching signatures across std + loaded packages |
