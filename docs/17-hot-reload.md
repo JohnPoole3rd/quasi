@@ -5,8 +5,10 @@
 > and testing (→ 05, → 07). Compiler/runtime-facing per → 00 "Scope".
 
 **Thesis.** Quasi's incremental core already re-verifies only what changed and
-re-tests only what could break. Hot-reload extends that from *"re-verify
-incrementally"* to *"replace code in a running program"* — the same
+re-tests only what could break — measured, not assumed: the phase-0
+incremental-reproof spike (`spikes/reproof/`) hit 97.0% Z3 auto-discharge and
+56 ms re-prove after a single contract edit. Hot-reload extends that from
+*"re-verify incrementally"* to *"replace code in a running program"* — the same
 changed-parts discipline, applied to a live heap and verified before it lands.
 
 **Scope.** The language supplies the swap / migration / gate *mechanism*;
@@ -116,8 +118,10 @@ levels, → 03), and between `observe`/`act` loop steps (→ 13 §3).
 New code is verified *before* it lands. `quasi hot --check` composes three
 existing mechanisms into a **`swap-ready` verdict**:
 
-1. **Incremental re-verification** of the changed MIR subgraph (< 1 s budget,
-   → 06 §2).
+1. **Incremental re-verification** of the changed MIR subgraph (< 1 s budget —
+   measured by the phase-0 reproof spike: 56 ms after a single contract edit,
+   31 of 33 verdicts cache hits, only the edited contract's obligations go
+   back to Z3; `spikes/reproof/run.sh`; → 06 §2).
 2. **Contract-delta detection** — no silent weakening (→ 03); a weakened
    contract is a review event, not a silent swap.
 3. **Selective testing** — only re-test what the change could break; skipped
@@ -126,6 +130,29 @@ existing mechanisms into a **`swap-ready` verdict**:
 The new code object earns a **`swap-ready` verdict** keyed by content hash.
 Re-verification stays incremental because obligation hashes cover only the
 changed subgraph — no full re-proof.
+
+**The contract-edit re-verify flow is measured (phase-0 spike,
+`spikes/reproof/`).** The spike's edit flow — edit one contract, re-verify,
+cache verdicts — is exactly the swap gate's flow, and its findings carry into
+the gate design:
+
+- **Obligation identity** = structural hash of statement + dependency set +
+  solver config (spike: FNV-1a). A `requires`/`ensures` edit invalidates only
+  obligations whose statement-or-dependency hash changed (→ 04 §3b step 5);
+  unchanged contracts keep cached verdicts. Auto-discharge measured at 97.0%
+  of obligations (≥ 60% D6 gate), so the swap gate does not wait on manual
+  proofs for typical Layer-S contracts; deep induction goals fall to the
+  manual proof track (→ 04 §3a).
+- **On-demand SMT preamble:** only the datatypes + defining axioms an
+  obligation actually uses enter its script — pure-arithmetic obligations get
+  quantifier-free scripts decided in tens of ms; a full quantified preamble
+  turned trivial linear goals into ~2 s MBQI churn (measured).
+- **Division obligations:** `a / b` encodes as Euclidean division with
+  per-occurrence quotient/remainder instance axioms — the solver's built-in
+  `/` is uninterpreted (measured: valid goals came back `sat`).
+- **A gate miss is never silence:** a miss fires the logged D7 fallback —
+  tier 3 degrades to solver-only checking, tier-5 proofs cached separately
+  (→ 09 D7).
 
 **Consolidation obligation families compose into the gate (→ 18 §5).** The
 swap-ready verdict also discharges the area-specific families whose artifacts
@@ -190,7 +217,8 @@ restart, no state loss.
 keeps its address, so `Shared<T>` handles stay valid; the decision is logged.
 
 **E3 — Verified pre-swap gate.** Edit `paginate`'s body. `quasi hot --check`
-re-verifies only the changed obligations (< 1 s), contract-delta empty,
+re-verifies only the changed obligations (the spike's measured edit flow:
+56 ms, only the edited contract back to Z3), contract-delta empty,
 selective tests rerun only the pagination tests (others skipped with a recorded
 verdict). A `swap-ready` verdict is cached → cleared to land.
 
@@ -210,3 +238,4 @@ decision log.
 - → 07-stdlib-ecosystem.md — `Call.Loopback`, `Tasks.Deterministic`, `SimClock`.
 - → 10-pseudocode.md — syntax: `@hot`, `migrate`, `replace`.
 - → 11-new-ideas.md — §15 (hot-reload as a bold idea), §4 (`@budget`), §5 (decision log).
+- → `spikes/reproof/README.md` — the phase-0 incremental-reproof spike whose measured gates (97.0% auto-discharge, 56 ms re-prove) back §5's swap-ready numbers.
