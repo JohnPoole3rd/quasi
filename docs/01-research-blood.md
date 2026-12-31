@@ -10,6 +10,11 @@ and then wait on compiling, tests and merges — Blood goes after that wait.*
 then be less familiar." That is the design center: **optimize the agent's
 edit–verify loop, not the human's reading experience.**
 
+> **Phase-0 sync.** Each lesson below is stated in the frozen phase-0
+> vocabulary (→ 44-glossary.md); §11 maps every lesson to the phase-0
+> artifact that carries it — spec v0, the Layer S freeze, and the
+> corpus + spike gates.
+
 ---
 
 ## 1. Incremental checks (the headline feature)
@@ -34,7 +39,11 @@ one-line change to a compiler function took **~0.2 seconds**.
 
 **Lesson for Quasi:** the incremental engine is not an optimization, it's the
 architecture. Verdicts are content-addressed facts in a store; every verb is a
-query over the store.
+query over the store. Phase 0 froze this as the thesis: **incremental
+re-verification < 1 s per edit at every tier**, with obligation-level identity
+(structural hash of statement + dependency set, → 04 §3b) and first-time deep
+proofs on the async proof track; the "< 1 s check+test" gates are measured on
+the committed dogfood fixture (`fixtures/monorepo/`, → 08).
 
 ## 2. Typed effects: `needs` / `fails` / `provide`
 
@@ -69,7 +78,12 @@ test "read the page size from a file" {
 
 **Lesson for Quasi:** effects make code *testable by signature*. An agent can
 tell what a function touches without reading its body — that's exactly the
-property an agent needs when deciding what to swap in a test.
+property an agent needs when deciding what to swap in a test. Spec v0 keeps
+the `needs`/`fails`/`provide` triple verbatim and extends it: services carry
+contracts and laws, so every deterministic double (`std.sys.MemFs`,
+`std.tasks.Tasks.Deterministic`, …) must satisfy the same `requires`/`ensures`
+as the real service — the checker proves double-vs-service conformance at
+tier 3+ (→ 03 §3, → 44 §2).
 
 ## 3. Memory safety: ownership without lifetime syntax
 
@@ -92,7 +106,9 @@ parameters* (Rust's biggest syntax tax is gone).
 
 **Lesson for Quasi:** the borrow/move *at the call site* is the key ergonomic
 win — the reader of a call line knows the ownership story without seeing
-signatures. Combine with Rattle's linear-by-default (see `02`).
+signatures. Spec v0 fuses it with Rattle's linearity as **linear by default,
+precisely** — used exactly once, no silent leak — with scope-anchored borrows
+and *no lifetime syntax anywhere* (→ 03 §4, frozen spellings in → 44 §6).
 
 ## 4. Verification built into the test story
 
@@ -108,9 +124,13 @@ are ordinary language features, not external tools.
   (e.g. a month restricted to 1..12). Validate unknown input before treating it
   as a refined type.
 
-**Lesson for Quasi:** seeds + replay + shrinking make verification *deterministic
-and debuggable* — an agent can reproduce any failure exactly. This is the
-tier-3 rung of Quasi's ladder (`04`).
+**Lesson for Quasi:** seeds + replay + shrinking make verification
+*deterministic and debuggable* — an agent can reproduce any failure exactly.
+In Quasi's frozen ladder this is **tier 4 (explored)**: property tests
+(`test "..." (seed: u64, mut random: std.rand.Tape)`) plus model checking
+(`model "name" (…)` items checked by `quasi verify`) sit above
+`requires`/`ensures` contracts (tier 3) and below ghost invariants + laws
+(tier 5) (→ 04).
 
 ## 5. Structured concurrency with deterministic simulation
 
@@ -135,6 +155,10 @@ swappable via `provide`. WASM caveat: tasks run sequentially there.
 
 **Lesson for Quasi:** deterministic sim doubles as *standard library services*,
 not a testing framework. Agents get reproducible concurrency tests for free.
+Spec v0 keeps this shape: `race`/`parallel`/`timeout`/`fork` with spawn
+scoping (no detached tasks), and the simulation services are first-party
+deterministic doubles (`std.tasks.Tasks.Deterministic`, `std.sim.SimClock`)
+swapped via `provide` (→ 03 §6, → 44 §2).
 
 ## 6. Compile-time code generation
 
@@ -158,7 +182,11 @@ socket* (`Users.Http.App`, `http.Call.Loopback`).
 
 **Lesson for Quasi:** codegen attributes are how the language stays small while
 the ecosystem stays rich. Agents write the struct; the router, client, and
-serializer are derived and therefore consistent by construction.
+serializer are derived and therefore consistent by construction. Spec v0 ships
+the `@derive` family (`std.Json`, `Eq`, `Show`, `Copy`, `cli.Command`,
+`http.Api`, `sql.Row`) with `layer Name.Live: Name` service impls and the FFI
+pair `@ffi` (inbound) / `@export` (outbound); derived code inherits the
+source type's invariants and laws (→ 03 §7).
 
 ## 7. Batteries included, same repository
 
@@ -172,8 +200,10 @@ the compiler repo, all versioned together.
 
 **Lesson for Quasi:** an agent's #1 failure mode is hand-rolling something that
 already exists. Blood fights this with an *offline* catalog: `blood pkg search`
-and `blood map --sig 'std.*<kw>*'` before writing any helper. Quasi must ship
-the same discovery surface inside the binary.
+and `blood map --sig 'std.*<kw>*'` before writing any helper. Spec v0 ships
+the same discovery surface inside the binary: `quasi guide` / `map` / `show` /
+`pkg search` are registry verbs, and every std service has at least one
+deterministic double (→ 06 §6, → 07 §1, → 44 §5).
 
 ## 8. Agent-first surface (the tooling is the product)
 
@@ -202,7 +232,12 @@ instruments for it:
 
 **Lesson for Quasi:** the skill file, guide cards, and signature files are
 *shipped artifacts*, versioned with the compiler, generated from the same
-source of truth as the language itself.
+source of truth as the language itself. Phase 0 delivered exactly this set:
+`SKILL.md`, `AGENTS.md`, 15 guide cards (`guides/01-language.md` …
+`guides/15-proofs.md`) plus the signature-file format spec
+(`guides/16-signature-files.md`), and the eval-harness policy — every syntax
+change decided **reject / warn-normalize / accept** on agent evals
+(→ 05 §5, → 44 §5).
 
 ## 9. Performance posture
 
@@ -214,8 +249,13 @@ source of truth as the language itself.
   [--compare TAG|PATH]`, `blood bench [--compare REF]`, `@budget` for hard
   allocation limits in tests.
 
-**Lesson for Quasi:** speed claims must be *measurable by the same CLI the agent
-uses* — bench and profile are verbs, not a separate ecosystem.
+**Lesson for Quasi:** speed claims must be *measurable by the same CLI the
+agent uses* — bench and profile are verbs, not a separate ecosystem. Quasi's
+posture is the phase-0 thesis made measurable: incremental re-verification
+< 1 s per edit at every tier, first-time deep-proof cost amortized via the
+obligation cache on the async proof track — measured on the committed
+~100k-line dogfood fixture (`fixtures/generate.sh` → `fixtures/monorepo/`,
+→ 00, → 08).
 
 ## 10. What Blood deliberately does NOT do (worth copying)
 
@@ -226,3 +266,53 @@ uses* — bench and profile are verbs, not a separate ecosystem.
 - Honest pre-alpha posture: known checker gaps and unaudited crypto are
   published up front (`SECURITY.md`, guide warnings), not buried.
 - No usage data, no auto-update checks — agents can run it in sandboxes safely.
+
+**Lesson for Quasi:** smallness is policy, not accident. Spec v0 freezes these
+rules as surface law: one statement per line, `//`/`///`-only comments, no
+trailing `;`, no lifetime syntax, zoned clause order
+(`intend` → `requires`/`ensures` → `schedule`/`cache`/`task` → `needs`/`fails`
+→ `on_fail`), and exactly three dialects — `quick` / `contracted` / `proved`
+(→ 03 §8–9, frozen spellings in → 44 §6).
+
+---
+
+## 11. Phase-0 sync — where these lessons landed
+
+Phase 0 (→ 08-roadmap.md) froze the answers to the lessons above. The frozen
+vocabulary is one spelling per concept (→ 44-glossary.md); this table maps
+each Blood lesson to the phase-0 artifact that carries it.
+
+| Lesson (§) | Phase-0 artifact | Frozen form |
+|---|---|---|
+| Incremental engine is the architecture (§1) | store-backed pipeline + obligation identity | < 1 s re-verification per edit at every tier; structural-hash obligation IDs (→ 04 §3b, → 06) |
+| Effects testable by signature (§2) | spec v0 effects surface | `needs`/`fails`/`provide`; services carry contracts; deterministic doubles (→ 03 §3, → 44 §2) |
+| Ownership without lifetime syntax (§3) | spec v0 ownership algebra | linear by default, scope-anchored borrows, call-site modes `f(x)` / `f(mut x)` / `f(move x)` (→ 03 §4) |
+| Verification in the test story (§4) | 5-tier ladder | 1 typed / 2 promised / 3 contracted / 4 explored / 5 proved; property tests + `model` items at tier 4 (→ 04) |
+| Deterministic sim concurrency (§5) | structured concurrency + doubles | `race`/`parallel`/`timeout`/`fork`, spawn scoping, `Tasks.Deterministic` + `SimClock` (→ 03 §6) |
+| Codegen attributes (§6) | `@derive` family + FFI pair | `@derive(std.Json, …)`, `layer Name.Live: Name`, `@ffi` / `@export` (→ 03 §7) |
+| Offline discovery (§7) | CLI registry verbs | `guide` / `map` / `show` / `pkg search`, offline (→ 06 §6) |
+| Tooling is the product (§8) | onboarding set | `SKILL.md`, `AGENTS.md`, `guides/` ×15 + signature-file spec; eval decisions reject / warn-normalize / accept (→ 05, → 44 §5) |
+| Measurable speed (§9) | dogfood fixture + gates | `fixtures/monorepo/` (~100k lines) is the standing benchmark corpus (→ 08) |
+| Smallness as policy (§10) | frozen surface rules | one statement per line, `//`-only comments, no trailing `;`, no lifetimes, zoned clause order, dialects exactly `quick` / `contracted` / `proved` (→ 44 §6) |
+
+**Layer S freeze + gates (the quantitative half).** The contract spec language
+is frozen in two layers (→ 04 §3a): **Layer S** (spec core — first-order +
+equality + user-defined predicates, quantifiers, induction over declared
+datatypes, decidable-ish fragments mapping to SMT/Z3 for auto-discharge) and
+optional **Layer D** (dependent extensions, tier 5). The freeze is measured,
+not asserted:
+
+- **Corpus:** ≥ 30 contracts at `corpus/layer-s/NNN-<slug>.quasi` +
+  `corpus/layer-s/MANIFEST.md`, incl. quantifier and induction cases, with
+  per-contract **decidability** and **discharge verdicts** — the standing
+  input to the **D6 trigger** (< 60% auto-discharge forces a Layer-S
+  redesign, → 09 D6).
+- **Spike gates:** the incremental-reproof spike (`spikes/reproof/`, 20
+  Layer-S contracts through Z3) passed both phase-0 gates — **97.0%
+  auto-discharge** (≥ 60%) and **56 ms re-prove** (< 1 s) after a single
+  contract edit — so the **D7 fallback** (solver-only tier 3) did not fire
+  (→ 08, → 09 D7).
+- **Harness:** the syntax-eval harness ran the canonical 8-task list
+  (T1–T8, `harness/tasks.tsv`) for 4 recorded iterations with
+  reject / warn-normalize / accept decisions (`harness/results/INDEX.md`,
+  ≥ 3 required).
