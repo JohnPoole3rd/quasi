@@ -185,14 +185,17 @@ harness/run.sh --check    # validate inputs + print planned decisions, write not
   `harness/proposals/*.prop` (≥ 3 files; unique `ITER` numbers).
 - Outputs: `harness/results/iter-NN-<slug>.md` per iteration +
   `harness/results/INDEX.md` (rebuilt each run from the current proposal
-  set); machine-readable per-run summary in `harness/.tmp/last-run.jsonl`
-  (local data, gitignored).
+  set) + `harness/results/decisions.jsonl` (committed decision log: one
+  line per task decision — `iter`, `slug`, `task`, `decision`,
+  `recorded_at` UTC timestamp); machine-readable per-run summary in
+  `harness/.tmp/last-run.jsonl` (local data, gitignored).
 - Exit codes: **0** = every planned iteration ran and was recorded with
   complete decisions (8/8 per-task decisions + iteration decision);
   **1** = run completed but a recording is incomplete; **2** = harness/data
   error (missing or malformed inputs, fewer than 3 planned iterations).
 - Determinism: reruns are byte-stable given the same inputs; set
-  `HARNESS_DATE=YYYY-MM-DD` to pin the recorded run date.
+  `HARNESS_DATE=YYYY-MM-DD` and/or `HARNESS_TIME=HH:MM:SS` to pin the
+  recorded timestamp (default: the current UTC clock).
 
 Phase 0 mode: the stage-0 compiler is a stub, so metric values are recorded
 eval inputs (from protocol dry-runs against the docs/18 canonical forms),
