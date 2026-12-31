@@ -216,7 +216,11 @@ pub const VERBS: &[VerbSpec] = &[
                 "check declared policies (governance)",
             ),
         ],
-        positionals: &[],
+        positionals: &[p(
+            "path",
+            false,
+            "file or project path (default: current package)",
+        )],
     },
     VerbSpec {
         name: "test",

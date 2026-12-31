@@ -271,8 +271,31 @@ mod tests {
     fn positional_validation() {
         let err = run_err(&["new"]);
         assert!(err.contains("verb 'new' requires <name>"));
+        // check carries one optional <path> positional: two extras exceed it.
         let err = run_err(&["check", "a", "b"]);
-        assert!(err.contains("takes no positional arguments"));
+        assert!(err.contains("too many arguments for 'check': takes at most 1"));
+        // A verb with no positionals still rejects any argument.
+        let err = run_err(&["prove", "stray"]);
+        assert!(err.contains("verb 'prove' takes no positional arguments"));
+    }
+
+    #[test]
+    fn check_accepts_optional_path_positional() {
+        // No path: defaults to the current package; no args line.
+        let out = run_ok(&["check"]);
+        assert!(out.contains("quasi check —"));
+        assert!(!out.contains("args:"));
+        // With a path: echoed in the tty verdict (docs/05 §4 anatomy).
+        let out = run_ok(&["check", "fixtures/monorepo"]);
+        assert!(out.contains("quasi check —"));
+        assert!(out.contains("args: fixtures/monorepo"));
+        // Path combines with verb flags.
+        let out = run_ok(&["check", "--grades", "core/ids"]);
+        assert!(out.contains("args: core/ids"));
+        // JSON verdict stays machine-readable and carries the path.
+        let out = run_ok(&["--json", "check", "fixtures/monorepo"]);
+        assert!(out.starts_with("{\"kind\":\"check_verdict\""));
+        assert!(out.contains("\"args\":[\"fixtures/monorepo\"]"));
     }
 
     #[test]
