@@ -1,0 +1,213 @@
+.Dd December 30, 2026
+.Dt QUASI 1
+.Os
+.Sh NAME
+.Nm quasi
+.Nd the Quasi toolchain — correctness as a compile-time fact
+.Sh SYNOPSIS
+.Nm
+.Op Ar verb
+.Op Ar arguments ...
+.Op Ar flags
+.Sh DESCRIPTION
+.Nm
+is the one-binary toolchain for Quasi.
+Quasi is strictly a compiler / language project: syntax, types, effects,
+contracts, and verification are the compiler's job; orchestration, decisions,
+and approvals belong to the wrapping harness.
+.Pp
+Every invocation resolves one verb, validates its arguments and flags, and
+prints a verdict.
+The inner loop, in spec vocabulary:
+.Bd -literal -offset indent
+edit -> quasi check    types, effects, ownership, obligations
+                      (incremental; < 1 s per edit at every tier)
+     -> quasi test     only tests whose results can't have changed
+                      (selective; counterexamples shrink and replay
+                       deterministically)
+     -> quasi prove    open goals, one at a time
+                      (cached per obligation; deep first-proofs run on
+                       the async proof track)
+     -> fix, then loop
+.Ed
+.Pp
+The ship gate is .Ql check && test && prove && lint.
+The gate reflects the tier a package claims: .Ql prove joins the gate
+automatically at tier 3+ (contracted and above), .Ql verify at tier 4+, and
+.Ql debt --budget N% is an opt-in ceiling (off until one is set).
+.Ql bench is a measurement tool, not a gate.
+.Pp
+The verification ladder (tiers) the gate reflects:
+.Bl -bullet -compact
+.It
+Tier 1 — types + effects.
+.It
+Tier 2 — totality (terminates / no panic).
+.It
+Tier 3 — contracts (requires / ensures, Layer S).
+.It
+Tier 4 — + property tests and model checking.
+.It
+Tier 5 — + proofs (ghost invariants, laws).
+.El
+.Pp
+The verbs documented here never edit files; the cache lives outside the
+project
+.Pq ~/.cache/quasi — prunable, no usage data, no auto-update.
+.Pp
+Every verdict kind shares one anatomy — expected vs actual, derivation, and
+fixes — so an agent learns one format.
+Diagnostics name the exact fix, not just the fault, and carry stable
+.Ql QUASI#### codes
+so they can be grepped and branched on.
+.Pp
+Stage-0: dispatch prints a stub verdict per verb until the compiler crates
+are wired in; the verb surface and flag vocabulary are frozen
+.Pq docs/06 §6 is the canonical registry.
+.Sh VERBS
+Every verb accepts the global flags below.
+The full registry spans five groups — start/learn, verify, ship, packages,
+integration — listed by .Ql quasi --help.
+The four core verbs:
+.Ss check
+Types, effects, ownership, and obligations — incremental; < 1 s per edit at
+every tier.
+.Pp
+.Dl quasi check [path] [flags]
+.Pp
+.Bl -tag -width ".Cm --version-impact" -compact
+.It Ar path
+File or project path (default: current package). Optional.
+.It Cm --grades
+Tier mix per package — verification coverage, e.g. tier1: 62%, tier3: 31%,
+tier5: 7%.
+.It Cm --next
+Suggest the cheapest rung that would close a named gap — debt-aware.
+.It Cm --contract-delta
+What changed: contract edits and new axioms since baseline (review events).
+.It Cm --intent-drift
+What diverged: contract changed but anchor didn't.
+.It Cm --version-impact
+Semver impact of contract/axiom changes.
+.It Cm --docs
+Living-example gate: fenced blocks compile and run.
+.It Cm --tasks
+Concurrency task-model check.
+.It Cm --examples
+Extract and check every fenced example block.
+.It Cm --derive
+Draft derivation candidates from contracts.
+.It Cm --policies
+Check declared policies (governance).
+.El
+.Ss test
+Run only tests whose results can't have changed — selective; counterexamples
+shrink and replay deterministically.
+.Pp
+.Dl quasi test [filter] [flags]
+.Pp
+.Bl -tag -width ".Cm --shrink-interleavings" -compact
+.It Ar filter
+Substring or glob — runs only matching tests. Optional.
+.It Cm --seed Ar N
+Deterministic seed for property runs.
+.It Cm --replay Ar token
+Replay a stored counterexample token (rt-...).
+.It Cm --fuzz Ar budget
+Fuzz budget: N iterations or Ns duration.
+.It Cm --derive
+Draft candidate tests from contracts (covers clauses).
+.It Cm --examples
+Run examples extracted from docs.
+.It Cm --interleavings Ar N
+Concurrency: interleave budget per test.
+.It Cm --shrink-interleavings Ar N
+Concurrency: shrink interleaving counterexamples.
+.El
+.Ss prove
+Discharge proof obligations one at a time — cached per obligation; deep
+first-proofs run on the async proof track.
+.Pp
+.Dl quasi prove [flags]
+.Pp
+Takes no positional arguments.
+.Pp
+.Bl -tag -width ".Cm --fleet-summary" -compact
+.It Cm --goals
+List open proof obligations with known facts at that point in the code.
+.It Cm --check
+Re-verify stored proof objects (kernel re-derives ensures from MIR facts).
+.It Cm --suggest
+Auto-discharge candidates for simple contracts.
+.It Cm --fleet
+Distribute goals across the store work queue.
+.It Cm --fleet-summary
+Machine-readable fleet summary (--json).
+.It Cm --workers Ar N
+Fleet: worker count.
+.El
+.Ss bench
+Run the benchmark harness — measurement tool, not a gate.
+.Pp
+.Dl quasi bench [flags]
+.Pp
+Takes no positional arguments.
+.Pp
+.Bl -tag -width ".Cm --compare" -compact
+.It Cm --compare Ar ref
+Compare against a previous bench run (regression check in CI).
+.El
+.Sh GLOBAL FLAGS
+.Bl -tag -width ".Cm --all-errors" -compact
+.It Cm --json
+Machine-readable verdict (implies .Cm --format=json).
+.It Cm --format Ar fmt
+Output format: tty | compact | json.
+.It Cm --all-errors
+Show the full cascade instead of one-at-a-time.
+.It Cm --help
+Show usage and flags for this verb. Short form: .Cm -h.
+.It Cm --version
+Print the version and exit. Short form: .Cm -V.
+.El
+.Pp
+Value-taking flags accept both .Cm --flag=value and .Cm --flag value.
+A bare .Cm -- ends flags; later bare tokens are still verb / positionals.
+.Sh EXIT STATUS
+.Bl -tag -width "status" -compact
+.It Li 0
+Verdict or help printed successfully.
+.It Li 2
+Usage error — a message and fix suggestions on stderr
+.Pq the exact fix, not just the fault.
+.El
+.Sh EXAMPLES
+.Bd -literal -offset indent
+# Inner loop on the current package
+quasi check
+
+# Coverage mix + the cheapest next rung that closes a named gap
+quasi check --grades --next
+
+# Check one project directory
+quasi check fixtures/monorepo
+
+# Selective property-test replay with a fixed seed
+quasi test pagination --seed 42
+
+# Replay a stored counterexample token
+quasi test --replay rt-9f3a2b
+
+# Open proof obligations, with known facts at each point
+quasi prove --goals
+
+# Machine-readable regression check against a previous bench run
+quasi --json bench --compare main
+.Ed
+.Sh SEE ALSO
+.Ql quasi guide <topic>
+prints one-screen guide cards (language, ownership, effects, packages,
+concurrency, testing, perf, ffi, style, naming, traps, upgrading, proofs;
+or .Ql std for everyday std signatures).
+The canonical verb registry is docs/06-compiler-architecture.md §6; the
+inner-loop contract is docs/05-agent-workflow.md §3.
