@@ -31,6 +31,13 @@ App-specific entry points on top of the two above:
 
 ## Shared conventions
 
+- **Repo gate**: `sh examples/check-examples.sh` verifies this tree on three
+  axes — every Layer S proposition (`requires`/`ensures`/`ghost`/refinement)
+  parses per the frozen grammar (docs/04 §3a-i), app names match the
+  canonical `examples/<name>/` tokens docs/08-roadmap.md spells, and the
+  READMEs agree with the sources (layout trees, quoted fragments, quickstart
+  commands). Machine-readable report:
+  `target/quasi/examples-check/report.txt` (gitignored via `/target`).
 - **Layout**: each app is `package.quasi` + `README.md` + `src/` with a
   `main.quasi` (wiring only), a `lib.quasi` (package surface), and module
   files for the pure core, the service/layer, and the tests.

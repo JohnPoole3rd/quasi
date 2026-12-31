@@ -70,7 +70,8 @@ Deliverables:
       Evidence: `examples/cli-service/` (needs/fails/provide + doubles),
       `examples/paginate/` (requires/ensures contract),
       `examples/raced-replicas/` (race layer) — indexed in
-      `examples/README.md`.
+      `examples/README.md`; gated by `examples/check-examples.sh` (Layer S
+      parse per docs/04 §3a-i, canonical names, README/source parity).
 
 **Done when:** an agent reading only the spec + skill file can write a
 compilable-looking program in the target syntax with ≤ 1 syntax error class
