@@ -181,7 +181,7 @@ decision-log entries — "why did the SDK shrink" stays auditable.
 | `quasi check --embed-delta` | what changed since baseline: sdk/entry/profile/config/host-obligation deltas, with compat classification + `version_impact_hint` |
 | `quasi check --embed-drift` | what diverged: declared vs actual (sdk clause vs real public surface, unbound host services, profile drift, entry-totality gaps, ad-hoc-without-declaration) |
 | `quasi check --embed-coverage` | coverage **view** over the `embed` debt dimension (ledger §4a) — invocation convenience, not a third verdict kind (L2) |
-| `quasi debt --dimension embed` | scoring: opinionated weights (entry point ×3, host obligation ×2, sdk item ×1, profile ×2, config field ×1, tier choice ×1); named gaps + cheapest-close; ceiling `--budget 15%`; trending store-recorded |
+| `quasi debt --areas embed` | scoring: opinionated weights (entry point ×3, host obligation ×2, sdk item ×1, profile ×2, config field ×1, tier choice ×1); named gaps + cheapest-close; ceiling `--budget 15%`; trending store-recorded. Stage-0 registry vocabulary: `debt` carries `--budget` + `--areas` (crates/quasi-cli registry, mirroring 06 §6) |
 
 ## 7. Machine-readable verdicts
 
@@ -259,7 +259,24 @@ The compiler declares, checks, and verifies; it does not decide which
 profile/host is optimal, run approval lifecycles, or coordinate multiple
 embedders.
 
-## 11. Decisions (ledger §2 renumbered)
+## 11. Phase-0 surfaces — where embedding lives in the stage-0 host
+
+Phase 0 lands embedding's *carrier* surfaces before the `embed` checker is
+wired; each maps onto a seam this note already defines.
+
+| Surface | Phase-0 landing | Maps to |
+|---|---|---|
+| Item kind | `embed` is one of the base kinds — guide cards (`guides/01-language.md`, `guides/16-signature-files.md`) list it among declaration kinds | §1 |
+| Editor protocol | `crates/quasi-lsp/` stage-0 scaffold (`scaffold()` stub; → 15 §4: editor-standard JSON protocol, matrix VS Code / Zed / Neovim / Sublime), served by the `lsp` verb (integration group, stdio) | §10 — harness consumes the SDK surface in-editor |
+| Editor assets | `editors/` — static, offline-first support for `.quasi` sources + `package.quasi` manifests; `editors/README.md` is the asset index (shared TextMate-grammar vocabulary mirrored per front end). Phase-0 scope is stub-level highlighting, `embed` + clause keywords included; follow-ups (LSP wiring, tree-sitter grammar, `vsce` packaging, snippets) are documented there | §1 — sdk/entry visibility in-editor |
+| CLI verb contract | `crates/quasi-cli/` registry mirrors 06 §6 (P0-4 SSOT): `check --grades` / `--next` (§8), area flags `--embed-delta` / `--embed-drift` / `--embed-coverage` registered in 06 §6 (§6), `debt --budget` / `--areas` (§6 ceilings), `rewrite --dry-run` (§5 mechanical sdk migration), `lsp` (§10). Stage-0 policy: verbs never edit files; cache lives outside the project (`~/.cache/quasi`); `--json` verdict envelope (§7) | §§6–8 |
+
+The stage-0 registry ships a flag *subset* per the bootstrap plan (15 §4:
+pure-data registry, stub verdicts; compiler crates wired in as they land) —
+the embed area flags above are the registered target vocabulary, not yet
+dispatched beyond stub verdicts.
+
+## 12. Decisions (ledger §2 renumbered)
 
 | ID | Decision |
 |---|---|
@@ -275,6 +292,7 @@ embedders.
 
 - → 18-consolidation-ledger.md (L3 `embed` kind; §4a flags, §5 families, §6b verdict kinds, §7 EMB column)
 - → 03-language-design.md §3 (effects) · → 04-verification-system.md §3a/§3b (spec language, obligation pipeline)
-- → 06-compiler-architecture.md §8 (runtime tiers) · → 07-stdlib-ecosystem.md §1/§3 (services/doubles, pkg lifecycle)
+- → 06-compiler-architecture.md §6/§8 (canonical CLI verb registry, runtime tiers) · → 07-stdlib-ecosystem.md §1/§3 (services/doubles, pkg lifecycle)
+- → 15-rust-bootstrap.md §4 (stage-0 crate map incl. `quasi-lsp`) · → editors/README.md (editor asset index)
 - → 10-pseudocode.md §2/§15 (slot pattern, manifest) · → 25-ffi-interop.md (outbound mirror) · → 21-distribution-registry.md (publish lifecycle)
 - → 31-collaboration.md (handoff packets carry embed state) · → 33-structural-evolution.md (api-class refactors drive sdk evolution) · → 34-reflection-learning.md (embed lessons feed heuristic updates)
