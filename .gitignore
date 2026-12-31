@@ -2,6 +2,11 @@
 /target
 **/*.rs.bk
 
+# Signature-file generator build output (build:
+# rustc -O -o tools/quasi-sig tools/quasi-sig.rs). The generated .sig
+# files are committed artifacts and are deliberately NOT ignored.
+/tools/quasi-sig
+
 # Synthetic dogfood fixture (fixtures/generate.sh).
 # The committed benchmark tree lives at fixtures/monorepo/ (tracked by
 # design); only ad-hoc generator runs via MONOREPO_OUT are scratch.
