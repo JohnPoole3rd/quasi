@@ -267,7 +267,35 @@ drift case: agent:session-99 commits on the same branch without a role_binding
 The compiler never decides *who does what*; it holds collaboration artifacts to
 the same declared-fact standard as contracts and axioms.
 
-## 11. Decisions (ledger §2 renumbered)
+## 11. Phase-0 collaboration surfaces — where the layer lives in the repo
+
+The Collaboration Surface is not a future-tense design: phase 0 already wires
+its declared-fact discipline into the repo's contribution surfaces. The map
+below is the sync contract — when any of these files moves, this table moves
+with it (doc-sync travels with the change, CONTRIBUTING §4).
+
+| Surface piece | Phase-0 repo surface | Sync fact |
+|---|---|---|
+| `handoff` discipline | [CONTRIBUTING.md](../CONTRIBUTING.md) §1 (branch & PR flow) | one PR = one idea, focused branch, PR body carries what/why/checks + decision record — the human-side `handoff` record: `why` points at evidence, never restates it |
+| `role_binding` | CONTRIBUTING §1 branch naming | agent lanes use Kongchi naming `kongchi/<run>/<lane>`; human branches free-form (`feat/…`, `fix/…`, `docs/…`) — the branch *is* the declared role surface |
+| `delegation` + review | [CODE_OF_CONDUCT.md](../CODE_OF_CONDUCT.md) §1/§3 | role pairing (human reviews specs/contracts, checker reads proofs); disputes are recorded as decision entries (date · decision · rationale · evidence · status), not resolved in thread |
+| decision log | CONTRIBUTING §3 (decision-record convention) | **decisions are recorded, not absorbed** — syntax/form: reject / warn-normalize / accept computed mechanically by `harness/run.sh` from [harness/protocol.md](../harness/protocol.md) §5 thresholds (evidence in `harness/results/`, ≥ 3 iterations, never hand-edited into proposal files); gate decisions: `decisions/` ledger mirroring [18-consolidation-ledger.md](18-consolidation-ledger.md) §12; spec/stance: ledger wins over note — fix the note, outcomes logged in [09-open-questions.md](09-open-questions.md) |
+| merge classification (§3) | CONTRIBUTING §1.3–4 + repo gates | additive ↔ **accept/warn-normalize** (ship as-is or normalize via formatter + lint); breaking ↔ **reject** posture (review event + decision entry). Same mechanical vocabulary, branch level |
+| diagnostics (3030–3039, §8) | guide-card system (docs-as-data) | every diagnostic code lands in its topic guide card (`guides/NN-<topic>.md`, served by `quasi guide <topic>`, registered in the [SKILL.md](../SKILL.md) §9 registry); codes assigned once, never reused |
+| harness decision conventions | [harness/protocol.md](../harness/protocol.md) §5/§7 | reject / warn-normalize / accept at task level, REJECT / WARN-NORMALIZE / ACCEPT at iteration level, computed from recorded metrics — the exact decision posture §2 and D279 adopt for collaboration verdicts |
+
+Two invariants the phase-0 surfaces enforce that this layer inherits:
+
+1. **Mechanical, not editorial.** Harness decisions are computed from
+   thresholds, not written by hand; likewise a collaboration verdict
+   (additive/breaking merge, `--collab-drift` finding) must be derivable from
+   recorded store facts — a hand-written verdict with no backing evidence is a
+   CoC §2 "evidence-free assertion" failure.
+2. **Record, then merge.** Both CONTRIBUTING and this layer require the
+   decision record to exist *before* merge: failing checks do not merge, and a
+   breaking merge without a review event + decision entry is QUASI3037.
+
+## 12. Decisions (ledger §2 renumbered)
 
 | ID | Decision |
 |---|---|
@@ -280,6 +308,8 @@ the same declared-fact standard as contracts and axioms.
 
 ## See also
 
+- → [CONTRIBUTING.md](../CONTRIBUTING.md) (branch & PR flow, checks, decision-record convention, house rules) · → [CODE_OF_CONDUCT.md](../CODE_OF_CONDUCT.md) (expected behavior mapped to the contribution flow) · → [harness/protocol.md](../harness/protocol.md) (reject / warn-normalize / accept thresholds, §5)
+- → [SKILL.md](../SKILL.md) §9 guide registry (docs-as-data: every 3030–3039 code documented in its guide card)
 - → 18-consolidation-ledger.md (L1/L2/L5/L6/L7; §4a/§4b flags, §5 families, §7 COL column)
 - → 04-verification-system.md §3b (obligation pipeline), §3c (review events)
 - → 06-compiler-architecture.md §2 (store), §3 (invalidation), §6 (CLI registry)
