@@ -387,3 +387,44 @@ references survive; `migrate` contracts carry non-mechanical changes. (→ 17 §
 (→ 04); `quasi run --profile hot` (or `@hot` per item) opts a surface into the
 reload table; `@budget` (→ 11 §4) measures the indirection cost so the
 zero-cost tension is *measured, not assumed*.
+
+## 9. Phase-0 workspace layout
+
+The stage-0 repo splits into the **compiler** (Rust, `crates/`) and
+**harness-side** tooling (everything that orchestrates the compiler without
+being part of it). The boundary follows → 00 "Scope": Quasi is strictly
+compiler/language; orchestration, decisions, and measurement live on the
+harness side. Full repo layout lives in `README.md`; this section maps the
+phase-0 directories onto the architecture above.
+
+### 9a. Compiler crates (`crates/`, Rust cargo workspace)
+
+Eight crates — one per pipeline stage (§1), all stage-0 scaffold per §5
+(→ 15 §3):
+
+| Crate | Pipeline role |
+|---|---|
+| `quasi-parse` | source → AST (parser, §1) |
+| `quasi-hir` | resolved names, effects, ownership facts (HIR, §1) |
+| `quasi-mir` | formal semantics — the contract/proof substrate (MIR, §1) |
+| `quasi-store` | content-addressed verdict store (§2) |
+| `quasi-prove` | obligation generation, auto-discharge, proof-object IR (§3) |
+| `quasi-codegen` | native / wasm / gpu backends (§4) |
+| `quasi-cli` | the single `quasi` binary — the verb registry (§6) |
+| `quasi-lsp` | editor-protocol services (§6, `lsp`) |
+
+The store and proof-engine crates stay language-neutral so self-hosting is
+never blocked by the Rust host (§5 guardrail, → 15 §6).
+
+### 9b. Harness-side directories
+
+| Path | What it is |
+|---|---|
+| `harness/` | syntax-eval harness — `protocol.md`, the canonical 8-task list (`tasks.tsv`), the scoring runner (`run.sh`), and recorded decisions (`proposals/`, `results/`); the operationalization of → 05 §5 ("evals, not opinions") |
+| `bench/` | check+test wall-clock benchmark on the committed dogfood fixture (`fixtures/monorepo/`) — `run.sh` + recorded `results/`; measures §2's budgets and §7's performance posture mechanically, never invented |
+| `scripts/` | repo tooling — `check-docs-as-data.sh` (docs-vs-source CI gate, QUASI7010 family), `check-format.sh`, `check-links.sh`, `new-package.sh` |
+| `tools/` | signature-file generator per the onboarding format spec (`guides/16-signature-files.md`) |
+
+These are harness-side, not compiler: plain POSIX shell (like `harness/` and
+`fixtures/generate.sh`), offline and deterministic; their generated artifacts
+are `.gitignore`d or deterministically committed (→ root `.gitignore`).
