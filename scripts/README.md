@@ -22,8 +22,10 @@ Makefile).
 
 ## check-format.sh — source-formatting gate
 
-Checks every text file (build output, spike scratch, git internals, and the
-generated `fixtures/monorepo` tree excluded) against `.editorconfig` when present, or
+Checks every text file (build output, spike scratch, git internals, the
+generated `fixtures/monorepo` tree, generated logs/traces — `.gen-*`,
+`*.log`, `*.trace`, `*.xtrace` — and files larger than 1 MiB excluded)
+against `.editorconfig` when present, or
 built-in quasi defaults when absent: line endings, final newline, indent
 style/size, trailing whitespace (markdown allows up to 2 trailing spaces),
 max line length, and valid UTF-8. Rule resolution: built-in base defaults →
