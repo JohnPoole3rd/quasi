@@ -9,6 +9,10 @@
 # cancellation of superseded runs.
 #
 # Toolchain notes (repo playbook):
+#   - The rust job pins the toolchain explicitly via `with: toolchain`
+#     (1.99.1 + rustfmt/clippy components), mirroring rust-toolchain.toml:
+#     dtolnay/rust-toolchain does not read the pin file, so the inputs keep
+#     CI and local builds on the same compiler.
 #   - gcc (C linker) is preinstalled on ubuntu-latest runners; Rust test
 #     binaries fail to link without it, so no extra install step is needed.
 #   - If the SMT spike (spikes/reproof) later wants a CI gate, add z3 to the
@@ -53,6 +57,13 @@ jobs:
             ${{ runner.os }}-cargo-
       - name: Install Rust toolchain
         uses: dtolnay/rust-toolchain@stable
+        with:
+          # Explicit pin mirroring rust-toolchain.toml (channel = "1.99.1",
+          # components rustfmt + clippy). dtolnay/rust-toolchain does not
+          # read the pin file, so without these inputs CI would silently
+          # drift to whatever "stable" is at run time.
+          toolchain: 1.99.1
+          components: rustfmt, clippy
       - name: Build workspace
         run: cargo build --workspace
       - name: Test workspace
