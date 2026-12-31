@@ -1,4 +1,4 @@
-// F3 — bounded forall over a Vec: bumping one index keeps non-negativity.
+// 012 — F3 — bounded forall over a Vec: bumping one index keeps non-negativity.
 fn bump(xs: Vec<int>, i: int) -> Vec<int> { xs.set(i, xs[0] + 1) }
 contract bump
 requires { i >= 0 && i < xs.len() && forall k: int | k in 0..xs.len() . xs[k] >= 0 }

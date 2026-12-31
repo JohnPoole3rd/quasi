@@ -1,4 +1,4 @@
-// F1 — datatype match without recursion: unwrap-or-default.
+// 028 — F1 — datatype match without recursion: unwrap-or-default.
 enum Option: Some(value: int) | None
 fn unwrap_or(o: Option, d: int) -> int {
   match o { .Some { value } => value, .None => d }

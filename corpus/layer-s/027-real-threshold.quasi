@@ -1,4 +1,4 @@
-// F0 — LRA with a declared real constant: threshold comparison.
+// 027 — F0 — LRA with a declared real constant: threshold comparison.
 decl threshold: real
 fn score_ok(x: real) -> bool { x >= threshold }
 contract score_ok

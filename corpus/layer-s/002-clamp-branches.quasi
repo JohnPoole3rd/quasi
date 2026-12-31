@@ -1,4 +1,4 @@
-// F0 — ite: three-branch clamp stays inside the bounds.
+// 002 — F0 — ite: three-branch clamp stays inside the bounds.
 fn clamp(x: int, lo: int, hi: int) -> int {
   if x < lo then lo else if x > hi then hi else x
 }
