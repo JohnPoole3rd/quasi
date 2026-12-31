@@ -17,6 +17,10 @@ proofs**, even if their author was "careless or looking for a shortcut".
 Proofs can't contain holes or add their own axioms; specifications can't depend
 on proofs.
 
+*Phase-0 status: the lessons below are operationalised in the repo — the
+mapping (harness protocol, decision conventions, fixture conventions) is in
+§15.*
+
 ---
 
 ## 1. Contracts: `requires` / `ensures`
@@ -269,3 +273,56 @@ languages do this; it's cheap and enormously agent-friendly.
 
 **Lesson for Quasi:** the skill file is the language's API manual *for agents*.
 It must ship in-repo, versioned, and encode the proof loop above.
+
+---
+
+## 15. Phase-0 sync — where these lessons landed
+
+Phase 0 (→ 08-roadmap.md) has operationalised the lessons above. This section
+keeps the research as the *why* and points at the *what*, so the doc doesn't
+drift from the deliverables.
+
+| Lesson (this doc) | Phase-0 landing | Evidence |
+|---|---|---|
+| §2 proof loop | Harness scores turns, failed-verify, form-consistency | harness/protocol.md §3 |
+| §4 totality vocabulary | Fixture packages mix tiers 1–5 per package | fixtures/generate.sh |
+| §10 graded adoption | Start `quick`, escalate to `contracted`/`verified` | harness/tasks.tsv |
+| §11 reviewable changes | reject / warn-normalize / accept, computed | harness/protocol.md §5 |
+| §13 feature checklist | Phase-3 deliverable — scheduled, not built yet | docs/08-roadmap.md |
+| §14 skill file in-repo | `SKILL.md`, `AGENTS.md`, 15 guides + signature spec | guides/ |
+
+### Harness protocol (what Phase 0 froze)
+
+The §1 discipline — *tests sample; contracts enumerate* — made operational:
+every syntax candidate is evaluated against the canonical 8-task list
+**T1 scaffold a CLI · T2 add a service + test · T3 paginate a list · T4 race
+two requests · T5 prove a contract · T6 fix a failing property test · T7
+migrate a package version · T8 read-under-specification**. One list, three
+synced surfaces: `harness/protocol.md` §1 (prose), `harness/tasks.tsv`
+(machine form), `harness/run.sh` (mechanical scorer). Phase 0 requires ≥ 3
+recorded iterations showing all three decision kinds; the planned set is 4 —
+named-binding, intend-blocks, contract-delta, dialect-escalation
+(`harness/results/INDEX.md`).
+
+### Decision conventions
+
+Decisions are **computed, never written**: per-task and per-iteration verdicts
+fall out of integer thresholds in `harness/protocol.md` §5 — **reject** (≥ 10%
+relative worse turns-to-done, or ≥ 1 blocking acceptance-gate failure),
+**warn-normalize** (verdicts unaffected but form-consistency < 90%),
+**accept** (form-consistency ≥ 90%). Proposal files carry only grounding and
+metrics; the runner derives the verdicts and records them where the community
+can re-run `harness/run.sh` and audit every decision. This is the §11 lesson —
+a change must be a separately-reviewable event — applied to syntax itself.
+
+### Fixture conventions
+
+The dogfood fixture (→ 08 P1-8) is the standing benchmark corpus for the
+"< 1 s check+test" gates: `fixtures/generate.sh` rebuilds `fixtures/monorepo/`
+(~102k lines across 788 files, 12 apps + shared core/domain/edge/services/
+verified packages) **deterministically and idempotently** — fixed vocabulary
+tables and integer arithmetic only, no clock, no RNG, no filesystem-order
+dependence — so re-runs are byte-identical. Generated trees follow the repo
+convention: committed by design when they are the benchmark (the monorepo
+tree), gitignored when they are scratch (ad-hoc `MONOREPO_OUT` runs,
+root `.gitignore`).
