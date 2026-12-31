@@ -117,9 +117,14 @@ class?"* as one queryable fact.
 ## 5. Versioning fold — how code changes over time
 
 Per ledger §9 (fold map), versioning integrates into this note + 11 §2
-(contract-derived versioning) + 07 §3 (pkg lifecycle). Five constructs, all
-attributes/blocks inside the slot pattern — per L4, `evolve` and `since` land
-as **attributes**, not `fn` clauses:
+(contract-derived versioning) + 07 §3 (pkg lifecycle). Phase-0 anchors these
+folds concretely: the repo's own canonical version line is `0.1.0-alpha`
+(`VERSION`, SSOT), release channels and the tag scheme live in
+`RELEASE.md` §1–§2 (nightly/canary/alpha/beta/stable; tags
+`v0.<phase>.0-<channel>.<n>`), and the deprecation rules this fold's
+`#[deprecated]` anchors are specified in 45-deprecation-policy.md. Five
+constructs, all attributes/blocks inside the slot pattern — per L4, `evolve`
+and `since` land as **attributes**, not `fn` clauses:
 
 **(1) Stability levels — `#[stable(level)]`** (promise attribute;
 change-tolerance promise parallel to `#[total]`):
@@ -138,7 +143,13 @@ pub struct Row { id: u64, title: str }
 The checker holds the item to its level: `locked` refuses signature/shape
 change without a MAJOR-equivalent delta; `beta` allows extension, flags
 weakening as review event (rides `--contract-delta`); `experimental` is free.
-Item-level companion to D10's "no back-compat before 1.0".
+Item-level companion to D10's "no back-compat before 1.0". The three levels
+mirror the `RELEASE.md` §1 channel ladder at item scope: `experimental` ≈
+pre-channel freedom (nightly/canary — floating builds, no stability promise),
+`beta` ≈ the additive promise carried by alpha/beta cuts, `locked` ≈
+stable-channel semver semantics (from 1.0 on, phase 4c). Promotion between
+channels stays a harness event (RELEASE.md §3) — the attribute only fixes
+each item's change-tolerance floor.
 
 **(2) Code-level deprecation — `#[deprecated(...)]`** (semantics attribute;
 complements catalog `pkg deprecate`, doesn't replace it):
@@ -151,7 +162,12 @@ pub fn get_legacy(key: str) -> Option<Vec<u8>> { ... }
 Fixed slots `since`/`successor`/`note`, mirroring `@budget(key: value)`.
 `quasi lint` warns on use; the verifier checks successor existence +
 conformance + lifecycle. Deprecation becomes a compile-time fact an agent can
-grep, not just a catalog annotation.
+grep, not just a catalog annotation. The full policy — the three-stage
+lifecycle (Mark → Keep → Remove), the ≥ 2-minor keep window on the stable
+channel and its pre-1.0 relaxation (successor + `note` still required,
+QUASI2310 if absent), and the channel mapping for derived bumps — lives in
+45-deprecation-policy.md; this attribute is its compile-time anchor
+(principle 1 there: deprecation is a grep-able fact in code *and* catalog).
 
 **(3) Evolution modes — `#[evolve(mode, note)]`** (attribute per L4; the
 lens's `evolve { … }` clause is re-anchored here):
@@ -213,6 +229,13 @@ pub struct Row {
     #[since(2.2.0)] score: f64 = 0.0,   // added field, declared default
 }
 ```
+
+Phase-0 items carry the repo's own line: `#[since(0.1.0)]`. `VERSION` holds
+the canonical `0.1.0-alpha` pre-release; `package.quasi` and `Cargo.toml`
+carry the `0.1.0` semver base (prerelease < base in semver), and the
+`version-derivation` facet keeps manifest and derived version in agreement —
+mismatch is QUASI2300 (§12), checked by `quasi check --version-impact` per
+`RELEASE.md` §2.
 
 ## 6. Drift & coverage
 
@@ -322,6 +345,12 @@ pub trait Store {
 }
 ```
 
+(The Phase-2 versions are illustrative of a published package's lifecycle;
+the quasi repo's own phase-0 line is `0.1.0-alpha` — `VERSION` — and its
+tagged cuts follow `v0.<phase>.0-<channel>.<n>`, `RELEASE.md` §2. No tags
+before Phase 1: phase 0 ships docs/corpus/harness results, not a tagged
+toolchain.)
+
 Diagnostic anatomy when the class doesn't hold (causal-trace, 11 §12):
 
 ```text
@@ -394,9 +423,16 @@ reused.
 | 273x | composition & boundaries | 2730 non-commutative op sequence without fixed order; 2731 hot-crossing refactor without `migrate` contract; 2732 schema-crossing refactor without migration plan |
 | 230x–235x | versioning (shared 23xx) | 2300 version-derivation mismatch (manifest ≠ derived semver); 2310 deprecation without successor; 2315 stability violation; 2320 schema evolution without migration plan; 2330 breaking evolution without review event; 2340 missing evolution metadata (lint); 2350 deprecation-lifecycle violation |
 
+The versioning band implements the rules in 45-deprecation-policy.md (2310 =
+no successor, QUASI2310 there; 2350 = deprecation-lifecycle violation of the
+Mark → Keep → Remove stages) and `RELEASE.md` §2 (2300 = manifest disagrees
+with the contract-derived version; bump table in §2 / 11 §2: weakened
+contract → MAJOR, strengthened/additive → MINOR, refactor-only → PATCH).
+
 ## See also
 
 - → 18-consolidation-ledger.md (L2/L3/L4/L5; §3b bands, §4a flags, §5 families, §6b verdict kinds, §7 SE column + versioning-fold note)
 - → 04-verification-system.md §3b (obligation pipeline) · → 06-compiler-architecture.md §2/§3 (store, invalidation) · → 11-new-ideas.md §2 (contract-derived versioning — gets its positive layer here)
 - → 10-pseudocode.md §2/§17 (slot pattern, `migrate` block) · → 17-hot-reload.md (runtime-boundary seam) · → 26-data-persistence.md (schema/migration seam) · → 21-distribution-registry.md (package lifecycle)
 - → 31-collaboration.md (merge classification shares additive/breaking vocabulary) · → 32-embedding-sdk.md (api-class refactors drive sdk evolution) · → 34-reflection-learning.md (refactor sessions cite learned lessons)
+- → 45-deprecation-policy.md (deprecation lifecycle + channel mapping; `#[deprecated]` is its compile-time anchor) · `RELEASE.md` §1–§3 (channels, `v0.<phase>.0-<channel>.<n>` tag scheme, harness-driven promotion) · `VERSION` (canonical `0.1.0-alpha`; phase-0 items carry `#[since(0.1.0)]`)
