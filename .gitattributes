@@ -27,9 +27,11 @@
 *.md text eol=lf
 *.md diff=markdown
 
-# --- JSON: harness results, tool output ---------------------------------------
-# No .json files are committed yet; the rules are in place for generated
-# artifacts (harness/, scripts/out/) and future manifests.
+# --- JSON: editor assets, manifests, harness results --------------------------
+# Immediate consumers are the committed editor JSON assets
+# (editors/quasi.tmLanguage.json, editors/quasi.language-configuration.json,
+# editors/vscode/package.json) plus the root package.json; the same rules also
+# cover generated artifacts (harness/, scripts/out/) as they land.
 *.json text eol=lf
 *.json linguist-language=JSON
 
