@@ -1,8 +1,11 @@
 [package]
 name    = "quasi-mir"
+description = "Mid-level IR: formal semantics, the contract/proof substrate and trust hinge (pipeline stage 3 — docs/06-compiler-architecture.md §1)."
 version.workspace = true
 edition.workspace = true
 license.workspace = true
 
 [dependencies]
-# stage-0 scaffold: add crates as the implementation grows
+# Standalone-crate fallback (run plan, 05:11Z addendum): no internal path
+# deps. Pipeline wiring (HIR → MIR) lives in the doc comments in src/lib.rs;
+# a future real implementation would import quasi-hir here.

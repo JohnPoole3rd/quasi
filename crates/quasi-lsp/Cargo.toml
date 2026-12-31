@@ -1,8 +1,12 @@
 [package]
 name    = "quasi-lsp"
+description = "Language server: editor-protocol surface — diagnostics, open goals, contract deltas, grade mix (docs/06-compiler-architecture.md §6)."
 version.workspace = true
 edition.workspace = true
 license.workspace = true
 
 [dependencies]
-# stage-0 scaffold: add crates as the implementation grows
+# Standalone-crate fallback (run plan, 05:11Z addendum): no internal path
+# deps. Pipeline wiring (MIR facts → editor surface) lives in the doc
+# comments in src/lib.rs; a future real implementation would import quasi-mir
+# here.
