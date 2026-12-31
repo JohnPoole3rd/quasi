@@ -6,10 +6,12 @@ are an open std-lib work item — Quasi makes them mandatory from the start).
 
 ---
 
-## 1. Std core (tier-1 services + pure helpers)
+## 1. Std core (core services + pure helpers)
 
-Services (effectful, swappable via `provide`; OS-level under `std.sys.*`,
-domain services under `std.<domain>.*` — registry: → 06 §6):
+Services (effectful, swappable via `provide` at compile time — no runtime DI,
+no mock framework; OS-level under `std.sys.*`, domain services/helpers under
+`std.<domain>.*` — vocabulary frozen in → 44-glossary.md §2, canonical
+registry: → 06 §6):
 
 | Service | Named doubles (each ships a tier-3 conformance contract) |
 |---|---|
@@ -59,7 +61,12 @@ i18n — D129–D136), `std.build.*` (build graph — → 24-build-graph.md),
 
 ## 2. First-party packages (same repo)
 
-Inherited catalog (Blood's matrix, extended with Rattle's stack surfaces):
+The repo root is a workspace (`[project] kind = "workspace"`, → §3): member
+packages — the phase-0 reference examples `examples/cli-service`,
+`examples/paginate`, `examples/raced-replicas` — each carry their own
+`package.quasi` + `src/` skeleton and stay versioned together with the root
+(→ 10-pseudocode.md §15). Inherited catalog (Blood's matrix, extended with
+Rattle's stack surfaces):
 
 | Area | Packages |
 |---|---|
@@ -93,13 +100,41 @@ Inherited catalog (Blood's matrix, extended with Rattle's stack surfaces):
 ## 3. Package system (from Blood)
 
 - `package.quasi` / `workspace.quasi` manifests; `pkg add|remove|update|lock|
-  fetch|why|info|search|publish|yank|deprecate`; official deps pinned to the
-  store (`.Quasi` source).
+  fetch|why|info|search|publish|refresh|yank` (canonical verb registry → 06
+  §6; deprecation lifecycle → 45-deprecation-policy.md); official deps pinned
+  to the store, `std` pinned like any dep (→ 10 §15). Dep ranges are
+  contract-compatibility ranges — `^1.4` (MINOR/PATCH), `~2.1.0` (PATCH
+  within a MINOR), `=0.3.2` (exact), `{ path = "../…" }` (workspace/path
+  dep) (→ 21-distribution-registry.md §1a).
+- **Module model (phase-0 skeleton, → 10 §1–§2, → 49-naming-conventions.md):**
+  files and directories are modules — `src/page/api.quasi` is `page.api`;
+  dotted paths map to directories, and a directory's `mod.quasi` is its
+  surface. Fixed surface file names: `main.quasi` (binary entry), `lib.quasi`
+  (the package's public surface), `mod.quasi` (module re-exports),
+  `<topic>.quasi` (topic file, kebab slug). `use` imports by dotted path;
+  `pub` exports, `priv` keeps internal. Package/module names follow
+  no-stutter (`csv.parse`, not `csv.parse_csv`; → 44 §6).
+- **Manifest sections (→ 10 §15, → 20-test-and-lifecycle.md §1b, → 21 §1a):**
+  `[deps]`, `[project]` (`kind = lib|bin|workspace`, `dialect` — frozen set
+  `quick`/`contracted`/`proved`, → 44 §4 — `surface = "lib.quasi"`),
+  `[registries]`, `[release]` (`channel`, `floor`, `debt_budget`,
+  `artifacts`). Package identity = (name, version, registry, content-hash):
+  the first three are declared in the manifest; the content-hash (SHA-256) +
+  publisher signature are derived by `pkg publish`. Declared packages
+  participate in resolution/lockfile/publishing; ad-hoc directories are
+  local-only until declared — `quasi new` promotes ad-hoc → declared
+  (→ 21 §1a, checker rule QUASI4801/4803).
 - **Publishing & deprecation lifecycle:**
-  - **Registry model (decision, logged → 09):** v1 is **same-repo-only** —
-    published packages live in the Quasi repo or org repos; the manifest
-    schema supports an external `registry = <url>` field from day one, but
-    the v1 policy is same-repo-only, revisited at 1.0.
+  - **Registry model (decision D15, logged → 09; detail → 21 §1a):** v1 is
+    **same-repo-only** (batteries-included; open until Phase 1 ships the pkg
+    surface) — published packages live in the Quasi repo or org repos.
+    External registries are supported from day one via the `[registries]`
+    manifest section — a registry entry is **name + url + verification key +
+    snapshot pin** (declared, keyed, verified, never ambient); the v1 policy
+    stays same-repo-only, revisited at 1.0. Registry trust is a trust
+    surface: adding/changing a registry or publisher key is a **review
+    event** (like an axiom, → 04-verification-system.md §3c), flagged by
+    `--package-delta` and recorded as a decision (→ 11-new-ideas.md §5).
   - **`pkg publish`:** validates (tier-3 contracts present, signature files
     regenerated, docs gate passes), derives the version from the contract
     diff (→ 11 §2 contract-derived versioning), signs the artifact, uploads
@@ -116,12 +151,17 @@ Inherited catalog (Blood's matrix, extended with Rattle's stack surfaces):
     versions → remove in a MAJOR release, with migration notes via
     `quasi rewrite` (contract-derived versioning makes the removal a derived
     MAJOR when contracts change — → 11 §2).
-  - **Catalog refresh:** `pkg catalog refresh` pulls signed catalog
-    snapshots; offline-first — `pkg search` never needs the network.
+  - **Catalog refresh:** `pkg refresh` pulls signed catalog snapshots;
+    offline-first — `pkg search` never needs the network (canonical verb →
+    06 §6; decision → 09 D15).
 - **Offline catalog**: `pkg search` works with no network (Blood's key agent
   affordance — check before hand-rolling).
-- Lockfile + toolchain pinning: `toolchain install <ver>|list|default|use`;
-  the tool auto-downloads the pinned compiler version if missing.
+- **`quasi.lock`** + toolchain pinning: `quasi pkg lock` writes the lockfile
+  pinning the full transitive closure *and* the catalog snapshot hash (→ 21
+  §1b, → 10 §15); `quasi check` verifies it (drift detectable lock-vs-
+  manifest, lock-vs-fetched, lock-vs-catalog). `toolchain
+  install <ver>|list|default|use`; the tool auto-downloads the pinned
+  compiler version if missing.
 - `--frozen` for hermetic/offline CI and agent runs.
 - Migration: `quasi rewrite --to X.Y.Z --apply` + `api-diff.txt` + `UPGRADE.md`.
 
@@ -156,3 +196,14 @@ Inherited catalog (Blood's matrix, extended with Rattle's stack surfaces):
 5. Signature files + guide cards are generated from source and CI-checked.
 6. Small WASM output is a library metric: benchmark modules tracked per
    release (Blood: 25–27% smaller than Rust gz — Quasi tracks the same).
+
+## See also
+
+- → 03-language-design.md — effects/services vocabulary (`needs`/`fails`/
+  `provide`, capability model)
+- → 04-verification-system.md — the five-tier ladder the contracts reference
+- → 06-compiler-architecture.md §6 — canonical CLI/verb registry
+- → 09-open-questions.md D15 — registry-model decision
+- → 10-pseudocode.md §15 — `package.quasi` / `workspace.quasi` surface
+- → 21-distribution-registry.md — registry plan, package identity, lockfile
+- → 44-glossary.md — phase-0 frozen vocabulary (services, doubles, dialects)
