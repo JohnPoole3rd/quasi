@@ -1,0 +1,15 @@
+# Toolchain pin for reproducible stage-0 builds (quasi).
+#
+# The stage-0 host is a Rust cargo workspace (crates/). Pinning the
+# toolchain here makes local builds, CI, and agent sandboxes agree on
+# the compiler version; rustup honors this file automatically when
+# present (run `rustup show` inside the repo to activate it).
+#
+# Current pin matches the run's Nix package set (rustc 1.99.x line).
+# Bump deliberately: change `channel` below, then re-run the baseline
+# checks (`cargo build && cargo test`) and record the decision in
+# docs/18-consolidation-ledger.md.
+[toolchain]
+channel = "1.99.1"
+components = ["rustfmt", "clippy"]
+profile = "default"
