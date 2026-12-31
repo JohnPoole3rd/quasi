@@ -49,7 +49,9 @@ Hello world, and the module/package skeleton it lives in.
 
 ```quasi
 // src/main.quasi — the binary entry point
-pub fn main() -> void {
+pub fn main() -> void
+    needs { std.sys.Stdio }
+{
     std.sys.Stdio.println("hello, quasi")
 }
 ```
@@ -190,7 +192,7 @@ pub trait Ord {
 // type — alias, newtype, or refinement (`: base where predicate`)
 pub type Month : u8 where 1..=12
 pub type UserId : u64
-pub type NonEmpty : str where len > 0
+pub type NonEmptyStr : str where len > 0
 
 // const — typed, frozen
 pub const PAGE_SIZE : u64 = 25
@@ -297,6 +299,7 @@ present never varies):
     # ── PROMISE ── what it guarantees
     requires { ... }        // caller must prove        (optional)
     ensures  { ... }        // callee must prove        (optional)
+    temporal { ... }        // temporal contract clause (optional, §3)
     # ── CONCERN ── operational how (all optional; consolidation additions)
     schedule { ... }        // when / trigger / how often          (→ 41)
     cache    { ... }        // result reuse: key/fresh/invalidate   (→ 38)
@@ -362,7 +365,7 @@ and the `--timeout` CLI flag (§13).
 ### Text & i18n
 
 - `str` is a UTF-8 byte string: `str.len()` counts **bytes** (`u64`);
-  `str.chars()` counts/iterates code points.
+  `str.chars()` counts/iterates code points (`u32`).
 - Concatenation is `a + b` — produces a new `str`; no in-place append.
 - Escapes in regular strings: `\n \t \r \\ \" \' \$` (`\$` escapes
   interpolation) and `\u{...}`; raw `r"..."` and `"""..."""` never escape.
@@ -395,7 +398,7 @@ private raw constructor so the predicate cannot be bypassed:
 ```quasi
 pub type UserId : u64                    // nominal newtype, zero runtime cost
 pub type Month : u8 where 1..=12         // refinement: compiler-enforced predicate
-pub type NonEmpty : str where len > 0
+pub type NonEmptyStr : str where len > 0
 ```
 
 - **Newtypes** are nominal: `UserId` is not `u64`; the checker refuses silent mixes.
@@ -504,6 +507,27 @@ mutation, `@derive`d methods on enum variants, and generic instantiation each
 carry a **ghost-invariant re-establishment obligation** — discharged like any
 other proof obligation (§6), auto-discharged where possible.
 
+### Taint / provenance types (hypothesis — → 11-new-ideas.md §3)
+
+Values carry **provenance labels**: untrusted sources (user input, network,
+files, process stdout) are born `Tainted<T>`; sinks (SQL, shell, HTML,
+redirects, eval-like APIs) require `Pure<T>`; **crossing is a contract** — a
+validator upgrades `Tainted<T>` → `Pure<T>` by supplying `requires`/`ensures`
+(the upgrade is a proof, not a cast). Labels compose elementwise
+(`Tainted<Vec<Row>>` flows per element; a container of pure items is pure).
+Enforcement is graded by dialect (§14): `quick` uses runtime newtype wrappers
+(one tag byte); `contracted`+ uses proof-time flow (ghost labels — zero
+runtime bytes, the ghost-field machinery above). A leak diagnostic is a
+causal trace ("tainted `input` reached sink `sql.query` via …"). Std already
+ships the pieces (`std.Redacted`, `std.SecureMap`, → 07-stdlib-ecosystem.md §1).
+
+```quasi
+// sources are born `Tainted`; sinks require `Pure`; crossing is a contract
+fn sanitize(input: Tainted<str>) -> Pure<str>
+    requires { input.len() <= 4096 }
+    ensures  { result.is_printable_ascii && !result.contains('<') }
+```
+
 ### Contracts inside types
 
 A type's invariants (ghost fields + refinement predicates) are inherited by every
@@ -590,6 +614,7 @@ ships at least one deterministic double).
 | `std.sys.Env` | `std.sys.Env.Fixed` (fixed-env) |
 | `std.sys.Process` | `std.sys.Process.Scripted` (scripted-process) |
 | `std.tasks.Tasks` | `Tasks.Deterministic` (reproducible concurrency, §9) |
+| `std.log.Log` | `std.log.Log.{Null,Capture}` (drop / buffered-sink assertion) |
 | `std.rand` | `std.rand.Tape` (seeded generators, §13) |
 | `std.sys.Net` (transport) | `std.sys.Net.Loopback`; HTTP domain helpers in `std.http.*` |
 
@@ -770,14 +795,26 @@ pub fn max_u8(x: u8, y: u8) -> u8
 - **Caller proves `requires`; callee proves `ensures`.** `result` is the return value;
   `self` is the receiver. Spec equality may be written `==` or `≡` (formatter
   normalizes to `==`).
-- Contract text is a proposition in the **spec language** (Layer S: first-order +
-  equality + user-defined predicates + quantifiers + datatype induction; →
-  04-verification-system.md §3a). It never executes.
+- Contract text is a proposition in the **spec language** — two layers, one
+  surface (→ 04-verification-system.md §3a). **Layer S** (spec core; what 90%
+  of agent contracts need): first-order + equality + user-defined predicates +
+  quantifiers + datatype induction, with decidable-ish fragments mapping
+  straight to SMT (Z3-style) for auto-discharge. **Layer D** (dependent
+  extensions, optional, tier 5): path quantification, length-indexed vectors
+  (`Vec<T, n>`), type-level predicates — AnTT-family, proofs are values,
+  `record { ... }` per obligation, `λ known.` binds facts at the obligation
+  site. One tactic language (`grind`-style auto + `elim`/case splits) serves
+  both. Contract text never executes.
 - **Spec arithmetic is unbounded integer arithmetic** — no overflow obligations inside
   contracts (they would be noise, not signal).
 - **Auto-discharge first:** borrow-checker facts and solver-decidable goals are
   discharged silently; the agent only sees *open goals with the facts known at that
   point in the code* (→ 05-agent-workflow.md §2: `quasi prove --goals`).
+- **Speculative proof generation:** for simple contracts the compiler proposes
+  candidate proofs — `quasi prove --suggest` (also runs inside `quasi check`):
+  auto-discharge results, tactic scripts, lemma candidates; approval is a
+  store write, unapproved proposals stay `suggested` in the axiom register
+  (→ 11-new-ideas.md §10).
 - **Contract changes are review events:** tooling flags any edit that weakens a
   `requires`/`ensures` or adds an axiom (`quasi check --contract-delta`), guarding the
   "fix the test by deleting the test case" failure mode (→ 02 §11).
@@ -1130,8 +1167,14 @@ orphan threads to reason about:
 ```quasi
 // race — first completion wins; siblings are cancelled
 let fastest = race {
-    { std.tasks.sleep(std.time.millis(40))?; "primary" },
-    { std.tasks.sleep(std.time.millis(10))?; "replica" },
+    {
+        std.tasks.sleep(std.time.millis(40))?
+        "primary"
+    },
+    {
+        std.tasks.sleep(std.time.millis(10))?
+        "replica"
+    },
 }
 assert fastest == "replica"
 
@@ -1227,8 +1270,14 @@ library services**, not a framework (→ 01-research-blood.md §5):
 test "the faster replica responds first" {
     provide { std.tasks.Tasks.Deterministic, std.{tasks,sim}.SimClock } {
         let source = race {
-            { std.tasks.sleep(std.time.millis(40))?; "primary" },
-            { std.tasks.sleep(std.time.millis(10))?; "replica" },
+            {
+                std.tasks.sleep(std.time.millis(40))?
+                "primary"
+            },
+            {
+                std.tasks.sleep(std.time.millis(10))?
+                "replica"
+            },
         }
         assert source == "replica"
     }
@@ -1769,6 +1818,9 @@ members = ["core", "api", "tools"]
 quasi pkg add <name>            # add a dependency (pinned to the store)
 quasi pkg remove <name>
 quasi pkg update [<name>]       # bump within semver bounds
+quasi pkg version               # contract-derived semver: weakening a contract
+                                # or adding an axiom ⇒ MAJOR (`--version-impact`
+                                # CI gate, → 11-new-ideas.md §2)
 quasi pkg lock                  # write/refresh the lockfile
 quasi pkg fetch                 # populate the store (offline-capable with --frozen)
 quasi pkg why <name>            # who depends on this, and why
@@ -2048,9 +2100,10 @@ gate"). The new code object earns a **`swap-ready` verdict** keyed by content ha
 
 ```quasi
 test "session migration preserves identity" {
-    provide Store => std.sys.MemFs             // deterministic double (§4, → 07)
-    // seed a live Session, swap the type, assert the address survived
-    assert same_address(before, after)
+    provide { Store.Memory } {                 // deterministic double (§4, → 07)
+        // seed a live Session, swap the type, assert the address survived
+        assert same_address(before, after)
+    }
 }
 ```
 
