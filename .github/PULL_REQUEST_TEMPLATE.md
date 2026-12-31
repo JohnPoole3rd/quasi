@@ -44,7 +44,10 @@ Repo gates:
 
 - [ ] `sh harness/run.sh` — exit 0 = every planned iteration recorded
       (`harness/protocol.md`, `harness/results/`)
-- [ ] `sh scripts/check-docs.sh` — guide cards / signature files vs source
+- [ ] `sh scripts/check-docs-as-data.sh` — guide cards / signature files vs source
+- [ ] `sh scripts/check-format.sh` — final newlines, trailing whitespace, tabs
+- [ ] `sh scripts/check-links.sh` — internal/external link integrity
+- [ ] `sh scripts/check-corpus.sh` — Layer-S MANIFEST vs `corpus/layer-s/` fragments
 
 Area-specific (check the ones this PR touches):
 

@@ -138,7 +138,7 @@ body:
         - label: "`cargo build --workspace` (baseline)"
         - label: "`cargo test --workspace` (baseline; needs gcc C linker)"
         - label: "`sh harness/run.sh` (syntax-eval harness)"
-        - label: "`sh scripts/check-docs.sh` (docs-as-data gate)"
+        - label: "`sh scripts/check-docs-as-data.sh` (docs-as-data gate)"
         - label: "Area-specific: `sh fixtures/generate.sh` / `sh spikes/reproof/run.sh` / `corpus/layer-s/MANIFEST.md`"
         - label: "Inner loop: `quasi check` → `quasi test` → `quasi prove`"
 
