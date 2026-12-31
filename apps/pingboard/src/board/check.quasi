@@ -1,0 +1,164 @@
+// SPDX-License-Identifier: CC0-1.0
+
+// src/board/check.quasi — the service + layers + tests. One definition,
+// router + client derived (docs/10 §16); tests run socket-free on
+// `provide` doubles with deterministic scheduling (docs/10 §4, §13,
+// docs/42 §1). The pure decision core lives in `mod` — the layers reuse
+// it, they never reinvent it (docs/03 §3).
+#![dialect(proved)]
+
+use board
+
+/// Where each target's window is stored (gitignored local data —
+/// apps/README.md conventions: runtime data lands in `local/`).
+pub const STORE_DIR : str = "local/board"
+
+/// Path for one target's window file.
+pub fn store_path(target: Target) -> str
+    requires { target.len() > 0 }
+    ensures { result.len() > 0 }
+{
+    "$STORE_DIR/$target.json"
+}
+
+/// The tracked targets (dogfood scope: three services).
+pub fn targets() -> Vec<Target> {
+    mut out: Vec<Target> = Vec.new()
+    out.push("api")
+    out.push("web")
+    out.push("worker")
+    out
+}
+
+/// Why a board operation can fail.
+pub enum BoardError {
+    UnknownTarget { target: str },
+}
+
+/// The unit the scopes compose: one target's record. `task` clause —
+/// `policy: cancel-safe` (cancellable at any await/service point; the
+/// `errdefer` set fully releases), `join: value` (result returned to the
+/// enclosing scope) (docs/42 §1.1). Ownership demo: `defer`/`errdefer`
+/// run on EVERY exit path, including error returns (docs/03 §5) — the
+/// store handle cannot leak.
+pub fn record_probe(target: Target, latency_ms: u64, at_tick: u64) -> Status
+    requires { latency_ms <= MAX_LATENCY_MS }
+    ensures { result == classify(latency_ms) }
+    task { policy: cancel-safe, join: value }
+    needs { std.sys.Fs }
+    fails { BoardError, std.sys.IoError }
+{
+    let probe = new_probe(target: target, latency_ms: latency_ms, at_tick: at_tick)
+    let path = store_path(target: target)
+    let f = std.sys.Fs.open(path)?
+    defer std.sys.Fs.close(mut f)          // runs on EVERY exit path —
+    errdefer std.sys.Fs.discard(mut f)     // incl. error returns
+    let prior = std.sys.Fs.read_json<Window>(path) ?? empty_window(target: target)
+    let grown = Window { target: prior.target, probes: with_probe(prior.probes, probe) }
+    std.sys.Fs.write_json(path, grown)?
+    probe.status
+}
+
+/// The board surface: record a probe, read the board. Callers see the
+/// contract, not the transport (docs/03 §7: `@derive(http.Api)` —
+/// router + client derived from the one service definition).
+@derive(http.Api)
+pub service BoardApi {
+    @http.post(path: "/probe")
+    fn record(target: Target, latency_ms: u64, at_tick: u64) -> Status
+        requires { latency_ms <= MAX_LATENCY_MS }
+        fails { BoardError, std.sys.IoError }
+
+    @http.get(path: "/board")
+    fn board() -> Vec<Report>
+        fails { std.sys.IoError }
+}
+
+/// The real implementation — envelope: `std.sys.Fs`. The caller still
+/// only sees `BoardApi` (docs/10 §4: each layer declares its own
+/// envelope, compile-time resolution, least privilege).
+layer BoardApi.Live: BoardApi {
+    fn record(target: Target, latency_ms: u64, at_tick: u64) -> Status
+        requires { latency_ms <= MAX_LATENCY_MS }
+        needs { std.sys.Fs }
+        fails { BoardError, std.sys.IoError }
+    {
+        record_probe(target: target, latency_ms: latency_ms, at_tick: at_tick)
+    }
+
+    fn board() -> Vec<Report>
+        needs { std.sys.Fs }
+        fails { std.sys.IoError }
+    {
+        mut rows: Vec<Report> = Vec.new()
+        for target in targets() {
+            let path = store_path(target: target)
+            let window = std.sys.Fs.read_json<Window>(path) ?? empty_window(target: target)
+            rows.push(summarize(window))
+        }
+        rows
+    }
+}
+
+// tier 4: property tests with generated inputs — seeds, shrinking,
+// replay (docs/10 §13). Same seed ⇒ same failure, always; failures
+// shrink to a minimal counterexample and print `quasi test --replay
+// TOKEN`.
+
+/// T5-shaped: the decision rule is total and the fold dominates it —
+/// generated windows, seeded (harness hypothesis: proof-loop, layer-s).
+test "classify covers the ladder and window_status dominates" (seed: u64, mut random: std.rand.Tape) {
+    let window = window_gen(target: "api", random: random)
+    let status = window_status(window.probes)
+    for probe in window.probes {
+        assert probe.status == classify(probe.latency_ms)   // F1 branches
+        assert rank(status) >= rank(probe.status)            // F3 bounded forall
+    }
+}
+
+/// T3-shaped: the summary preserves the window — count by induction
+/// (F5), per-mille bounded (F2), status by the pure rule (F3). The
+/// contracts above are proofs, they never run (docs/10 §6).
+test "summarize preserves the window" (seed: u64, mut random: std.rand.Tape) {
+    let window = window_gen(target: "web", random: random)
+    let report = summarize(window)
+    assert tally_count(report.checks) == window.probes.len()   // F5 induction
+    assert report.up_permille <= 1000                           // F2 arithmetic
+    assert report.status == window_status(window.probes)        // F3 forall
+}
+
+/// T2-shaped: socket-free API test via `provide` + derive — router and
+/// client generated from the one service definition, no sockets
+/// (docs/10 §16). `provide` binds each listed double to the service it
+/// implements for that scope only (docs/10 §4).
+test "record then board round-trips through the derived API" {
+    provide { std.sys.MemFs } {
+        let app = BoardApi.Http.App                    // router + client, no socket
+        let status = http.Call.Loopback(app, BoardApi.record(target: "api", latency_ms: 120, at_tick: 1))?.json<Status>()?
+        assert status == .Up
+        let rows = http.Call.Loopback(app, BoardApi.board())?.json<Vec<Report>>()?
+        assert rows.len() == 3                          // every tracked target reports
+        assert rows[0].target == "api"
+        assert tally_count(rows[0].checks) == 1         // the recorded probe counted
+    }
+}
+
+/// T4-shaped: parallel records across the tracked targets, joined by
+/// their scope — no detached tasks (docs/42 §1.2 lifecycle: spawned →
+/// running → completed → joined). Deterministic under
+/// `Tasks.Deterministic` + `SimClock`: same seed ⇒ same interleaving ⇒
+/// same result; `quasi verify --interleavings N --shrink-interleavings`
+/// explores the schedule (docs/42 §3).
+test "parallel records are joined by their scope" {
+    provide { std.sys.MemFs, std.tasks.Tasks.Deterministic, std.{tasks,sim}.SimClock } {
+        let results = parallel {
+            record_probe(target: "api", latency_ms: 120, at_tick: 1),
+            record_probe(target: "web", latency_ms: 800, at_tick: 2),
+            record_probe(target: "worker", latency_ms: 5_000, at_tick: 3),
+        }
+        assert results.len() == 3
+        assert results[0] == .Up                         // 120 < UP_MS
+        assert results[1] == .Degraded                   // 800 < SLOW_MS
+        assert results[2] == .Down                       // 5_000 >= SLOW_MS
+    }
+}

@@ -1,0 +1,9 @@
+# apps lane — generated artifacts from running/checking dogfood apps.
+# The root .gitignore already covers /target and local/ repo-wide; this
+# file pins the lane's own scratch so a clean checkout never carries run
+# output (build output, SMT dumps, logs, per-app local data).
+/*/local/
+/*/build/
+/*/target/
+*.smt2
+*.log
