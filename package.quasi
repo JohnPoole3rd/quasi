@@ -6,7 +6,11 @@
 # root is a workspace whose member packages (examples/) each carry their own
 # package.quasi + src/ skeleton (main.quasi / lib.quasi / mod.quasi surfaces).
 name    = "quasi"
-version = "0.1.0"
+# Version cross-reference: the root VERSION file is the SSOT for the project
+# version (0.1.0-alpha — the pre-release line tagged cuts promote from,
+# RELEASE.md §1–§2). Bump VERSION first, then this manifest; member packages
+# stay in lockstep with the root (docs/10 §15, "versioned together").
+version = "0.1.0-alpha"
 quasi   = "1.2"            # toolchain pin — phase-0 language freeze; matches examples/
 license = "GPL-3.0-or-later"
 

@@ -1,6 +1,9 @@
 # package.quasi — the cli-service package manifest (see docs/10-pseudocode.md §15)
 name    = "cli-service"
-version = "0.1.0"
+# Version cross-reference: tracks the root VERSION file (0.1.0-alpha); workspace
+# members are versioned together with the root package (docs/10 §15) — bump
+# VERSION first, then this manifest.
+version = "0.1.0-alpha"
 quasi   = "1.2"            # toolchain pin
 
 [deps]
