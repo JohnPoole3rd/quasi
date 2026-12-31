@@ -4,8 +4,10 @@
 # Runs the syntax-eval protocol (harness/protocol.md) over the canonical
 # 8-task corpus: every planned iteration in harness/proposals/*.prop is
 # validated, scored against harness/baseline.tsv with the thresholds in
-# protocol.md §5, and recorded under harness/results/. Decisions are
-# computed mechanically — never hand-written.
+# protocol.md §5, and recorded under harness/results/ — markdown iteration
+# records, INDEX.md, and decisions.jsonl (one concrete, UTC-timestamped
+# decision per canonical task per iteration). Decisions are computed
+# mechanically — never hand-written.
 #
 # Exit codes:
 #   0  every planned iteration ran and was recorded with complete decisions
@@ -16,7 +18,8 @@
 #   --check  validate inputs + print planned decisions, write nothing
 #
 # Reruns are byte-stable given the same inputs; set HARNESS_DATE=YYYY-MM-DD
-# to pin the recorded run date.
+# and/or HARNESS_TIME=HH:MM:SS to pin the recorded timestamp (default: the
+# current UTC clock, so an unpinned rerun changes only the timestamps).
 
 set -u
 
@@ -56,6 +59,15 @@ case "$RUN_DATE" in
   [0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]) ;;
   *) die "HARNESS_DATE must be shaped YYYY-MM-DD (got: $RUN_DATE)" ;;
 esac
+
+# Every recorded decision carries a full UTC timestamp (recorded_at);
+# pin the time part with HARNESS_TIME for byte-stable reruns.
+RUN_TIME=${HARNESS_TIME:-$(date -u +%H:%M:%S)}
+case "$RUN_TIME" in
+  [0-9][0-9]:[0-9][0-9]:[0-9][0-9]) ;;
+  *) die "HARNESS_TIME must be shaped HH:MM:SS (got: $RUN_TIME)" ;;
+esac
+RUN_STAMP="${RUN_DATE}T${RUN_TIME}Z"
 
 # --- inputs ---------------------------------------------------------------
 [ -f "$TASKS" ] || die "missing tasks file: $TASKS"
@@ -236,6 +248,7 @@ done
 if [ "$CHECK_ONLY" -eq 0 ]; then
   mkdir -p "$RESULTS_DIR" "$TMP_DIR" || die "cannot create results/tmp dirs"
   : > "$TMP_DIR/last-run.jsonl"
+  : > "$RESULTS_DIR/decisions.jsonl"
 fi
 
 INDEX_ROWS=''
@@ -264,10 +277,11 @@ for prop in "$PROPOSALS_DIR"/*.prop; do
   N_WARN=0
   N_REJECT=0
   JSONL_TASKS=''
+  JSONL_DECISIONS=''
   REC="# Syntax-eval iteration $n_iter — $PROP_SLUG
 
 - Candidate form: $PROP_FORM
-- Run date: $RUN_DATE (UTC)
+- Recorded at: $RUN_STAMP (UTC)
 - Mode: phase-0 protocol dry-run — metric values are recorded eval inputs (protocol.md §7); the same runner scores real checker telemetry unchanged.
 - Corpus: $task_count/$task_count canonical tasks (harness/tasks.tsv) · baseline: harness/baseline.tsv
 
@@ -297,6 +311,8 @@ for prop in "$PROPOSALS_DIR"/*.prop; do
       reject) N_REJECT=$((N_REJECT + 1)) ;;
     esac
     JSONL_TASKS="$JSONL_TASKS\"$t_id\":\"$DEC\","
+    JSONL_DECISIONS="$JSONL_DECISIONS{\"iter\":$PROP_ITER,\"slug\":\"$PROP_SLUG\",\"task\":\"$t_id\",\"decision\":\"$DEC\",\"recorded_at\":\"$RUN_STAMP\"}
+"
   done < "$TASKS"
 
   if [ "$N_REJECT" -ge 2 ]; then
@@ -336,6 +352,7 @@ $PROP_NOTES
     printf '%s\n' "$REC" > "$record_file"
     printf '{"iter":%d,"slug":"%s","iteration_decision":"%s","tasks":{%s}}\n' \
       "$PROP_ITER" "$PROP_SLUG" "$ITER_DEC" "$JSONL_TASKS" >> "$TMP_DIR/last-run.jsonl"
+    printf '%s' "$JSONL_DECISIONS" >> "$RESULTS_DIR/decisions.jsonl"
   fi
 done
 
@@ -353,6 +370,20 @@ while IFS= read -r rf || [ -n "$rf" ]; do
 done <<RECFILES
 $RECORD_FILES
 RECFILES
+
+# the committed decision log must hold one concrete, timestamped decision
+# per canonical task per iteration (protocol.md §7)
+DECISION_LOG="$RESULTS_DIR/decisions.jsonl"
+expected=$((PROP_COUNT * task_count))
+actual=$(wc -l < "$DECISION_LOG" 2>/dev/null || echo 0)
+[ "$actual" -eq "$expected" ] || {
+  err "incomplete decision log: $DECISION_LOG has $actual lines, expected $expected ($PROP_COUNT iterations x $task_count tasks)"
+  exit 1
+}
+if grep -Ev '"decision":"(accept|warn-normalize|reject)","recorded_at":"[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z"' "$DECISION_LOG" | grep -q .; then
+  err "incomplete decision log: $DECISION_LOG has a line without a concrete decision (accept/warn-normalize/reject) + UTC recorded_at timestamp"
+  exit 1
+fi
 
 INDEX="# Syntax-eval harness — iteration index
 

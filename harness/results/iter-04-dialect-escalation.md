@@ -1,7 +1,7 @@
 # Syntax-eval iteration 04 — dialect-escalation
 
 - Candidate form: Default dialect escalation: every package starts at quick and escalates to contracted once 3 contracts exist, and to verified once prove obligations close.
-- Run date: 2026-12-31 (UTC)
+- Recorded at: 2026-12-31T00:00:00Z (UTC)
 - Mode: phase-0 protocol dry-run — metric values are recorded eval inputs (protocol.md §7); the same runner scores real checker telemetry unchanged.
 - Corpus: 8/8 canonical tasks (harness/tasks.tsv) · baseline: harness/baseline.tsv
 

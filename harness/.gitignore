@@ -2,3 +2,7 @@
 .tmp/
 .cache/
 *.log
+
+# Note: harness/results/decisions.jsonl (the per-task decision log) is a
+# committed record, rebuilt deterministically by run.sh — deliberately
+# NOT ignored.
