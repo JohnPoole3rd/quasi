@@ -1,0 +1,273 @@
+// SPDX-License-Identifier: CC0-1.0
+
+// src/board/mod.quasi — the module surface for `board` (what `use board`
+// exposes): the type ladder and the pure decision core. The service, the
+// layers, and the tests live in the sibling `check` module
+// (docs/10-pseudocode.md §1). This is the phase-0 dogfood app
+// (docs/08-roadmap.md, "Continuous tracks"): non-reference, agent-built,
+// exercising the spec-v0 rungs end to end. No `needs` in this module —
+// the core touches no services (docs/10 §4: no access by default).
+#![dialect(proved)]
+
+use board
+
+/// Latency ceilings (ms): the refined bounds every probe inherits.
+pub const MAX_LATENCY_MS : u64 = 30_000
+
+/// Ladder thresholds (ms): below UP_MS is Up, below SLOW_MS is Degraded,
+/// at or above SLOW_MS is Down.
+pub const UP_MS : u64 = 250
+pub const SLOW_MS : u64 = 1_000
+
+/// Maximum probes kept per target window.
+pub const WINDOW_CAP : u64 = 512
+
+/// One probe verdict. Exhaustive enum — every match is total, no
+/// fall-through (docs/10 §7).
+pub enum Status {
+    Up,
+    Degraded,
+    Down,
+}
+
+/// A refinement type: a target name is never empty and fits the store
+/// path (docs/10 §2–§3: parse-don't-validate — the guarantee is in the
+/// type, not a runtime check).
+pub type Target : str where len > 0 && len <= 64
+
+/// One probe against one target. The ghost invariant vanishes at runtime
+/// — proof-time only; every consumer inherits the ceiling, no
+/// re-checking downstream (docs/10 §16).
+@derive(std.Json, Eq, Show)
+pub struct Probe {
+    target: Target,
+    latency_ms: u64,
+    at_tick: u64,          // monotonic tick (docs/26: clock-backed)
+    status: Status,
+    ghost bounded: { latency_ms <= MAX_LATENCY_MS },
+}
+
+/// Inductive check counter — Layer S fragment F5 (datatype induction,
+/// docs/04 §3a): the report count is proved by induction on this type
+/// (see `tally_count`'s contract below).
+pub enum Tally {
+    nil,
+    step { count: u64, rest: Tally },
+}
+
+/// One target's window: the probes recorded for a single target.
+pub struct Window {
+    target: Target,
+    probes: Vec<Probe>,
+    ghost in_range: {
+        probes.len() <= WINDOW_CAP &&
+        forall i: int | i in 0..probes.len() . probes[i].target == target &&
+        forall i: int | i in 1..probes.len() . probes[i].at_tick >= probes[i - 1].at_tick
+    },
+}
+
+/// A per-target summary for the board.
+pub struct Report {
+    target: Target,
+    checks: Tally,
+    up_permille: u64,      // Up count per mille, 0..=1000
+    status: Status,
+    ghost sized: {
+        up_permille <= 1000 &&
+        (up_permille == 0 || tally_count(checks) > 0)
+    },
+}
+
+/// Severity ladder: higher rank is worse. Exhaustive match — total
+/// (docs/10 §7).
+#[total]
+pub fn rank(status: Status) -> u64
+    intend { goal: "one total ordering the report and the tests share" }
+    ensures { result <= 2 }
+{
+    match status {
+        .Up => 0,
+        .Degraded => 1,
+        .Down => 2,
+    }
+}
+
+/// Classify one latency — the single decision rule every layer reuses,
+/// so a double cannot drift (docs/03 §3). Branch contract in the F1
+/// shape (docs/04 §3a): three disjoint arms covering the whole domain.
+#[total]
+pub fn classify(latency_ms: u64) -> Status
+    intend { goal: "the one ladder rule — layers reuse it, never reinvent it" }
+    requires { latency_ms <= MAX_LATENCY_MS }
+    ensures {
+        (latency_ms < UP_MS && result == .Up) ||
+        (latency_ms >= UP_MS && latency_ms < SLOW_MS && result == .Degraded) ||
+        (latency_ms >= SLOW_MS && result == .Down)
+    }
+{
+    if latency_ms < UP_MS then .Up
+    else if latency_ms < SLOW_MS then .Degraded
+    else .Down
+}
+
+/// Fold one status into a running worst. Commutative and associative —
+/// the board's status is order-independent.
+#[total]
+pub fn worst(a: Status, b: Status) -> Status
+    ensures {
+        rank(result) >= rank(a) && rank(result) >= rank(b) &&
+        worst(a, b) == worst(b, a)
+    }
+{
+    if rank(a) >= rank(b) then a else b
+}
+
+/// Add one check to a tally (inductive constructor, F5).
+#[total]
+pub fn tally_add(t: Tally, n: u64) -> Tally
+    ensures { tally_count(tally_add(t, n)) == tally_count(t) + n }
+{
+    step { count: n, rest: t }
+}
+
+/// Count the checks in a tally — the induction target: `tally_add`'s
+/// contract is discharged by induction on `Tally` (fragment F5,
+/// docs/04 §3a).
+#[total]
+pub fn tally_count(t: Tally) -> u64
+    ensures { forall n: u64 . tally_count(tally_add(t, n)) == result + n }
+{
+    match t {
+        .nil => 0,
+        .step { count, rest } => count + tally_count(rest),
+    }
+}
+
+/// Build one probe: the one constructor every layer reuses — a double
+/// cannot drift (docs/03 §3).
+#[total]
+pub fn new_probe(target: Target, latency_ms: u64, at_tick: u64) -> Probe
+    intend { goal: "the one constructor every layer reuses" }
+    requires { latency_ms <= MAX_LATENCY_MS }
+    ensures {
+        result.target == target &&
+        result.latency_ms == latency_ms &&
+        result.status == classify(latency_ms)
+    }
+{
+    Probe {
+        target: target,
+        latency_ms: latency_ms,
+        at_tick: at_tick,
+        status: classify(latency_ms),
+    }
+}
+
+/// An empty window for a target — the `??` default when a target has
+/// never been recorded (docs/10 §8: `f() ?? v` defaults on any error).
+#[total]
+pub fn empty_window(target: Target) -> Window
+    ensures { result.target == target && result.probes.len() == 0 }
+{
+    Window { target: target, probes: Vec.new() }
+}
+
+/// Append one probe to a window's probe list — pure, reused by every
+/// layer (docs/03 §3: a fake satisfies the same contract as the real
+/// service).
+#[total]
+pub fn with_probe(probes: Vec<Probe>, probe: Probe) -> Vec<Probe>
+    ensures { result.len() == probes.len() + 1 }
+{
+    mut out: Vec<Probe> = probes
+    out.push(probe)
+    out
+}
+
+/// Worst status across a window's probes — bounded-forall fragment (F3,
+/// docs/04 §3a): the result dominates every member's rank; an empty
+/// window folds to `.Up`.
+pub fn window_status(probes: Vec<Probe>) -> Status
+    requires { probes.len() <= WINDOW_CAP }
+    ensures {
+        forall i: int | i in 0..probes.len() . rank(result) >= rank(probes[i].status)
+    }
+{
+    mut acc: Status = .Up
+    for probe in probes {
+        acc = worst(acc, probe.status)
+    }
+    acc
+}
+
+/// Summarize one window into a board row. The ensures ties the report
+/// to the pure core: count by induction (F5), status by bounded forall
+/// (F3), per-mille arithmetic guarded against the empty window (F2
+/// shape).
+pub fn summarize(window: Window) -> Report
+    ensures {
+        result.target == window.target &&
+        tally_count(result.checks) == window.probes.len() &&
+        result.up_permille <= 1000 &&
+        result.status == window_status(window.probes) &&
+        forall i: int | i in 0..window.probes.len() .
+            window.probes[i].status == classify(window.probes[i].latency_ms)
+    }
+{
+    mut checks: Tally = nil
+    mut up: u64 = 0
+    for probe in window.probes {
+        checks = tally_add(checks, 1)
+        if probe.status == .Up { up += 1 }
+    }
+    let per_mille =
+        if window.probes.len() == 0 then 0 else (up * 1000) / window.probes.len()
+    Report {
+        target: window.target,
+        checks: checks,
+        up_permille: per_mille,
+        status: window_status(window.probes),
+    }
+}
+
+/// Render one status word — exhaustive match, no fall-through
+/// (docs/10 §7).
+#[total]
+pub fn status_word(status: Status) -> str
+    ensures { result == "up" || result == "degraded" || result == "down" }
+{
+    match status {
+        .Up => "up",
+        .Degraded => "degraded",
+        .Down => "down",
+    }
+}
+
+/// Render one board row (docs/10 §7: one statement per line; string
+/// interpolation is "… $name (${expr})").
+#[total]
+pub fn render_row(report: Report) -> str
+    ensures { result.len() > 0 }
+{
+    "${report.target}: ${status_word(report.status)} — ${report.up_permille}‰ up (${tally_count(report.checks)} checks)"
+}
+
+/// A generator for the property tests (docs/10 §13): one target, random
+/// latencies, monotonic ticks from the seeded tape. Same seed ⇒ same
+/// window, always.
+pub fn window_gen(target: Target, random: std.rand.Tape) -> Window {
+    let n = random.pick(1..=WINDOW_CAP)
+    mut probes: Vec<Probe> = Vec.new()
+    for i in 0..n {
+        probes.push(new_probe(
+            target: target,
+            latency_ms: random.pick(0..=MAX_LATENCY_MS),
+            at_tick: i,
+        ))
+    }
+    Window { target: target, probes: probes }
+}
+
+// The service, layers, and tests live in the sibling `check` module —
+// re-exported here so `use board` exposes them (docs/10-pseudocode.md §1).
+pub use check

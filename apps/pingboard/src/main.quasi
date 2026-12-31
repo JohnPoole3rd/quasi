@@ -1,0 +1,22 @@
+// SPDX-License-Identifier: CC0-1.0
+
+// src/main.quasi — binary entry point (see docs/10-pseudocode.md §1).
+// Wiring only: record one probe per tracked target, then print the
+// board. CLI verbs (`pingboard check`, `pingboard board`) map onto the
+// two service calls; the Live layer is the default envelope — tests
+// swap it with `provide` doubles (docs/10 §4: no registry, no mocks).
+#![dialect(proved)]
+
+use board
+
+pub fn main() -> void
+    needs { std.sys.Fs, std.sys.Stdio }
+    fails { BoardError, std.sys.IoError }
+{
+    for target in targets() {
+        BoardApi.Live.record(target: target, latency_ms: 120, at_tick: 1)?
+    }
+    for report in BoardApi.Live.board()? {
+        std.sys.Stdio.println(render_row(report))
+    }
+}

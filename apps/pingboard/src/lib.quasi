@@ -1,0 +1,7 @@
+// SPDX-License-Identifier: CC0-1.0
+
+// src/lib.quasi — the package's public surface (see docs/10-pseudocode.md §1).
+// `use pingboard` exposes this module's public items: the top-level `board`
+// module, whose mod file re-exports its siblings (the convention all three
+// reference examples follow — docs/10-pseudocode.md §1).
+pub use board
