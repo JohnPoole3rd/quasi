@@ -23,6 +23,11 @@ comments, §9 dialects, §10a clause zones) and `docs/10-pseudocode.md` §2.
 | `emacs/quasi-mode.el` | Minimal Emacs major mode derived from `prog-mode`: font-lock + `auto-mode-alist` wiring for `*.quasi` (sources and `package.quasi` manifests). |
 | `examples/demo.quasi` | One-file tour exercising every highlighted construct — use it to eyeball any front end. |
 
+The repo root `package.json` is the npm-facing entry point for these
+assets: `npm test` runs `scripts/check-editors.sh`, which verifies that
+every path in the index above exists, that the JSON assets parse, and
+that the VS Code stub wires the shared grammar/config correctly.
+
 Repo-wide formatting baseline (indent width, encodings) lives in the root
 `.editorconfig`; style guidance in `guides/11-style.md`.
 
