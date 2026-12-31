@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+
 //! # quasi-codegen
 //!
 //! Code generation: MIR to executable / module artifacts

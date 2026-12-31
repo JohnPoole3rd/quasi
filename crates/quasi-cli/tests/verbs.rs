@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+
 //! Verb-dispatch integration tests for the inner loop: check / test /
 //! prove / bench.
 //!

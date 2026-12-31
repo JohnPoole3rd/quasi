@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+
 //! Proof-object IR (P1-2, docs/06-compiler-architecture.md §3).
 //!
 //! SMT solver *answers* are models, not checkable proof terms, so the engine

@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+
 //! The stage-0 LSP server skeleton.
 //!
 //! `lsp` is an integration-group verb (docs/06-compiler-architecture.md §6);

@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+
 //! Auto-discharge and the D7 fallback.
 //!
 //! Borrow-checker facts + solver-decidable goals are discharged silently

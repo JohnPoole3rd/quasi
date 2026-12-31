@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+
 //! # quasi-prove
 //!
 //! Proof engine: obligation generation, Z3-class auto-discharge, and the

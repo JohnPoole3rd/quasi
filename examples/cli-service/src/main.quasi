@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: CC0-1.0
+
 // src/main.quasi — binary entry point (see docs/10-pseudocode.md §1).
 // Wiring only: pick the real store layer, hand it to the command surface.
 #![dialect(contracted)]

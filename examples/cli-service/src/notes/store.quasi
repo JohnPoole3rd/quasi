@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: CC0-1.0
+
 // src/notes/store.quasi — the capability boundary: one `service`, two
 // `layer`s. Signatures only in the service; bodies in the layers; tests
 // swap the whole envelope with `provide` (docs/10 §4).

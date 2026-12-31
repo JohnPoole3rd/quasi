@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+
 //! Token vocabulary for the Quasi surface.
 //!
 //! Canonical keywords are those frozen in docs/03-language-design.md §8 and

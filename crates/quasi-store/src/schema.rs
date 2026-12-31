@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+
 //! Schema versioning and the migration policy (P2-4,
 //! docs/06-compiler-architecture.md §2).
 //!

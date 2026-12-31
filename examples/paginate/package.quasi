@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: CC0-1.0
+
 # package.quasi — the paginate package manifest (see docs/10-pseudocode.md §15)
 name    = "paginate"
 # Version cross-reference: tracks the root VERSION file (0.1.0-alpha); workspace
@@ -5,6 +7,7 @@ name    = "paginate"
 # VERSION first, then this manifest.
 version = "0.1.0-alpha"
 quasi   = "1.2"            # toolchain pin
+license = "CC0-1.0"        # license-neutral example code
 
 [deps]
 http    = "1.4"

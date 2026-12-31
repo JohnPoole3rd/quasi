@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+
 //! Shared harness for quasi-cli integration tests.
 //!
 //! Cargo builds the `quasi` bin target before integration tests run and

@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+
 //! `@derive` metaprogramming (docs/03-language-design.md §7).
 //!
 //! Compile-time codegen attributes: derived code expands into MIR and

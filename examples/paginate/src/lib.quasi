@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: CC0-1.0
+
 // src/lib.quasi — the package's public surface (see docs/10-pseudocode.md §1).
 // `use paginate` exposes this module's public items: the top-level `page`
 // module, whose mod file re-exports its siblings (the convention all three

@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+
 //! Name resolution: the HIR lowering boundary.
 //!
 //! `lower` turns a parsed program ([`super::pipeline::ParsedProgram`], the

@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+
 //! # quasi-lsp
 //!
 //! Language server: the editor-protocol surface

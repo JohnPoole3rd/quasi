@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+
 //! Stage-0 parse entry point.
 //!
 //! The real parser lands with the stage-0 compiler (docs/15-rust-bootstrap.md

@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+
 //! Argument parsing for the quasi verb registry.
 //!
 //! Total by design: unknown verbs/flags are kept as written, so validation

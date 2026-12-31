@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: CC0-1.0
+
 // src/notes/cli.quasi — the command surface: one function per verb, each
 // with its own effect envelope. `@derive(cli.Command)` generates the arg
 // parser and help text from these signatures (docs/03 §7); `intend` blocks

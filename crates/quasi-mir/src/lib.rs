@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+
 //! # quasi-mir
 //!
 //! Mid-level IR: the formal-semantics layer — pipeline stage 3, the

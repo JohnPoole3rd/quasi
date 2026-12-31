@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 [package]
 name    = "quasi-mir"
 description = "Mid-level IR: formal semantics, the contract/proof substrate and trust hinge (pipeline stage 3 — docs/06-compiler-architecture.md §1)."

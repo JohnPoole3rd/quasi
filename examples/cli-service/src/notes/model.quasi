@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: CC0-1.0
+
 // src/notes/model.quasi — the pure core: shapes, refinement, contracts.
 // No `needs` anywhere — the core touches no services (docs/10 §4: no access
 // by default). Ladder on display: types (tier 1) → #[total] (tier 2) →

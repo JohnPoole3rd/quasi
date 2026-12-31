@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+
 //! HIR node vocabulary: name-resolved items carrying effects and ownership
 //! facts.
 //!

@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+
 //! Backends: the artifact shapes the pipeline emits
 //! (docs/06-compiler-architecture.md §1, §7).
 //!
