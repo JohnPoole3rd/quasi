@@ -170,8 +170,15 @@ solver/toolchain version + config):
 | `error-taxonomy` | every variant of every `fails` type carries a temporal + origin tag; vocabulary is closed | exhaustiveness discipline |
 | `error-path-contract` | the `err:` slot is exhaustive across the declared `fails` set | catch-exhaustiveness rule |
 
-Mostly auto-dischargeable (Layer-S-decidable; fits the < 60% floor, → 04 D6).
-A `on_fail` edit re-proves only that fn's recovery sub-obligations (→ 06 §3).
+Mostly auto-dischargeable — the phase-0 incremental-reproof spike
+(`spikes/reproof/`, `spikes/reproof/run.sh`) measures the exact gates these
+families ride: **≥ 60% Z3 auto-discharge AND < 1 s re-prove** after a single
+contract edit; measured **97.0% auto-discharge, 56 ms re-prove** (31 of 33
+verdicts cache hits — only the edited contract's obligations go back to Z3;
+`spikes/reproof/README.md`). Obligation identity is the spike's FNV-1a
+structural hash (statement + dependency set + solver config), so a `on_fail`
+edit re-proves only that fn's recovery sub-obligations (→ 06 §3); a gate miss
+fires the logged D7 fallback (→ 09 D7) — never silence.
 Circuit-conformance rides `recovery-totality` at service edges. Gradual:
 `quick` — defaults (escalate); `contracted` — slots expected; `proved` — all
 proved. **Stdlib (→ 07):** the `schedule` package implements recovery
@@ -179,6 +186,15 @@ policies (slots declare intent); new double **`std.testing.Faulty`** —
 fault-injection wrapper (`Faulty.wrap(std.sys.Fs, policy)` fails the k-th
 call with a declared class, seeded via `std.rand.Tape`) — must satisfy the
 wrapped service's requires/ensures/**fails** (extends → 07 §1).
+**Dogfood corpus:** recovery declarations are validated against the synthetic
+monorepo `fixtures/monorepo/` (~100k lines), regenerated deterministically by
+`fixtures/generate.sh` — idempotent, byte-identical on re-run (fixed
+vocabulary tables + integer arithmetic only; no clock, no RNG, no
+filesystem-order dependence). The generator's fixed error vocabulary
+(Malformed/NotFound/Conflict/Unavailable/Invalid/Timeout/Denied/Corrupt) and
+service bindings give the §2 taxonomy and §3c recovery slots a standing
+scale corpus; regenerate with `./fixtures/generate.sh` after any vocabulary
+knob change (ad-hoc `MONOREPO_OUT` runs are scratch, gitignored).
 
 ## 5. Drift & coverage (ledger L2, §4a)
 
@@ -199,8 +215,14 @@ cheapest close ("fetch_page has a `fails` set with no recovery slots — add
 coverage flags are aliases over the same data — never a third verdict
 surface. **Cross-links:** the contract-derived versioning table (→ 11 §2)
 gains a `fails` row — **widening a public `fails` set = MAJOR**, narrowing =
-MINOR; `quasi hot --check` (→ 17) gains **error-delta as a fourth pre-swap
-component** — fails-set widening under a swap breaks live callers.
+MINOR; `quasi hot --check` (→ 17) — the phase-0 flow composes incremental
+re-verification (the spike's measured edit flow), contract-delta detection,
+and selective testing into a `swap-ready` verdict — gains **error-delta as a
+fourth pre-swap component**: a fails-set widening under a swap breaks live
+callers. Recovery also rides the swap's lifecycle: rollback = `on_fail`
+compensation + inverse migration (→ 17 §4), and the edit-and-see loop
+(`quasi run --watch`, → 17 §8) swaps recovery-slot edits into a running
+program without restart — swap events logged, verdicts store-recorded.
 
 ## 6. Machine-readable verdicts (ledger L1, §6b)
 
@@ -327,3 +349,5 @@ Composes with: → 35-resource-lifecycle.md (retry loops must release per
 - → 05-agent-workflow.md §4/§5 (diagnostics; eval hypotheses)
 - → 06-compiler-architecture.md §2/§3/§6 (store, invalidation, CLI registry)
 - → 07-stdlib-ecosystem.md §1–§2 (doubles, `schedule` pkg) · → 10-pseudocode.md §8/§11/§12 · → 11-new-ideas.md §2/§5/§12
+- → 17-hot-reload.md §4–§5/§8 (rollback = `on_fail` + inverse migration; `quasi hot --check` swap-ready gate; edit-and-see loop)
+- → `spikes/reproof/README.md` — phase-0 reproof gates (§4: ≥ 60% auto-discharge, < 1 s re-prove; measured 97.0% / 56 ms) · → `fixtures/generate.sh` — idempotent regeneration of the dogfood monorepo §4 rides
