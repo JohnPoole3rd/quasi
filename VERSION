@@ -8,9 +8,11 @@
 #     alpha cut `v0.1.0-alpha.1` lands at the phase-1 MVP gate. `0.1.0-alpha`
 #     below is the pre-release line those tagged cuts promote from (a tag adds
 #     the `v` prefix and the `.<n>` counter; the VERSION line does not).
-#   * Package manifest — the root `package.quasi` `version` key carries the
-#     semver base (`0.1.0`); this file names the active channel prerelease for
-#     the 0.1 line, so the two agree (prerelease < base in semver).
+#   * Package manifest — the root `package.quasi` `version` key mirrors this
+#     file (the SSOT) with the same active-channel prerelease (`0.1.0-alpha`);
+#     the Rust workspace base (`Cargo.toml` `[workspace.package] version`)
+#     stays at the clean semver base (`0.1.0`), so prerelease < base in semver
+#     and a tagged cut (`v0.1.0-alpha.1`) promotes from this line.
 #
 # Bump this file when the release channel or the 0.x line moves, then keep
 # `package.quasi` and `Cargo.toml` in sync per RELEASE.md §2 (contract-derived

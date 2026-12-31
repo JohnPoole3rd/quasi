@@ -13,6 +13,11 @@
 #     binaries fail to link without it, so no extra install step is needed.
 #   - If the SMT spike (spikes/reproof) later wants a CI gate, add z3 to the
 #     rust job (e.g. `sudo apt-get install -y z3`).
+#
+# Release triggers: none on tags in phase 0 — RELEASE.md §1 keeps phase 0
+# docs-only (no tagged toolchain), so CI runs on push/PR only. Tagged cuts
+# begin at phase 1 (`v0.1.0-alpha.1`, RELEASE.md §1/§5); when they land, add
+# a `v*` tag trigger (or a release workflow) so cuts get these same gates.
 name: CI
 
 on:
