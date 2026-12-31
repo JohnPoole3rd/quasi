@@ -112,10 +112,13 @@ fi
 
 # --- mode probe (untimed): real verbs, or stage-0 scaffold? ------------------------
 
+# The probe passes the fixture as check's optional <path> positional
+# (registry: quasi check [path]); classify on the marker the stage-0 CLI
+# actually prints in its verdict ("verdict: ok (stage-0 stub)").
 PROBE_OUT=$("$BIN" check "$FIXTURE" 2>&1) || die "quasi check probe failed"
 case "$PROBE_OUT" in
-	*"stage-0 scaffold"*) MODE=scaffold ;;
-	*)                    MODE=full ;;
+	*"stage-0 stub"*|*"stage-0 scaffold"*) MODE=scaffold ;;
+	*)                                      MODE=full ;;
 esac
 
 # --- clock helpers -------------------------------------------------------------------

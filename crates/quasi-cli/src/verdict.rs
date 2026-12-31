@@ -35,13 +35,27 @@ pub fn resolve_format(inv: &Invocation) -> Result<Format, String> {
 /// Stage-0 verdict for a verb, rendered in the requested format.
 pub fn verdict(verb: &VerbSpec, inv: &Invocation, format: Format) -> String {
     match format {
-        Format::Json => format!(
-            "{{\"kind\":\"{}_verdict\",\"verb\":\"{}\",\"result\":\"ok\",\"stage\":\"stage-0\",\"summary\":\"{}\",\"guide\":\"quasi guide {}\"}}",
-            verb.name,
-            verb.name,
-            json_escape(&verb.stub),
-            verb.name
-        ),
+        Format::Json => {
+            let mut out = format!(
+                "{{\"kind\":\"{}_verdict\",\"verb\":\"{}\",\"result\":\"ok\",\"stage\":\"stage-0\",\"summary\":\"{}\",\"guide\":\"quasi guide {}\"",
+                verb.name,
+                verb.name,
+                json_escape(&verb.stub),
+                verb.name
+            );
+            // Positionals ride along so machine consumers see the scope
+            // (e.g. `quasi check <path>`); omitted when none were given.
+            if !inv.positionals.is_empty() {
+                let args: Vec<String> = inv
+                    .positionals
+                    .iter()
+                    .map(|a| format!("\"{}\"", json_escape(a)))
+                    .collect();
+                out.push_str(&format!(",\"args\":[{}]", args.join(",")));
+            }
+            out.push('}');
+            out
+        }
         Format::Compact => format!("{} ok — {}", verb.name, verb.stub),
         Format::Tty => {
             let mut out = format!(
@@ -197,6 +211,21 @@ mod tests {
         assert!(out.contains("\"result\":\"ok\""));
         assert!(out.contains("\"stage\":\"stage-0\""));
         assert!(out.contains("\"guide\":\"quasi guide check\""));
+    }
+
+    #[test]
+    fn json_verdict_carries_positionals() {
+        // With a path positional, the envelope reports it (docs/05 §4).
+        let verb = lookup("check").unwrap();
+        let inv = crate::parse::parse(&args(&["check", "fixtures/monorepo"]));
+        let out = verdict(verb, &inv, Format::Json);
+        assert!(out.starts_with("{\"kind\":\"check_verdict\""));
+        assert!(out.contains("\"args\":[\"fixtures/monorepo\"]"));
+        assert!(out.ends_with('}'));
+        // Without positionals the args field is omitted (envelope unchanged).
+        let inv = crate::parse::parse(&args(&["check"]));
+        let out = verdict(verb, &inv, Format::Json);
+        assert!(!out.contains("\"args\""));
     }
 
     #[test]
