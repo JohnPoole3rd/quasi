@@ -1,14 +1,23 @@
 # Toolchain pin for reproducible stage-0 builds (quasi).
 #
 # The stage-0 host is a Rust cargo workspace (crates/). Pinning the
-# toolchain here makes local builds, CI, and agent sandboxes agree on
-# the compiler version; rustup honors this file automatically when
+# toolchain here makes local builds and agent sandboxes agree on the
+# compiler version; rustup honors this file automatically when
 # present (run `rustup show` inside the repo to activate it).
 #
-# Current pin matches the run's Nix package set (rustc 1.99.x line).
-# Bump deliberately: change `channel` below, then re-run the baseline
-# checks (`cargo build && cargo test`) and record the decision in
-# docs/18-consolidation-ledger.md.
+# CI contract: .github/workflows/ci.yml installs Rust via
+# dtolnay/rust-toolchain — keep that job's toolchain in sync with the pin
+# below so CI exercises the same compiler as local builds (the pin is not
+# magically read by every toolchain installer).
+#
+# Edition contract: any workspace edition bump in Cargo.toml must stay
+# within the pinned compiler's supported range — edition 2021 needs
+# rustc >= 1.56, which the current pin satisfies with margin.
+#
+# Current pin matches the run's Nix package set (rustc 1.99.1, verified
+# 2026-12-31). Bump deliberately: change `channel` below, sync the CI
+# job, then re-run the baseline checks (`cargo build && cargo test`)
+# and record the decision in docs/18-consolidation-ledger.md.
 [toolchain]
 channel = "1.99.1"
 components = ["rustfmt", "clippy"]
