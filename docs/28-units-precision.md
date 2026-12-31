@@ -11,7 +11,7 @@
 | Operator obligations (overflow/div/cast) | **Named arithmetic-safety family + declared modes**; no rounding-error obligations; no numeric totality |
 | Debt scores tier coverage (11 §8) | **Numeric-declaration coverage** — 100% tier-3 with zero unit/precision declarations is invisible |
 | Drift convention landed; derived versioning (11 §2) | **Numeric drift family** — no `--numeric-*` flags; versioning table misses precision weakening |
-| `@budget(cost: 0.01)` (11 §4) | **Money as a unit-bearing typed value** — bare number; no currency dimension, precision, exchange contract |
+| `@budget(cost: 0.01)` (11 §4) | **Money as a unit-bearing typed value** — bare number; no currency dimension, precision, exchange contract (its `time`/`wall_clock` keys already use the phase-0 duration vocabulary `ns ms s min h`, 10 §3) |
 
 ## 1. Language surface
 
@@ -112,8 +112,8 @@ pub fn split(total: Money) -> (Money, Money)
 
 - **`std.units`** (ledger §10d) ships as regular `pub type` items (07 §1 pure-helpers policy): SI base dimensions (`m s kg A K mol cd`), prefixes (`k m c µ n`), derived units (`N J W Hz C`). Every entry is a dimensional newtype carrying a contract (07 §5 rule 1); `std.units.convert` carries a tier-3 contract.
 - **Manifest:** one optional key pins the dimension registry — `units = "si"` (default). The *choice* of system is harness policy; the compiler needs a default registry to check against. Registered per manifest-schema governance (→ 20-test-and-lifecycle.md D193); docs-as-data cross-checked.
-- **Literal sugar (eval hypothesis):** extend the duration/size literal grammar (10 §3: `5ms`, `64mb`) so **any declared unit** accepts a suffix: `1.5km`, `25 USD`, `0.5 pct`. Semantic layer is the type; literal is ergonomics. Eval-gated per 05 §5, not settled.
-- **Folds:** temporal — `Duration`/`Instant` become **instances** (`Duration` carries `s`; `Instant` a time origin; `Distance / Duration = Speed`). Cost — `Money` is unit-bearing fixed-point with currency + precision (`USD + USD = USD`; `USD / EUR` needs a declared rate contract; `@budget(cost:)` becomes Money-typed). Data pipelines (→ 26-data-persistence.md) — unit-bearing struct fields; stage-contract dimensions; mismatch is a checked obligation. Data quality — ranges/tolerances as refinements: `Price … where > 0`.
+- **Literal sugar (eval hypothesis):** extend the phase-0 duration/size literal grammar — duration units `ns ms s min h`, combinable (`5ms`, `2min`, `1h30min`); size `b kb mb gb tb` (10 §3) — so **any declared unit** accepts a suffix: `1.5km`, `25 USD`, `0.5 pct`. Semantic layer is the type; literal is ergonomics. Eval-gated per 05 §5, not settled.
+- **Folds:** temporal — the phase-0 temporal types (`Duration`/`Instant`, 03 §10e; literal vocabulary `ns ms s min h`, combinable `1h30min`) become **instances** of the unit machinery: `Duration` carries dimension `s`; `Instant` a time origin offset by `Duration`s; `Distance / Duration = Speed`. Time-bound declarations stay in duration units — `@budget(time: 250 ms, wall_clock: 1 s)` (11 §4) and the bench gate (`bench/run.sh --gate-ms 1000`: one-line edit → < 1 s check+test on the ~100k-line fixture, → 46-testing-strategy.md) are both ms-denominated duration claims, measured in the same vocabulary. Cost — `Money` is unit-bearing fixed-point with currency + precision (`USD + USD = USD`; `USD / EUR` needs a declared rate contract; `@budget(cost:)` becomes Money-typed). Data pipelines (→ 26-data-persistence.md) — unit-bearing struct fields; stage-contract dimensions; mismatch is a checked obligation. Data quality — ranges/tolerances as refinements: `Price … where > 0`.
 
 ## 2. The composition law — unit ⊥ precision ⊥ predicate
 
@@ -229,6 +229,7 @@ pub type DeliveryDistance : f64 [unit m]
 
 pub fn delivery_fee(base: Price, distance: DeliveryDistance) -> Price
     #[arith(raising)]
+    @budget(time: 250 ms)                   // phase-0 duration vocabulary (10 §3); bench gates measure in the same units
     requires { distance >= 0 }
     ensures  { result >= base }
     fails    { std.num.PrecisionLoss }
@@ -283,4 +284,4 @@ Rule of thumb: *"is this numeric code unit-safe, precision-contracted, drift-ver
 
 ## See also
 
-→ 18-consolidation-ledger.md (SSOT) · → 03-language-design.md §2/§4 (refinements, opt-ins, dialects) · → 04-verification-system.md (tiers, Layer S, obligations) · → 06-compiler-architecture.md §2/§3/§6 · → 07-stdlib-ecosystem.md §2 (`std.units`, law packs) · → 10-pseudocode.md §3/§6 (types, operator obligations) · → 11-new-ideas.md §4 (`@budget(cost:)`) · → 20-test-and-lifecycle.md (manifest-key governance) · → 26-data-persistence.md (data-quality fold; unit-bearing shapes) · → 12-glossary.md (dimensional newtype, precision-fit)
+→ 18-consolidation-ledger.md (SSOT) · → 03-language-design.md §2/§4/§10e (refinements, opt-ins, dialects, temporal semantics) · → 04-verification-system.md (tiers, Layer S, obligations) · → 06-compiler-architecture.md §2/§3/§6 · → 07-stdlib-ecosystem.md §2 (`std.units`, law packs) · → 10-pseudocode.md §3/§6 (types, duration/size literal grammar, operator obligations) · → 11-new-ideas.md §4 (`@budget(cost:)`, time keys in duration units) · → 20-test-and-lifecycle.md (manifest-key governance) · → 26-data-persistence.md (data-quality fold; unit-bearing shapes) · → 46-testing-strategy.md (bench gate: edit workload < 1000 ms via `bench/run.sh`) · → 12-glossary.md (dimensional newtype, precision-fit)
