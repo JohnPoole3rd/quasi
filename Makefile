@@ -2,9 +2,13 @@
 #
 # Thin, script-first wrappers around the repo's existing entry points; the
 # scripts stay the source of truth, so `make X` and `sh <script>` behave
-# identically. Generated output lands under paths the root .gitignore
-# already covers (/target, scripts/out/, *.docs-check.log), so no new
-# ignore rules are needed.
+# identically. Generated output: cargo artifacts and the spike binary land
+# under /target, docs-check scratch under scripts/out/ + *.docs-check.log —
+# all covered by the root .gitignore. Two targets also produce data the
+# .gitignore does not (deliberately): the spike writes .work/ scratch
+# (d7-fallback log on a gate miss) and bench appends results/<tag>.tsv —
+# committed result data by design (deterministic, tracked per
+# docs/49-naming-conventions.md).
 #
 # Usage:
 #   make            # show help
@@ -85,8 +89,8 @@ bench:
 fixtures:
 	sh fixtures/generate.sh
 
-# The spike lane may not have landed yet; degrade gracefully instead of
-# failing the wrapper.
+# The spike gate may be absent in a fresh/partial checkout; degrade
+# gracefully instead of failing the wrapper.
 spike:
 	@if [ -x spikes/reproof/run.sh ] || [ -f spikes/reproof/run.sh ]; then \
 		sh spikes/reproof/run.sh $(SPIKE_ARGS); \
