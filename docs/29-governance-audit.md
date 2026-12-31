@@ -292,8 +292,112 @@ Rule of thumb: "is this governance artifact well-declared, enforceable, and
 audit-trail-consistent?" → Quasi. "who decides, when, and with how much
 autonomy?" → harness.
 
+## 9. Phase-0 governance surface (landed artifacts)
+
+Phase 0 ships governance as **repo convention**: the primitives above exist
+as declared rules with human + CI enforcement, not yet as compiler-checked
+`policy` items (the host is stubs, → 15). The mapping below is the phase-0
+instantiation — and the declaration list the first `policy` items (§1a)
+will compile once the host lands. House rule underneath all of it:
+*decisions are recorded, not absorbed* (`CONTRIBUTING.md` §3, echoed by
+`CODE_OF_CONDUCT.md` §1).
+
+### 9a. Surface → primitive map
+
+| Landed artifact | Phase-0 form | Primitive this note owns | Enforcement today |
+|---|---|---|---|
+| `.github/CODEOWNERS` | path-pattern → reviewer-team routing; last-match-wins, `*` catch-all last | approval gate (§1b), policy coverage (§2) | GitHub review requirement blocks merge until approval |
+| `SECURITY.md` | disclosure policy: report → decision entry → fix → threat-model update → credit | audit trail (§1c), decision log (→ 11 §5) | recorded decisions; fixes ride the PR flow + gates (§4) |
+| `CODE_OF_CONDUCT.md` | conduct expectations mirroring the CONTRIBUTING flow steps | review events (§1b), audit completeness (§2) | review held until the expectation is met or a decision record explains the exception |
+| `RELEASE.md` | five channels, REL1–REL5 rungs, contract-derived version bumps | obligation families (§2), gate + ceiling wiring (§2 table) | promotion recorded as a decision-log entry; phase 0 ships no tags |
+| `.github/workflows/ci.yml` + `scripts/` | rust / harness / docs gates; `check-links` / `check-format` / `check-corpus` | `policy-conformance` family (§2), hard-error wiring (§2 table) | CI failure blocks merge (CoC §1: "a PR with failing checks does not merge") |
+
+### 9b. Review routing as approval gate (CODEOWNERS)
+
+CODEOWNERS is the phase-0 form of §1b: the **path pattern is the `when`
+trigger**, the **reviewer team is the `gate { approval: <kind> }` kind**
+(`@quasi/spec` / `@quasi/compiler` / `@quasi/verification` /
+`@quasi/tooling` / `@quasi/docs`, with `@quasi/maintainers` as the
+catch-all). Last-match-wins plus the trailing `*` means **every change
+class is routed** — the `policy-coverage` obligation (§2) holds by
+construction: no class lands unrouted. What phase 0 does *not* yet have:
+approvals live in the review UI, not as content-addressed `approval_record`
+store facts (§1c) — the PR + review thread *is* the audit trail, and
+stale-approval detection (§3) has nothing to re-derive against until the
+store lands.
+
+### 9c. Audit gates (CI + scripts/)
+
+The landed gates are the `policy-conformance` family (§2) over repo change
+classes — each a policy whose `ensures` holds over the change:
+
+| Gate | Change class governed | Discharges when |
+|---|---|---|
+| `cargo build` + `cargo test` (ci.yml `rust`) | workspace compiles + tests pass | baseline checks exit 0 |
+| `harness/run.sh` (ci.yml `harness`) | syntax-eval protocol | every planned iteration recorded (exit 0) |
+| `scripts/check-docs-as-data.sh` (ci.yml `docs`) | guide cards / signature files vs source | docs-as-data consistent |
+| `scripts/check-links.sh` | markdown cross-links | every link + anchor resolves |
+| `scripts/check-format.sh` | formatting per `.editorconfig` | no error-severity violations |
+| `scripts/check-corpus.sh` | Layer-S corpus shape | corpus ≥ 30 contracts (roadmap floor), MANIFEST consistent |
+
+Wiring follows the §2 table's **hard-error** row: a miss fails CI, which
+blocks the merge — blocking without a `gate` clause, because at phase 0 the
+harness *is* the enforcement surface. Run records (CI logs,
+`harness/results/`, `target/quasi/*/report.txt`) are the phase-0 form of
+`audit_record`: they exist, but are not yet content-addressed store facts
+keyed by change hash.
+
+### 9d. Disclosure & conduct as recorded trail
+
+`SECURITY.md` §4's five steps map onto the `audit_record` anatomy (§1c):
+**what** (report + severity class), **why** (rationale), **decision_ref**
+(the decision-log entry mirroring the fix), **approval** (reporter +
+maintainer embargo agreement), **verified** (fix + threat-model
+promotion/demotion landed). The audit-*drift* failure modes (§3) have
+phase-0 analogs too: an embargo window that outlives its fix, or a decision
+entry whose rationale is a bare change verb ("update"), is the same
+record-exists-but-lies problem — caught by re-derivation instead of by the
+checker. `CODE_OF_CONDUCT.md` applies the same discipline to behavior:
+"an undocumented change is an unreviewable one" is `audit-incomplete` in
+prose; escalation resolves disputes by recording a decision entry — the
+gate-satisfaction path of §1b, human-resolved.
+
+### 9e. Release channels as gated change classes (RELEASE.md)
+
+Channel promotion is the §1a policy shape landed as process: a cut is
+`release-ready` only when the REL1–REL5 rungs discharge (§2 obligation
+families), promotion is recorded as a decision-log entry with actor +
+delta + rationale (§1c audit shape), and version bumps are
+**contract-derived** — a weakened `ensures` or an added axiom forces MAJOR,
+exactly the §1a `when { contract_delta weakens }` trigger. "Tags are never
+moved or deleted" is content-addressed immutability (§1c) applied to
+release artifacts. Phase-0 stance: **no tags** (hypothesis phase);
+nightly/canary run continuously with no stability promise — the *advisory*
+wiring row (§2 table) — while beta cuts require the phase gate to pass or a
+logged fallback, the *deliberate exemption* path of `policy-precedence`
+(§2).
+
+### 9f. GOV ladder posture at phase 0 (§5)
+
+| Rung | Phase-0 status |
+|---|---|
+| GOV1 declared | ✓ routing + policy docs exist (CODEOWNERS, SECURITY, CoC, RELEASE) — as prose, not `policy` items |
+| GOV2 enforced | ✓ CI gates discharge conformance over the change classes of §9c |
+| GOV3 recorded | ✓ decision log + harness results + CHANGELOG; ✗ no content-addressed audit facts yet |
+| GOV4 approved | ✓ PR review via CODEOWNERS routing; ✗ no approval-record freshness check (stale-approval detection is store-side) |
+| GOV5 trend-guarded | partial — harness iterations are recorded and trended; governance-coverage scoring awaits the debt machinery (→ 11 §8, stubs) |
+
+Every ✓ is a **harness/repo-convention** landing, not compiler enforcement:
+phase 0 is docs-only (→ 15). The compiler-side half — `policy` items,
+`approval_record` freshness, `--governance-drift` — stays as designed in
+§1–§8 for phase 1+.
+
 ## See also
 
+- Landed phase-0 surface (§9): `.github/CODEOWNERS` (review routing) ·
+  `SECURITY.md` (disclosure) · `CODE_OF_CONDUCT.md` (conduct) ·
+  `RELEASE.md` (channels) · `.github/workflows/ci.yml` + `scripts/`
+  (audit gates)
 - → 26-data-persistence.md (schema weakening fires `migration_needs_review`)
   · → 27-event-streaming.md (breaking schema change = review event) ·
   → 30-query-access.md (query-surface changes governed by policy)
