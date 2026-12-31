@@ -7,7 +7,7 @@
 
 ## The rules
 
-1. **Every function declares `needs { services }` and `fails { errors }.**
+1. **Every function declares `needs { services }` and `fails { errors }`.**
    No hidden I/O, no ambient state, no implicit exceptions. Default is *no*
    access; access is granted per signature.
 2. **Effects are services** — capabilities, not frameworks: `std.sys.Fs`,
