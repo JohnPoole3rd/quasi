@@ -9,7 +9,7 @@ expectation below maps to a step of that flow, so following the process
 
 ## 1. Expected behavior
 
-These expectations track the four sections of `CONTRIBUTING.md`.
+These expectations track the five sections of `CONTRIBUTING.md`.
 
 ### Branch & PR flow (§1)
 
@@ -57,6 +57,14 @@ These expectations track the four sections of `CONTRIBUTING.md`.
 - **Honor the license split.** Project code is GPL-3.0-or-later; code
   *written in* Quasi is license-neutral. Do not import licensed material into
   examples without noting its terms.
+
+### Scaffolding (§5)
+
+- **Start from the scaffold, then verify.** New packages begin at
+  `scripts/new-package.sh` and keep its deterministic shape — a hand-rolled
+  layout that skips the canonical skeleton makes the next contributor's
+  (or agent's) job harder. Idempotence is the bar: re-running the generator
+  must produce no diff.
 
 ## 2. Not acceptable
 
