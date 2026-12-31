@@ -1,7 +1,7 @@
 //! # quasi-mir
 //!
-//! Mid-level IR: the formal-semantics layer — the contract/proof substrate
-//! and the **trust hinge** of the compiler
+//! Mid-level IR: the formal-semantics layer — pipeline stage 3, the
+//! contract/proof substrate and the **trust hinge** of the compiler
 //! (docs/06-compiler-architecture.md §1).
 //!
 //! Contracts become proof obligations *over MIR's formal semantics*, so the
@@ -33,4 +33,18 @@ pub use mir::{MirFunction, MirProgram, Primitive, Refinement, Type, lower};
 /// Stage-0 marker: what this crate is, in pipeline vocabulary.
 pub fn scaffold() -> &'static str {
     "quasi-mir: mid-level IR — formal semantics, the trust hinge (pipeline stage 3)"
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn scaffold_marker_shares_the_pipeline_vocabulary() {
+        // One vocabulary across the eight crates: `quasi-<name>: <role> —
+        // <what it does> (<pipeline position>)`.
+        let marker = scaffold();
+        assert!(marker.starts_with("quasi-mir: "), "{marker}");
+        assert!(marker.ends_with("(pipeline stage 3)"), "{marker}");
+    }
 }

@@ -1,6 +1,6 @@
 [package]
 name    = "quasi-prove"
-description = "Proof engine: obligation generation, Z3-class auto-discharge, proof-object IR (docs/06-compiler-architecture.md §3)."
+description = "Proof engine: obligation generation, Z3-class auto-discharge, proof-object IR (pipeline stage 4 — docs/06-compiler-architecture.md §1, §3)."
 version.workspace = true
 edition.workspace = true
 license.workspace = true

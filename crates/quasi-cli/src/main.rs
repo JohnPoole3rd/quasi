@@ -1,10 +1,10 @@
 //! # quasi-cli
 //!
-//! The quasi binary: verb registry and pipeline orchestration.
+//! The quasi binary: verb registry and pipeline orchestration
+//! (orchestration — docs/06-compiler-architecture.md §6).
 //!
-//! Stage-0 scaffold — see docs/15-rust-bootstrap.md. The verb surface is
-//! aligned with the canonical CLI registry in docs/06-compiler-architecture.md
-//! §6 (P0-4 SSOT):
+//! The verb surface is aligned with the canonical CLI registry in
+//! docs/06-compiler-architecture.md §6 (P0-4 SSOT):
 //!
 //! - **start/learn**: new, guide, show, map
 //! - **verify**: check, test, prove, verify, axioms, laws, debt, log, docs, refine
@@ -12,9 +12,19 @@
 //! - **packages**: pkg, cache, toolchain, update
 //! - **integration**: lsp, review
 //!
-//! Stage-0 dispatch prints a stub verdict per verb; the compiler crates are
-//! wired in as they land. Verbs never edit files and the cache lives outside
-//! the project (~/.cache/quasi) — docs/05-agent-workflow.md §3.
+//! Pipeline wiring (stage-0 standalone fallback): quasi-cli orchestrates the
+//! pipeline roles — the verb mapping is docs/15-rust-bootstrap.md §4:
+//! `check` → quasi-mir type/effect/ownership checkers; `test`/`verify` →
+//! quasi-store + harness library; `prove` → quasi-prove (Z3 auto-discharge,
+//! open-goal printer); `build`/`run` → quasi-codegen (LLVM, wasm); `lint`/
+//! `bench` → quasi-cli passes over the store; `pkg` → quasi-cli pkg
+//! subcommands; `lsp` → quasi-lsp. Stage-0 dispatch prints a stub verdict
+//! per verb; the compiler crates are wired in as they land. Verbs never edit
+//! files and the cache lives outside the project (~/.cache/quasi) —
+//! docs/05-agent-workflow.md §3.
+//!
+//! Stage-0 scaffold — see docs/15-rust-bootstrap.md. Replace with the real
+//! implementation; the vocabulary below is the alignment contract.
 
 mod parse;
 mod registry;
@@ -182,6 +192,11 @@ pub fn run(args: &[String], out: &mut impl Write) -> Result<(), String> {
     Ok(())
 }
 
+/// Stage-0 marker: what this crate is, in pipeline vocabulary.
+pub fn scaffold() -> &'static str {
+    "quasi-cli: the quasi binary — verb registry and pipeline orchestration (orchestration)"
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -309,5 +324,14 @@ mod tests {
         let err = run_err(&["--json", "buil"]);
         assert!(err.contains("\"kind\":\"usage_error\""));
         assert!(err.contains("unknown verb 'buil'"));
+    }
+
+    #[test]
+    fn scaffold_marker_shares_the_pipeline_vocabulary() {
+        // One vocabulary across the eight crates: `quasi-<name>: <role> —
+        // <what it does> (<pipeline position>)`.
+        let marker = scaffold();
+        assert!(marker.starts_with("quasi-cli: "), "{marker}");
+        assert!(marker.ends_with("(orchestration)"), "{marker}");
     }
 }

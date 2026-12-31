@@ -6,4 +6,6 @@ edition.workspace = true
 license.workspace = true
 
 [dependencies]
-# stage-0 scaffold: add crates as the implementation grows
+# Standalone-crate fallback (run plan, 05:11Z addendum): no internal path
+# deps — pipeline stage 1 takes source text; a future real implementation
+# would be imported by quasi-hir (AST → HIR lowering).

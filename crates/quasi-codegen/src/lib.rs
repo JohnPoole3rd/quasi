@@ -1,7 +1,7 @@
 //! # quasi-codegen
 //!
 //! Code generation: MIR to executable / module artifacts
-//! (docs/06-compiler-architecture.md §1, §4).
+//! (pipeline stage 5 — docs/06-compiler-architecture.md §1, §4).
 //!
 //! Backends per the pipeline: native (Clang/LLVM first; own O3-class backend
 //! later with the refinement theorem attached), wasm (wasm-ld; small
@@ -31,5 +31,19 @@ pub use derive::{Derive, Expansion, FfiDirection, derive_expansion};
 
 /// Stage-0 marker: what this crate is, in pipeline vocabulary.
 pub fn scaffold() -> &'static str {
-    "quasi-codegen: code generation — LLVM native + WASM backends, @derive expansion"
+    "quasi-codegen: code generation — LLVM native + WASM backends, @derive expansion (pipeline stage 5)"
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn scaffold_marker_shares_the_pipeline_vocabulary() {
+        // One vocabulary across the eight crates: `quasi-<name>: <role> —
+        // <what it does> (<pipeline position>)`.
+        let marker = scaffold();
+        assert!(marker.starts_with("quasi-codegen: "), "{marker}");
+        assert!(marker.ends_with("(pipeline stage 5)"), "{marker}");
+    }
 }

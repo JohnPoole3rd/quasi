@@ -1,7 +1,7 @@
 //! # quasi-prove
 //!
 //! Proof engine: obligation generation, Z3-class auto-discharge, and the
-//! proof-object IR (docs/06-compiler-architecture.md §3).
+//! proof-object IR (pipeline stage 4 — docs/06-compiler-architecture.md §1, §3).
 //!
 //! Per function the engine generates obligations — pre/postconditions,
 //! operator obligations (overflow, div-by-zero, index bounds, cast fit),
@@ -39,5 +39,19 @@ pub use proof_object::{ProofNode, ProofObject, RecheckVerdict, SolverConfig, rec
 
 /// Stage-0 marker: what this crate is, in pipeline vocabulary.
 pub fn scaffold() -> &'static str {
-    "quasi-prove: proof engine — obligations, Z3 auto-discharge, proof-object IR"
+    "quasi-prove: proof engine — obligations, Z3 auto-discharge, proof-object IR (pipeline stage 4)"
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn scaffold_marker_shares_the_pipeline_vocabulary() {
+        // One vocabulary across the eight crates: `quasi-<name>: <role> —
+        // <what it does> (<pipeline position>)`.
+        let marker = scaffold();
+        assert!(marker.starts_with("quasi-prove: "), "{marker}");
+        assert!(marker.ends_with("(pipeline stage 4)"), "{marker}");
+    }
 }

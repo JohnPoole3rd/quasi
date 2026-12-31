@@ -94,16 +94,22 @@ pub struct MirFunction {
 /// A lowered MIR program.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct MirProgram {
+    /// Package name carried from HIR (quasi-hir, pipeline stage 2); the name
+    /// flows down to obligations (quasi-prove) and backends (quasi-codegen).
+    pub name: String,
     pub functions: Vec<MirFunction>,
 }
 
 /// Lower a HIR program into MIR (formal semantics).
 ///
-/// Stage-0 stub: returns an empty [`MirProgram`]. The real lowering lands
-/// with the stage-0 compiler; the Stage-2 equivalence criterion is golden MIR
-/// equivalence vs `qtc0` (docs/15 §3).
-pub fn lower(_program: &crate::pipeline::HirInput) -> MirProgram {
-    MirProgram::default()
+/// Stage-0 stub: returns a MIR program carrying only the package name. The
+/// real lowering lands with the stage-0 compiler; the Stage-2 equivalence
+/// criterion is golden MIR equivalence vs `qtc0` (docs/15 §3).
+pub fn lower(program: &crate::pipeline::HirInput) -> MirProgram {
+    MirProgram {
+        name: program.name.clone(),
+        functions: Vec::new(),
+    }
 }
 
 #[cfg(test)]
@@ -176,8 +182,13 @@ mod tests {
 
     #[test]
     fn lower_produces_a_mir_program() {
-        let hir = crate::pipeline::HirInput::default();
+        // The package name flows from HIR down the pipeline (quasi-hir,
+        // pipeline stage 2 → MIR).
+        let hir = crate::pipeline::HirInput {
+            name: "paginate".to_string(),
+        };
         let mir = lower(&hir);
         assert!(mir.functions.is_empty());
+        assert_eq!(mir.name, "paginate");
     }
 }

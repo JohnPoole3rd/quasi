@@ -1,7 +1,7 @@
 //! # quasi-lsp
 //!
 //! Language server: the editor-protocol surface
-//! (docs/06-compiler-architecture.md §6, integration group).
+//! (integration group — docs/06-compiler-architecture.md §6).
 //!
 //! Stage-0: a server speaking the same JSON protocol the Quasi-written LSP
 //! will speak later; the editor matrix from day one: VS Code, Zed, Neovim,
@@ -21,11 +21,25 @@ mod pipeline;
 mod protocol;
 mod server;
 
-pub use pipeline::{CheckReport, Checker, MirInput};
+pub use pipeline::{CheckReport, Checker, MirInput, check};
 pub use protocol::{PROTOCOL_VERSION, Envelope, envelope};
 pub use server::{Editor, Feature, Server};
 
 /// Stage-0 marker: what this crate is, in pipeline vocabulary.
 pub fn scaffold() -> &'static str {
-    "quasi-lsp: language server — editor-protocol surface (VS Code, Zed, Neovim, Sublime)"
+    "quasi-lsp: language server — editor-protocol surface (integration group)"
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn scaffold_marker_shares_the_pipeline_vocabulary() {
+        // One vocabulary across the eight crates: `quasi-<name>: <role> —
+        // <what it does> (<pipeline position>)`.
+        let marker = scaffold();
+        assert!(marker.starts_with("quasi-lsp: "), "{marker}");
+        assert!(marker.ends_with("(integration group)"), "{marker}");
+    }
 }
