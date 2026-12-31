@@ -1,0 +1,17 @@
+# editors/.gitignore — generated artifacts under editors/ only.
+# (Repo-wide rules live in the root .gitignore.)
+
+# Emacs byte-compilation output for quasi-mode.el: the README suggests
+# byte-compiling the mode; .elc files are derived artifacts, not sources.
+*.elc
+
+# npm artifacts if the VS Code stub directory ever grows its own npm
+# tooling (npm install / npm run can leave these behind).
+node_modules/
+npm-debug.log*
+package-lock.json
+
+# Packaged VS Code extension build output (`vsce package`, the README's
+# documented packaging follow-up): the generated .vsix bundle is derived,
+# not a source.
+*.vsix

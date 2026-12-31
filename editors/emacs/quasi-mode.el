@@ -27,9 +27,15 @@
 ;; - Keywords, in the groups the grammar distinguishes (docs/10 §2):
 ;;   declaration kinds + supporting forms, zoned clause keywords
 ;;   (docs/03 §10a), and control/expression keywords.
-;; - Primitive types (docs/03 §2) and capitalized identifiers as
-;;   types/modules.
-;; - Basic string and number highlighting.
+;; - Primitive types (docs/03 §2), capitalized identifiers as
+;;   types/modules, and variant shorthand (.Some(x) / .Primary).
+;; - Strings (double-quoted with $ interpolation, raw r"...", triple-quoted
+;;   """...""", char literals) and the docs/10 §3 number literal forms:
+;;   integers with _ separators and optional decimal part, hex (0xFF),
+;;   binary (0b1010), exponent floats (1e-3), duration (5min, 1h30min —
+;;   units ns ms s min h, combinable, _ separators allowed), size (64mb,
+;;   1kb — units b kb mb gb tb).  [section] manifest headers in
+;;   package.quasi get their own face.
 ;;
 ;; Usage:
 ;;
@@ -45,7 +51,9 @@
 ;; strings spanning lines, no imenu, no snippets, no custom syntax
 ;; table.  Face mapping: declarations/control -> keyword, clauses ->
 ;; constant (stable zone vocabulary), primitives -> builtin,
-;; capitalized types -> type, attributes/meta -> preprocessor.
+;; capitalized types -> type, attributes/meta -> preprocessor, section
+;; headers -> function-name, variant shorthand -> constant (matching the
+;; Vim Title/Constant links).
 
 ;;; Code:
 
@@ -57,25 +65,31 @@
   :prefix "quasi-")
 
 (defconst quasi-mode--declaration-keywords
-  '("fn" "pub" "struct" "enum" "trait" "type" "const" "axiom" "service"
-    "test" "macro" "policy" "embed" "refactor" "resource" "schedule" "env"
-    "impl" "layer" "plugin" "tenant" "boundary" "use" "domain" "rel")
-  "Declaration kinds and supporting forms (docs/10 §2).
-`schedule' doubles as a clause keyword (docs/03 §10a); it is listed
-here only, so the declaration face wins at clause positions.")
+  '("fn" "pub" "struct" "enum" "trait" "type" "const" "let" "axiom"
+    "service" "test" "macro" "policy" "embed" "refactor" "resource"
+    "schedule" "env" "impl" "layer" "plugin" "tenant" "boundary" "use"
+    "domain" "rel" "focus")
+  "Declaration kinds and supporting forms (docs/10 §2), mirroring the
+canonical grammar's declaration group.  `schedule' doubles as a clause
+keyword (docs/03 §10a); it is listed here only, so the declaration face
+wins at clause positions.  `let' is the binding form; `focus' the
+context-layer working-set declaration (docs/03 §10b).")
 
 (defconst quasi-mode--clause-keywords
   '("intend" "requires" "ensures" "cache" "task" "needs" "fails"
-    "on_fail" "provide" "laws" "focus" "temporal" "ghost" "where")
+    "on_fail" "provide" "laws" "temporal" "where")
   "Zoned clause keywords (docs/03 §10a; `schedule' is in the
-declaration list to avoid a duplicate).")
+declaration list to avoid a duplicate).  Mirrors the canonical
+grammar's clause group.")
 
 (defconst quasi-mode--expression-keywords
-  '("let" "mut" "if" "else" "for" "while" "match" "is" "in" "return"
-    "assert" "defer" "catch" "self" "Self" "result")
-  "Control/expression keywords and Quasi-special bindings.
-`result' is the contract result binding of `ensures' (docs/03 §5);
-`mut' is the single mutation marker (docs/10 §2 Bindings).")
+  '("mut" "if" "else" "for" "while" "match" "is" "in" "return" "fail"
+    "errdefer" "fork" "race" "parallel" "timeout" "unsafe" "move" "dyn"
+    "as" "assert" "defer" "catch" "self" "Self" "ghost" "linear" "result")
+  "Control/expression keywords and Quasi-special bindings, mirroring the
+canonical grammar's control group.  `result' is the contract result
+binding of `ensures' (docs/03 §5); `mut' is the single mutation marker
+(docs/10 §2 Bindings); `ghost' marks runtime-erased state (docs/03 §1).")
 
 (defconst quasi-mode--primitive-types
   '("bool" "u8" "u16" "u32" "u64" "u128"
@@ -83,7 +97,10 @@ declaration list to avoid a duplicate).")
   "Primitive types (docs/03 §2).")
 
 (defconst quasi-mode-font-lock-keywords
-  `(;; Attributes and meta forms: #[total], #![dialect(quick)], @derive.
+  `(;; [section] manifest headers in package.quasi — whole-line bracket
+    ;; headers; tried before the attribute rules (docs/10 §2 manifests).
+    ("^[ \t]*\\[[A-Za-z_][A-Za-z0-9_]*\\][ \t]*$" font-lock-function-name-face)
+    ;; Attributes and meta forms: #[total], #![dialect(quick)], @derive.
     ("#[!]?\\[[^]\n]*\\]" font-lock-preprocessor-face)
     ("@[a-zA-Z_][a-zA-Z0-9_]*" font-lock-preprocessor-face)
     ;; Comments: "///" doc comments must be tried before generic "//"
@@ -102,17 +119,32 @@ declaration list to avoid a duplicate).")
            font-lock-keyword-face)
     ,(list (regexp-opt quasi-mode--primitive-types t t)
            font-lock-builtin-face)
+    ;; Variant shorthand: .Some(x) / .Primary / .Flat { .. } — leading dot
+    ;; + capitalized name (+ optional dotted tail); must precede the
+    ;; capitalized-type rule below.
+    ("\\.[A-Z][A-Za-z0-9_]*\\(?:\\.[A-Za-z_][A-Za-z0-9_]*\\)*"
+     font-lock-constant-face)
     ;; Capitalized identifiers read as types/modules (e.g. "Month",
     ;; "Ordering"); permissive, like the TextMate grammar.
     ("\\_<[A-Z][A-Za-z0-9_]*\\_>" font-lock-type-face)
     ;; Strings: double-quoted with backslash escapes; covers plain,
-    ;; interpolated ("$name", "${expr}"), raw (r"..."), and the first
-    ;; line of triple-quoted strings (stub scope).
+    ;; interpolated ("$name", "${expr}"), raw (the r"..." prefix is part
+    ;; of the string face), and the first line of triple-quoted strings
+    ;; (stub scope).
     ("\"\\\\(?:[^\"\\\\\n]\\|\\\\.\\)*\"" font-lock-string-face)
-    ;; Numbers: integers with underscores, optional decimal part.
-    ;; Duration literals (5min, 1h30min) highlight their leading
-    ;; number only (stub scope).
-    ("\\_<[0-9][0-9_]*\\(?:\\.[0-9][0-9_]*\\)?\\_>"
+    ;; Numbers (docs/10 §3 Literals): duration (<n><unit>, units ns ms s
+    ;; min h, combinable like 1h30min), size (<n><unit>, units b kb mb
+    ;; gb tb like 64mb/1kb) — both with _ digit separators — hex (0xFF),
+    ;; binary (0b1010), then plain integers with underscores, an optional
+    ;; decimal part, and an optional exponent (1e-3, 2.5e10).
+    ("\\_<[0-9][0-9_]*\\(?:[0-9_]*\\(?:ns\\|ms\\|min\\|h\\|s\\)\\)+\\_>"
+     font-lock-constant-face)
+    ("\\_<[0-9][0-9_]*\\(?:[0-9_]*\\(?:kb\\|mb\\|gb\\|tb\\|b\\)\\)+\\_>"
+     font-lock-constant-face)
+    ("\\_<0[xX][0-9a-fA-F][0-9a-fA-F_]*\\_>" font-lock-constant-face)
+    ("\\_<0[bB][01][01_]*\\_>" font-lock-constant-face)
+    ;; Plain integers with underscores, optional decimal part and exponent.
+    ("\\_<[0-9][0-9_]*\\(?:\\.[0-9][0-9_]*\\)?\\(?:[eE][+-]?[0-9]+\\)?\\_>"
      font-lock-constant-face))
   "Font-lock keywords for `quasi-mode'.")
 

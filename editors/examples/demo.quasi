@@ -68,13 +68,16 @@ layer PricingApi.Live: PricingApi {
 }
 
 /// Strings: interpolation $name / ${expr}, raw r"..." (never escapes),
-/// triple-quoted """...""" (docs/03 §2). Numbers: duration + hex.
+/// triple-quoted """...""" (docs/03 §2). Numbers: duration, hex, binary,
+/// size (docs/10 §3 literal grammar).
 pub const GREETING : str = """
 hi $currency — ${1 + 1}x
 """
 pub const PATH : str = r"C:\tmp\no-escape"
 pub const TTL : Duration = 1h30min
 pub const FLAGS : u8 = 0xFF
+pub const MASK : u8 = 0b1010_0000
+pub const CACHE : u64 = 64mb
 
 // Tier 4: property test with generated inputs on deterministic doubles
 // (docs/03 §6) — same seed ⇒ same run, replayable with quasi test --replay.
