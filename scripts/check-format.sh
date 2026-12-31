@@ -1,9 +1,10 @@
 #!/bin/sh
 # check-format.sh — source-formatting gate for quasi, per .editorconfig rules.
 #
-# Checks every text file in the repo (build output, spike scratch, and the
-# generated fixture tree excluded) against the rules in .editorconfig when
-# present, or built-in quasi defaults when absent:
+# Checks every text file in the repo (build output, spike scratch, the
+# generated fixture tree, generated logs/traces, and files larger than
+# 1 MiB excluded) against the rules in .editorconfig when present, or
+# built-in quasi defaults when absent:
 #
 #   - end_of_line: lf expected (no stray CR); crlf/cr honored when configured
 #   - insert_final_newline: every non-empty file ends with a newline
@@ -69,8 +70,10 @@ usage: scripts/check-format.sh [options]
 
 Quasi source-formatting gate, per .editorconfig rules (built-in quasi
 defaults when .editorconfig is absent). Checks every text file (build
-output and the generated fixture tree excluded) for line endings, final
-newline, indentation style/size, trailing whitespace, and line length.
+output, the generated fixture tree, generated logs/traces (.gen-*,
+*.log, *.trace, *.xtrace), and files larger than 1 MiB excluded) for
+line endings, final newline, indentation style/size, trailing
+whitespace, and line length.
 
 Options:
   --report PATH   machine-readable report (default:
@@ -361,6 +364,16 @@ while IFS= read -r f; do
     *.class|*.pyc)
       files_skipped=$((files_skipped + 1)); continue ;;
   esac
+  # generated logs/traces (e.g. root .gen-xtrace.log): generated, not
+  # hand-formatted, and big enough to dominate the scan — skip
+  case "$f" in
+    ./.gen-*|*.log|*.trace|*.xtrace)
+      files_skipped=$((files_skipped + 1)); continue ;;
+  esac
+  # oversized files (> 1 MiB): assume generated/binary-ish; keep the gate fast
+  if [ "$(wc -c < "$f" 2>/dev/null || echo 0)" -gt 1048576 ]; then
+    files_skipped=$((files_skipped + 1)); continue
+  fi
   # binary guard: NUL byte within the first 8 KiB
   if [ -s "$f" ] && \
     [ "$(head -c 8192 "$f" | tr -d '\000' | wc -c)" -ne \
@@ -379,7 +392,7 @@ while IFS= read -r f; do
 done < "$LIST"
 
 emit ok "checked $files_checked file(s); $files_skipped skipped as binary"
-emit ok "discovery prunes target/ and .work/ scratch, .git/, fixtures/monorepo trees"
+emit ok "discovery prunes target/ and .work/ scratch, .git/, fixtures/monorepo trees; skips generated logs (.gen-*, *.log, *.trace, *.xtrace) and files > 1 MiB"
 
 # ------------------------------------------------------- report violations
 
