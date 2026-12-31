@@ -1,0 +1,19 @@
+# VERSION — the quasi project's canonical version (single source of truth).
+#
+# Machine-readable value: the last non-comment line. Release tooling and the
+# package manifests must agree with it:
+#   * Release-channel policy — RELEASE.md §1–§2, §5: channels are
+#     nightly/canary/alpha/beta/stable and tags follow the scheme
+#     `0.<phase>.0-<channel>.<n>`. Phase 0 is docs-only (no tags); the first
+#     alpha cut `v0.1.0-alpha.1` lands at the phase-1 MVP gate. `0.1.0-alpha`
+#     below is the pre-release line those tagged cuts promote from (a tag adds
+#     the `v` prefix and the `.<n>` counter; the VERSION line does not).
+#   * Package manifest — the root `package.quasi` `version` key carries the
+#     semver base (`0.1.0`); this file names the active channel prerelease for
+#     the 0.1 line, so the two agree (prerelease < base in semver).
+#
+# Bump this file when the release channel or the 0.x line moves, then keep
+# `package.quasi` and `Cargo.toml` in sync per RELEASE.md §2 (contract-derived
+# bump semantics: weakened contract → MAJOR, strengthened/additive → MINOR,
+# refactor-only → PATCH).
+0.1.0-alpha
