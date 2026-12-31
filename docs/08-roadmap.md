@@ -15,14 +15,25 @@ canonical matrix in → 15 §3 (referenced, not restated here).
 **Goal:** the language on paper, its syntax validated on agents, its manual
 shipped.
 
+Deliverable status legend: `[x]` delivered — evidence pointer merged ·
+`[-]` in progress — pointer names where the evidence lands.
+
 Deliverables:
-- [ ] Language spec v0 (types, effects, ownership, contracts, dialects) — `03`.
-- [ ] Spec language Layer S frozen — `04` §3a: minimal grammar (quantifiers,
+- [-] Language spec v0 (types, effects, ownership, contracts, dialects) — `03`.
+      In progress: draft covers all five areas — `docs/03-language-design.md`
+      §2 (types), §3 (effects), §4 (ownership), §5 (contracts), §9 (dialects);
+      the v0 freeze pass is running (spec lane).
+- [-] Spec language Layer S frozen — `04` §3a: minimal grammar (quantifiers,
       datatype induction, predicate library, SMT mapping) **+ 30-contract
       benchmark corpus** (incl. quantifier/induction cases) committed; SMT
       decidability checked per fragment; auto-discharge rate measured against
       the corpus (D6 trigger: < 60% forces a redesign).
-- [ ] Syntax eval harness + **protocol** (task schema, scoring rules,
+      In progress: grammar specified in `docs/04-verification-system.md` §3a
+      and exercised by the spike's `spikes/reproof/src/grammar.rs`; the
+      corpus lands at `corpus/layer-s/NNN-<slug>.quasi` +
+      `corpus/layer-s/MANIFEST.md` (per-contract decidability + discharge
+      verdicts).
+- [x] Syntax eval harness + **protocol** (task schema, scoring rules,
       thresholds, corpus coverage matrix incl. → 11's hypotheses: dialect
       escalation, FFI, taint, `intend`) running against candidate syntax
       versions; canonical task list (synced with → 09 D9 and → 05 §5):
@@ -30,25 +41,49 @@ Deliverables:
       prove a contract · fix a failing property test · migrate a package
       version · read-under-specification (couplet-style);
       reject/warn-normalize/accept decisions recorded — `05` §5.
-- [ ] Incremental-reproof spike (→ 16-critique-fixes.md experiments #1):
+      Evidence: `harness/protocol.md`, `harness/run.sh`, `harness/tasks.tsv`
+      (all 8 canonical tasks T1–T8); 4 recorded iterations with
+      reject/warn-normalize/accept decisions — `harness/results/INDEX.md`
+      (≥ 3 required).
+- [x] Incremental-reproof spike (→ 16-critique-fixes.md experiments #1):
       pagination example, ~20 Layer-S contracts, Z3 auto-discharge; gates:
       ≥ 60% auto-discharge, < 1 s wall-clock after a single contract edit.
       **Runs before Phase 1 commits** — a miss triggers the D7 fallback
       (→ 09 D7) instead of a Phase 1 surprise.
-- [ ] Synthetic dogfood fixture (P1-8): generated, committed ~100k-line
+      Evidence: `spikes/reproof/` — 20 contracts in `contracts/`, both gates
+      driven by `run.sh`; passed at 97.0% auto-discharge / 56 ms re-prove
+      (`spikes/reproof/README.md`); no D7 fallback needed.
+- [x] Synthetic dogfood fixture (P1-8): generated, committed ~100k-line
       benchmark monorepo (many packages, mixed tiers) — the corpus the
       "< 1 s check+test" gates are measured against in Phases 1–2.
-- [ ] `SKILL.md`, `AGENTS.md`, guide cards (15 topics incl. `proofs`), and
+      Evidence: `fixtures/generate.sh` (idempotent generator) +
+      `fixtures/monorepo/` — ~102k lines across 788 files; 12 apps + shared
+      core/domain/edge/services/verified packages.
+- [x] `SKILL.md`, `AGENTS.md`, guide cards (15 topics incl. `proofs`), and
       generated signature-file format — `05` §1–2.
-- [ ] Three reference example apps written *in the spec* (CLI w/ effects,
+      Evidence: `SKILL.md`, `AGENTS.md`, `guides/01-language.md` …
+      `guides/15-proofs.md` (15 topics), plus `guides/16-signature-files.md`
+      (signature-file format spec).
+- [x] Three reference example apps written *in the spec* (CLI w/ effects,
       paginated API w/ contract, raced-replicas concurrency test) — the
       "paste this prompt" onboarding test passes on paper.
+      Evidence: `examples/cli-service/` (needs/fails/provide + doubles),
+      `examples/paginate/` (requires/ensures contract),
+      `examples/raced-replicas/` (race layer) — indexed in
+      `examples/README.md`.
 
 **Done when:** an agent reading only the spec + skill file can write a
 compilable-looking program in the target syntax with ≤ 1 syntax error class
 per 100 lines, the eval harness has run ≥ 3 syntax iterations, the Layer S
 corpus auto-discharge gate is met (or the D7 fallback is logged), and the
 reproof spike passed its gates.
+
+**Gate status:** harness has 4 recorded iterations with decisions (≥ 3 —
+`harness/results/INDEX.md`); the reproof spike passed both gates (97.0% ≥
+60% auto-discharge, 56 ms < 1 s — `spikes/reproof/README.md`), so the D7
+fallback did not fire; the corpus-level D6 measurement lands with the corpus
+MANIFEST (in progress above). The end-of-phase audit lands at
+`PHASE0-REPORT.md`.
 
 ## Phase 1 — MVP compiler (tiers 1–3 live)
 
