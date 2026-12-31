@@ -304,8 +304,93 @@ reused (→ 05 §4.1).
 Rule of thumb: *what the build produces and how it's verified* = Quasi; *when
 to rebuild / which target* = harness.
 
+## 10. Phase-0 build surface — the landed host build
+
+The design above is the *target* language surface; phase 0 already lands the
+**host-side build surface** in Rust + shell — the cargo workspace, the
+Makefile wrapper, and the check-script gates. It exercises the same axes the
+design names — declared targets, hermetic inputs, drift gates, deterministic
+verdicts — before `[targets]`/`[extensions]`/`quasi.lock` exist in the
+language: the host build is the phase-0 reference implementation of §2–§6.
+
+### 10a. Cargo workspace — declared targets in host form
+
+Root `Cargo.toml` declares the build graph's host shape: `[workspace]`
+(resolver 2) with eight member crates under `crates/`, edition 2021,
+`GPL-3.0-or-later`. Each crate is a **declared build unit** on the pipeline
+(→ 06 §1); `cargo build --workspace` builds exactly the declared set — no
+ad-hoc units (§2d).
+
+| Landed surface | Build-graph concept it grounds (§) |
+|---|---|
+| `crates/quasi-parse` → `quasi-hir` → `quasi-mir` | pipeline stages parse→HIR→MIR (→ 06 §1; the `std.build.Stage` seam, §2b) |
+| `crates/quasi-store`, `crates/quasi-prove` | store verdicts + obligation discharge (→ 06 §2; the `build_verdict` kinds, §5) |
+| `crates/quasi-codegen` | codegen backends (→ 06 §1) |
+| `crates/quasi-cli` (the `quasi` binary), `crates/quasi-lsp` | verb surface + editor surface (→ 23; §5 queryable verdicts) |
+| `rust-toolchain.toml` + `Cargo.lock` | toolchain + dependency pins — the phase-0 form of `quasi.lock` (§2c) |
+| `package.quasi` (root manifest) | the manifest vocabulary `[targets]` will extend (§2a; → 10 §15) |
+
+### 10b. Makefile targets — build verbs as thin, script-first wrappers
+
+The root `Makefile` (default goal `help`) adds **no build logic of its own**:
+every target is a thin wrapper over a committed script, so `make X` and
+`sh <script>` behave identically — the harness-side "when/what to build"
+layer (§9) delegating to compiler-side gates. Pass-through variables
+(`BENCH_ARGS`, `HARNESS_ARGS`, `DOCS_ARGS`, `FMT_ARGS`, `SPIKE_ARGS`) append
+flags without forking the wrapper.
+
+| Target | Wraps | Build-graph role (§) |
+|---|---|---|
+| `build` / `check` / `test` | `cargo --workspace` | the declared-target baseline (§2a, §2d) |
+| `docs` | `scripts/check-docs-as-data.sh` | declaration-vs-reality drift gate (§4 `--build-drift`, host form) |
+| `fmt-check` | `scripts/check-format.sh` | source-formatting drift gate (§4) |
+| `harness` / `harness-check` | `harness/run.sh` | syntax-eval protocol; `--check` validates without writing (§9 boundary) |
+| `bench` | `bench/run.sh` | wall-clock measurement of the check+test gates (BLD4 determinism, §6) |
+| `fixtures` | `fixtures/generate.sh` | deterministic regeneration of the dogfood monorepo (§2c build inputs) |
+| `spike` | `spikes/reproof/run.sh` | incremental-reproof gate — ≥ 60% discharge, < 1 s re-prove (§3 `build-repro`) |
+| `all` | check + test + docs + fmt-check + harness + bench | the phase-0 gate bundle |
+| `clean` | `cargo clean` | store reset (§2c) |
+
+`make spike` degrades gracefully when the spike lane has not landed yet — a
+miss is logged, not silent (the D7 fallback discipline, §4).
+
+### 10c. Check scripts — drift gates as phase-0 obligation families
+
+`scripts/` holds the pure-POSIX-sh gates (offline, deterministic, no deps
+beyond coreutils/gawk/iconv) — the phase-0 enforcement of the two obligation
+families (§3):
+
+| Script | Gate | Obligation family it grounds |
+|---|---|---|
+| `check-docs-as-data.sh` | guide cards, signature files, generated blocks, sig↔source cross-check (QUASI7010 family) | `build-graph` — declaration conformance (§3) |
+| `check-format.sh` | `.editorconfig` rules (errors fail; indent/line-length warnings advisory) | `build-graph` — formatting conformance |
+| `check-links.sh` | markdown cross-link + anchor integrity across `docs/`, `guides/`, root | `build-graph` — reference integrity |
+| `check-corpus.sh` | Layer-S layout, NNN-slug naming, MANIFEST consistency, ≥ 30 floor | `build-graph` — corpus conformance (§2a declared targets, corpus form) |
+| `new-package.sh` | idempotent package scaffold (`package.quasi` + `src/` skeleton) | declared-target creation (§2a) |
+
+Lane runners complement the gates: `harness/run.sh`, `bench/run.sh`,
+`fixtures/generate.sh`, `spikes/reproof/run.sh`, and `tools/quasi-sig.rs`
+(the signature-file generator; its output `*.sig` files are committed
+artifacts, the built binary is not).
+
+### 10d. Generated-artifact hygiene — hermeticity on disk
+
+Every generated path is declared and ignored by the root `.gitignore`, so the
+committed tree stays deterministic (BLD2, §6): `/target` (cargo output + gate
+reports under `target/quasi/<gate>/report.txt`), `/tools/quasi-sig`
+(generator binary), `/fixtures/monorepo-*` (ad-hoc generator scratch — the
+committed `fixtures/monorepo/` is tracked by design), `local/` (example
+runtime data), `/scripts/out/` + `*.docs-check.log` (gate scratch). Build
+inputs are fully declared, with no ambient dependence (§2c, D225).
+
+**Forward path:** when the language surface lands (§2), these host gates
+become the reference implementation of the `build-graph`/`build-repro`
+obligation families — the same axes (declaration → hermeticity →
+determinism) are already measured by `make all` today.
+
 ## See also
 
+- → Makefile · `scripts/` · `package.quasi` · `.gitignore` (the phase-0 landed build surface — §10)
 - → 18-consolidation-ledger.md (L3/L5/L6/L7; D222–D227; §3b 35xx; §4a `--build-delta`/`--build-drift`; §6b `build_verdict`/`graph_verdict`; §10c `[targets]`/`[extensions]`/`quasi.lock`)
 - → 06-compiler-architecture.md §1/§2/§3/§5 (pipeline, store, hermetic build), → 10-pseudocode.md §15 (manifest — `[targets]`/`[extensions]` land here)
 - → 04-verification-system.md §3b (obligation pipeline), → 07-stdlib-ecosystem.md §1 (`std.build.*` services), → 11-new-ideas.md §8 (debt machinery)
