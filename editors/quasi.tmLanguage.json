@@ -4,6 +4,8 @@
   "fileTypes": ["quasi"],
   "version": "0.1.0",
   "patterns": [
+    { "include": "#manifest-section" },
+    { "include": "#comments" },
     { "include": "#attributes" },
     { "include": "#strings" },
     { "include": "#char-literal" },
@@ -15,8 +17,6 @@
     { "include": "#parameters" },
     { "include": "#identifiers" },
     { "include": "#operators" },
-    { "include": "#manifest-section" },
-    { "include": "#comments" },
     { "include": "#punctuation" }
   ],
   "repository": {
@@ -136,12 +136,20 @@
     "numbers": {
       "patterns": [
         {
-          "match": "\\b\\d+(?:\\d*(?:ms|min|h|s))+\\b",
+          "match": "\\b\\d[\\d_]*(?:[\\d_]*(?:ns|ms|min|h|s))+\\b",
           "name": "constant.numeric.duration.quasi"
         },
         {
           "match": "\\b0[xX][0-9a-fA-F][0-9a-fA-F_]*\\b",
           "name": "constant.numeric.hex.quasi"
+        },
+        {
+          "match": "\\b0[bB][01][01_]*\\b",
+          "name": "constant.numeric.binary.quasi"
+        },
+        {
+          "match": "\\b\\d[\\d_]*(?:[\\d_]*(?:kb|mb|gb|tb|b))+\\b",
+          "name": "constant.numeric.size.quasi"
         },
         {
           "match": "\\b\\d[\\d_]*\\.[\\d_]*(?:[eE][+-]?\\d+)?\\b",
@@ -164,15 +172,15 @@
     "keywords": {
       "patterns": [
         {
-          "match": "\\b(pub|fn|struct|enum|trait|impl|service|layer|test|const|let|type|use|macro|policy|embed|refactor|resource|schedule|env|plugin|tenant|boundary|domain|axiom)\\b",
+          "match": "\\b(pub|fn|struct|enum|trait|impl|service|layer|test|const|let|type|use|macro|policy|embed|refactor|resource|schedule|env|plugin|tenant|boundary|domain|axiom|rel|focus)\\b",
           "name": "keyword.declaration.quasi"
         },
         {
-          "match": "\\b(if|else|for|in|match|return|is|catch|fail|defer|errdefer|fork|race|parallel|timeout|unsafe|mut|move|dyn|as|self|ghost|linear)\\b",
+          "match": "\\b(if|else|for|while|in|match|return|is|catch|fail|defer|errdefer|fork|race|parallel|timeout|unsafe|mut|move|dyn|as|self|Self|assert|ghost|linear|result)\\b",
           "name": "keyword.control.quasi"
         },
         {
-          "match": "\\b(intend|requires|ensures|needs|fails|provide|laws|where|task|cache|on_fail)\\b",
+          "match": "\\b(intend|requires|ensures|needs|fails|provide|laws|where|task|cache|on_fail|temporal)\\b",
           "name": "keyword.other.clause.quasi"
         }
       ]
