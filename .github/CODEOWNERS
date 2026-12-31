@@ -1,0 +1,84 @@
+# CODEOWNERS — review routing for quasi phase-0 lane areas.
+#
+# Syntax: one pattern per line, `last match wins` (GitHub rule), so the
+# catch-all `*` stays at the bottom. Patterns are repo-root-anchored.
+#
+# Group vocabulary follows docs/08-roadmap.md §Resourcing (core team of
+# 5–8: lead/spec, compiler, verification, tooling/ecosystem, docs):
+#
+#   @quasi/spec          spec lead — language design, Layer-S freeze,
+#                        decision ledger, vocabulary, open questions
+#   @quasi/compiler      stage-0 host — crates/, workspace, manifest, build
+#   @quasi/verification  contracts & proof areas — corpus, reproof spike,
+#                        threat model
+#   @quasi/tooling       CI, scripts, tools, bench, editors, release policy
+#   @quasi/docs          onboarding, guides, examples, dogfood fixture output
+#   @quasi/maintainers   catch-all fallback (policy docs, anything unrouted)
+#
+# NOTE: `@quasi/<group>` handles are placeholders for the GitHub org's
+# teams. Swap in the real team slugs (or individual reviewer logins) once
+# the org teams exist; until then the `*` catch-all keeps every PR routed.
+
+# --- spec lane: language design, verification-system freeze, decisions ----
+/docs/03-language-design.md     @quasi/spec
+/docs/04-verification-system.md @quasi/spec
+/docs/09-open-questions.md      @quasi/spec
+/docs/44-glossary.md            @quasi/spec
+/decisions/                     @quasi/spec
+
+# --- harness lane: syntax-eval protocol + recorded iterations -------------
+# (paired with the spec lead per roadmap Phase 0; tooling co-owns the
+#  runner mechanics)
+/harness/                       @quasi/spec @quasi/tooling
+
+# --- verification areas: Layer-S corpus, incremental-reproof spike,
+# --- and the phase-0 threat model
+/corpus/                        @quasi/verification
+/spikes/                        @quasi/verification
+/docs/43-threat-model.md        @quasi/verification
+
+# --- compiler lane: 8 stage-0 crates, workspace metadata, package
+# --- manifest, root build wrapper
+/crates/                        @quasi/compiler
+/Cargo.toml                     @quasi/compiler
+/Cargo.lock                     @quasi/compiler
+/package.quasi                  @quasi/compiler
+/Makefile                       @quasi/compiler @quasi/tooling
+
+# --- tooling lane: CI, docs-as-data scripts, signature generator,
+# --- bench harness, repo hygiene (gitignore, editor support),
+# --- release & deprecation policy
+/.github/                       @quasi/tooling
+/scripts/                       @quasi/tooling
+/tools/                         @quasi/tooling
+/bench/                         @quasi/tooling
+/.gitignore                     @quasi/tooling
+/.editorconfig                  @quasi/tooling
+/editors/                       @quasi/tooling
+/RELEASE.md                     @quasi/tooling
+/docs/45-deprecation-policy.md  @quasi/tooling
+
+# --- onboard lane: onboarding docs + guide cards --------------------------
+/SKILL.md                       @quasi/docs
+/AGENTS.md                      @quasi/docs
+/guides/                        @quasi/docs
+
+# --- examples + dogfood lanes: reference apps, non-reference dogfood app,
+# --- generated fixture monorepo
+/examples/                      @quasi/docs
+/apps/                          @quasi/docs
+/fixtures/                      @quasi/docs
+
+# --- report / knowledge-base maintenance lanes ----------------------------
+/README.md                      @quasi/docs
+/CONTRIBUTING.md                @quasi/docs
+/CHANGELOG.md                   @quasi/docs
+/PHASE0-REPORT.md               @quasi/docs
+/docs/00-overview.md            @quasi/docs
+/docs/18-consolidation-ledger.md @quasi/docs
+
+# --- security disclosure policy (cross-cutting; no dedicated team yet) ----
+/SECURITY.md                    @quasi/maintainers
+
+# --- catch-all: anything not listed above (keep last) ---------------------
+*                              @quasi/maintainers
