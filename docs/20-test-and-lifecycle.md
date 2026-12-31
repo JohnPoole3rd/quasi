@@ -4,6 +4,8 @@ One arc: a project is **born structured** (scaffold → manifest → structure o
 
 **Thesis.** Quasi has strong *primitives* — `test`/`model` kinds, `std.rand.Tape`, shrinking/replay, deterministic doubles, `quasi new` skeletons, manifests, the debt machinery — but the suite was not a **declared, typed, coverage-obligated artifact**, and project structure was not a **checked concern**. This note names the layer: *project lifecycle as a verifiable concern*, built by extending the slot pattern, the 04 §3b obligation pipeline, the 06 §3 invalidation graph, and the 11 §8 debt machinery. No new item kinds; test clause order mirrors the L4 fn zones.
 
+**Phase-0 sync (2026-12-30).** The taxonomy is measured harness-side by five evidence tiers with mechanical gates — §10; the gate-decision entries live in ledger §12 (12a–12d), not in this note's D-table (D200+ is allocated to → 21).
+
 ## 0. Premise — the gap this fills
 
 | KB has | Missing (named here) |
@@ -39,6 +41,8 @@ test "name" (params)
 | `model` | bounded parameters + state-space bounds (VER-7, → 04 tier 4) |
 | `property` | canonical `(seed: u64, mut random: std.rand.Tape)`; shrink/replay |
 | `regression` | **must cite** a `replay_token` or decision id — locks a past counterexample |
+
+Each layer is the language-side counterpart of a Phase-0 evidence tier (§10): `unit`/`property` map to tiers 1–2; `integration`, `model`, and `regression` evidence rides tiers 3–5 (corpus, harness, bench).
 
 `covers { … }` declares which obligations the test exercises: public items, individual contracts (`requires`/`ensures`/`anchor`), `fails` paths, law items. Validated against the real coverage matrix: a claim pointing at a nonexistent item is stale coverage (QUASI4402); no inferable `covers` is a coverage-intent warning (QUASI4401). **Declared vs incidental:** declared = `test`/`model` items with `layer` + `covers` (enter taxonomy, obligations, composition rules); incidental = doc examples, in-function `verify { }`, `quasi test --examples` runs — these count as coverage evidence (an example that compiles and runs discharges a `covers` cell) but aren't required by composition rules.
 
@@ -182,7 +186,7 @@ No new rung set, no parallel axis. Two dimensions ride `quasi check --grades` + 
 | `test` | `TEST1–TEST4`: incidental → declared → layered → regression-locked | `quick`: incidental OK; `contracted`: ≥1 declared test per public fn + per `fails` path + `requires` boundary; `proved`: + regression-lock + `model` for stateful services + `property` for non-trivial contracts |
 | `project` | `PRJ1–PRJ4`: declared → layered → governed → reproducible | structure.* obligations present; manifest conforms to registered schema; scaffolding determinism verified |
 
-Suite maturity is expressed **as the obligation families themselves** (coverage → composition → regression-lock), not a new ladder alphabet. Prefix claims collision-audited against `R0–R2` runtime tiers and eval-corpus `T1–T8` task ids; pending ledger §7 registration. `structure_verdict` and structural debt sit *beside* the tier ladder — a package can be tier-3-contracted **and** structurally healthy; `--next` suggests the cheapest combined action across both axes.
+Suite maturity is expressed **as the obligation families themselves** (coverage → composition → regression-lock), not a new ladder alphabet. Prefix claims collision-audited against `R0–R2` runtime tiers and eval-corpus `T1–T8` task ids; pending ledger §7 registration. `structure_verdict` and structural debt sit *beside* the tier ladder — a package can be tier-3-contracted **and** structurally healthy; `--next` suggests the cheapest combined action across both axes. Phase 0 measures these columns harness-side: the five evidence tiers (§10) are the runner-computed counterpart of the `test`/`project` columns, and tier escalation mirrors dialect escalation (→ 46 §7).
 
 ## 7. Diagnostic bands (ledger §3b)
 
@@ -223,9 +227,63 @@ Codes assigned once, never reused (ledger §3); causal-trace anatomy (11 §12) r
 | Fixture-determinism lint; regression classification + storage | Rewrite-or-accept a flaky test; budget allocation |
 | Manifest-schema governance; scaffolding determinism | Template choice at runtime; restructure policy; autonomy |
 | `--project-delta`/`--test-delta`/`--test-drift` | Accepting/rejecting structure-delta review events |
+| Verdict shapes the tier gates read (§4: `test_verdict`, `structure_verdict`, `debt_verdict`) | Running the five evidence tiers (§10) and recording verdicts mechanically (`harness/run.sh`, `bench/run.sh`, `spikes/reproof/run.sh`) |
 
 Rule of thumb: *"is this project well-structured, well-tested, correctly scaffolded?"* → Quasi. *"what should the agent do about it?"* → harness.
 
+## 10. Phase-0 evidence tiers & recorded gates
+
+The taxonomy above is the *language* side of testing; Phase 0 measures it from
+the *harness* side with five evidence tiers (→ 46-testing-strategy.md — the
+tier map's SSOT; gate-decision entries in ledger §12a–12d). Every gate is
+mechanical — computed by a runner and committed as an artifact, never by feel
+(§4 verdicts). Tiers are cumulative: a claim that fails a lower tier is not
+promoted by a higher one.
+
+| # | Tier | Certifies | Artifact | Gate (threshold) | Phase-0 verdict (recorded) |
+|---|------|-----------|----------|------------------|---------------------------|
+| 1 | unit | stage-0 host + spike still build and behave | `crates/`, `spikes/reproof/` | `cargo build && cargo test` exit 0 | baseline checks auto-run (repo playbook) |
+| 2 | property | contracts hold across generated inputs, not just examples | §1a `layer: property` + canonical task T6 | property obligations exercised by ≥1 task/probe; decisions recorded | exercised via tiers 3–5 (protocol §6 matrix) |
+| 3 | corpus | Layer S decidable per fragment; auto-discharges in practice | `corpus/layer-s/` + `MANIFEST.md` | ≥30 contracts incl. quantifier + induction cases; auto-discharge ≥60% (D6); re-prove <1 s | structure locked, measurement lands with the MANIFEST (ledger §12b); spike subset already **PASS: 97.0% / 56 ms** |
+| 4 | harness | syntax usable by agents, over ≥3 iterations | `harness/` | exit 0; ≥3 recorded iterations with all three decision kinds | **PASS: 4 iterations** — ACCEPT / WARN-NORMALIZE / ACCEPT / REJECT (`results/INDEX.md`) |
+| 5 | bench | the <1 s check+test claim survives a ~100k-line tree | `bench/`, `fixtures/monorepo/` | edit workload <1000 ms (`--gate-ms`), 3 samples × 2 workloads × 2 verbs | **PASS (structural)**: scaffold mode, medians full 13 ms / edit 12 ms (`results/phase0-baseline.*`) |
+
+**Mapping to this note.** Tiers 1–2 certify the language surface directly
+(`layer: unit` / `layer: property`, §1a); tier 3 measures the `covers`
+obligation families (§2) on Layer-S contracts; tier 4 scores the canonical
+8-task list (T1–T8) against candidate syntax forms; tier 5 times the
+check+test verbs whose verdicts §4 defines. The compiler-side obligation
+families and verdict kinds are what the harness-side gates *consume*; the
+runner, scorer, and fixture generator stay harness-side (L7, §9).
+
+**Thresholds that bind the gates** (mechanical, never hand-edited):
+
+- **Harness per task** (protocol §5): reject = turns-to-done worsened ≥10%
+  relative (`cand·10 ≥ base·11`) or ≥1 blocking acceptance-gate failure;
+  warn-normalize = not rejected but form-consistency <90%; accept = not
+  rejected and form-consistency ≥90%. Iteration aggregate: REJECT on ≥2 task
+  rejects (or the same slug rejected across ≥3 recorded runs);
+  WARN-NORMALIZE on exactly 1 reject or ≥1 warn-normalize; ACCEPT when all 8
+  tasks accept.
+- **Corpus / D6–D7**: <60% auto-discharge forces a Layer-S redesign (→ 09
+  D6); a gate miss logs the D7 fallback — solver-only tier 3, tier-5 proofs
+  cached separately — never silence (→ 09 D7; ledger §12b–c). The reproof
+  spike is the measuring instrument: obligation identity = hash of statement
+  + dependency set + solver config (§2 invalidation keys), so only edited
+  contracts re-prove.
+- **Bench**: gate = edit-workload median of combined check+test wall-clock
+  <1000 ms (default `--gate-ms 1000`); Phase 0 runs in `scaffold` mode, so
+  the verdict is structural, not a performance claim — real numbers land with
+  Phase 1 `check`/`test` verbs on the same fixture (bench/README.md).
+- **D5 watch metric**: ownership-diagnostic comprehension <70% triggers the
+  `@derive(Copy)`-everywhere fallback discussion (protocol §5) — recorded,
+  not gated, in Phase 0.
+
+**Phase-0 mode caveat** (ledger §12d): the stage-0 compiler is a stub, so
+harness/bench metric values are recorded eval inputs from protocol dry-runs,
+not checker telemetry; the runner contracts do not change when real `quasi`
+verbs land — only the metric source changes.
+
 ## See also
 
-→ 18-consolidation-ledger.md (SSOT) · → 04-verification-system.md §3b · → 06-compiler-architecture.md §2/§3/§6 · → 10-pseudocode.md §2/§13/§15 · → 11-new-ideas.md §5/§8/§10 · → 21-distribution-registry.md (templates are packages) · → 24-build-graph.md (`quasi.lock`) · → 33-structural-evolution.md · → 17-hot-reload.md (code vs structure gates compose)
+→ 18-consolidation-ledger.md (SSOT; §12 phase-0 gate decisions) · → 46-testing-strategy.md (phase-0 evidence tiers — §10) · → 05-agent-workflow.md §5 (syntax-eval harness) · → 04-verification-system.md §3b · → 06-compiler-architecture.md §2/§3/§6 · → 10-pseudocode.md §2/§13/§15 · → 11-new-ideas.md §5/§8/§10 · → 21-distribution-registry.md (templates are packages) · → 24-build-graph.md (`quasi.lock`) · → 33-structural-evolution.md · → 17-hot-reload.md (code vs structure gates compose)
