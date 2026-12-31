@@ -39,7 +39,7 @@ syntax region quasiInterpExpr  start=+\${+ end=+}+ contained
 syntax match quasiNumber      "\<\d[\d_]*\>"
 syntax match quasiFloat       "\<\d[\d_]*\.[\d_]*\%([eE][+-]\?\d\+\)\?\>"
 syntax match quasiHex         "\<0[xX][0-9a-fA-F][0-9a-fA-F_]*\>"
-syntax match quasiDuration    "\<\d\+\%(\d*[hms]\)\+\>"
+syntax match quasiDuration    "\<\d\+\%(\d*\%(ms\|min\|h\|s\)\)\+\>"
 
 " -- attributes -------------------------------------------------------------
 " #[total], #[perf(...)], #![dialect(...)] — attributes precede keywords.
