@@ -1,0 +1,88 @@
+// editors/examples/demo.quasi — a one-file tour of the syntax the phase-0
+// editor assets highlight. Open it with editors/ installed: comments,
+// strings, numbers, attributes, keywords, types, variants, and operators
+// should all be scoped. Vocabulary: docs/03-language-design.md,
+// docs/10-pseudocode.md, guides/11-style.md.
+#![dialect(proved)]
+
+use demo
+
+/// Refined type: canonical declaration form `type Name : Base where pred`
+/// (docs/03 §2).
+pub type Price : i64 where value >= 0
+
+/// Struct with a ghost invariant — vanishes at runtime (docs/03 §1).
+pub struct PriceTag {
+    amount: Price,
+    currency: str,
+    ghost in_range: { amount >= 0 && amount <= 1_000_000 },
+}
+
+/// Enum with variant shorthand — never `Discount.None { .. }` (docs/10 §7).
+pub enum Discount {
+    .None
+    .Percent(u8)
+    .Flat { amount: Price }
+}
+
+/// Attributes always precede the keyword (docs/03 §8). Pure, total, copyable.
+#[total]
+@derive(Copy)
+pub fn clamp_pct(value: u16) -> u8
+    requires { value <= 200 }
+    ensures  { result <= 100 }
+{
+    if value > 100 { 100 } else { value as u8 }
+}
+
+/// Service signature: callers see only this (docs/10 §4).
+pub service PricingApi {
+    fn final_price(tag: PriceTag, discount: Discount) -> Price
+        fails { PricingError, BadInput }
+}
+
+/// Layer implements the service — `layer Name.Live: Name` (docs/10 §4).
+/// Clause zones: intend → requires/ensures → needs/fails (docs/03 §10a).
+layer PricingApi.Live: PricingApi {
+    fn final_price(tag: PriceTag, discount: Discount) -> Price
+        intend   { goal: "one honest price" }
+        requires { tag.amount > 0 }
+        ensures  { result <= tag.amount }
+        needs    { std.sys.Clock }
+        fails    { PricingError, BadInput }
+    {
+        // match is exhaustive by construction; guards: `pattern if guard`
+        let pct = match discount {
+            .None            => 0,
+            .Percent(p)      => p,
+            .Flat { amount } if amount > tag.amount => 100,
+            .Flat { .. }     => 10,
+        }
+        let total = tag.amount - (tag.amount * pct / 100)
+        if total > 0 {
+            total
+        } else {
+            fail .BadInput
+        }
+    }
+}
+
+/// Strings: interpolation $name / ${expr}, raw r"..." (never escapes),
+/// triple-quoted """...""" (docs/03 §2). Numbers: duration + hex.
+pub const GREETING : str = """
+hi $currency — ${1 + 1}x
+"""
+pub const PATH : str = r"C:\tmp\no-escape"
+pub const TTL : Duration = 1h30min
+pub const FLAGS : u8 = 0xFF
+
+// Tier 4: property test with generated inputs on deterministic doubles
+// (docs/03 §6) — same seed ⇒ same run, replayable with quasi test --replay.
+test "discount never raises the price" (seed: u64, mut random: std.rand.Tape) {
+    let tag = PriceTag { amount: random.pick(1..=1_000_000), currency: "usd" }
+    provide { std.sys.Clock.Fixed } {
+        let final = PricingApi.Live.final_price(tag: tag, discount: .Percent(50))?
+        assert final <= tag.amount
+        assert final >= 0
+    }
+}
