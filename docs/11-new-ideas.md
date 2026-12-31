@@ -3,7 +3,8 @@
 > Note 11 of the Quasi knowledge base. The ideas here are the **delta**: where
 > Quasi goes further than a straight fusion of Blood (speed) and Rattle (proofs).
 > Shapes land in → 03-language-design.md; concrete syntax in → 10-pseudocode.md;
-> the stance these serve in → 13-ai-native-design.md.
+> the stance these serve in → 13-ai-native-design.md; the phase-1 landing map
+> (post–phase-0 sync) in → 47-preview-phase1.md — table at the end.
 
 ## What "beyond Blood & Rattle" means here
 
@@ -716,6 +717,38 @@ ideas they contribute:
 (These fold into existing notes per → 18 §9; the standalone area lenses get
 notes 19–42.)
 
+## Phase 0 sync — where each idea lands (→ 47, → 09)
+
+Phase 0 is frozen (spec v0, Layer S grammar, 30-contract corpus, syntax-eval
+harness, reproof spike — → 08-roadmap.md). Nothing above is absorbed
+silently: each idea maps below to the phase-1 preview that consumes it
+(→ 47-preview-phase1.md) and the open question that tracks it
+(→ 09-open-questions.md; consolidation decisions D19–D355 live in
+→ 18-consolidation-ledger.md, the SSOT). Status vocabulary: **frozen** =
+decided by D18 / harness iteration, ships as specced · **in MVP** = inside
+the phase-1 v1 cut line (→ 47 §3) · **eval-gated** = hypothesis, kept or
+rejected by the syntax-eval harness (→ 05 §5, D14) · **deferred** = later
+phase, not v1-blocking.
+
+| Idea | Status | Phase-1 landing (→ 47) | Tracked by |
+|---|---|---|---|
+| §1 `intend` block | frozen | D18 canonical keyword (`intent` abolished); harness iter-02 WARN-NORMALIZE — formatter/lint normalization; the phase-1 parser/CLI surface honors it (→ 47 §2 syntax-governance row, §1 onboarding surface) | D18 (resolved), D14 (coverage matrix incl. `intend`) |
+| §2 Contract-derived versioning | in MVP | version bumps ride the pkg surface (→ 47 §1 trust/vocab/versioning row; §3 item 7 `pkg` verbs); the derivation table above is the phase-1 rule set | D15 (open until pkg surface ships) |
+| §3 Taint / provenance | eval-gated | not in the v1 cut line (→ 47 §3 cut line); the taint probe validates it through the eval corpus (→ 47 §1 harness row) | D14 (coverage matrix) |
+| §4 `@budget` | frozen | key set frozen by D18 (time/memory/allocs/io/tasks/wall_clock/cost, all upper bounds); budget obligations ride the contracts + totality work (→ 47 §3 items 5–6); `bench --compare` is a later CLI extension | D18 (resolved) |
+| §5 Store-as-memory / decision log | in MVP | the store-backed incremental engine is a phase-1 core deliverable (→ 47 §3 item 2; stage-0 host `quasi-store`, → 47 §1); decision/attempt verdicts ride the store schema | D6/D7 verdicts → `decisions/` + `PHASE0-REPORT.md` (→ 47 §2, §5) |
+| §6 Fleet verification | deferred | later phase; the leases-by-hash model must be answered before the phase-2 async proof track ships (→ 09 D17, → 08 Phase 2); the obligation cache it rides on is a phase-1 deliverable (→ 47 §2 D7 row) | D17 (open) |
+| §7 Living examples | in MVP | example extraction rides the phase-1 test surface — selective tests, `quasi test <filter>` (→ 47 §3 items 2, 7; §4 "Done when"); `quasi check --docs` gate is a later extension | D9/D14 |
+| §8 Verification-debt metric | in MVP | phase 1 reports the tier mix via `--grades` (→ 47 §4; ladder vocabulary frozen in → 04); the `debt` score/trend/ceiling is a later CLI extension — coverage-rides-debt stance (→ 18 §1 L2) | → 18 ledger |
+| §9 `@newtype` | frozen | canonical `type Name : Base where pred` (D18); `@newtype(...)` is sugar; core type work (→ 47 §3 items 1, 3); the name-prefix vocabulary stays eval-gated | D18 (resolved), D14 |
+| §10 Speculative proof generation | in MVP | the proposal layer rides the contracts work — SMT auto-discharge + open-goal printing (→ 47 §3 item 6); proof-object IR per D2 (`quasi prove --check`); acceptance rate measured by the harness | D2, D14 (~30% acceptance threshold) |
+| §11 Named operators | eval-gated | not in the v1 cut line; turns-to-done / form-consistency in the harness decide, not taste (→ 47 §3 CLI + format surface) | D12 (open) |
+| §12 Causal diagnostics | frozen | range-allocation scheme landed (→ 05 §4.1 families; → 18 §3 SSOT registry); phase 1 implements diagnostics that name the fix (→ 47 §3 item 3, §4) | D13 (landed) |
+| §13 ML-native stdlib | deferred | later phase — after the self-hosting basics, alongside the GPU backend; not v1-blocking (→ 47 §3 cut line) | → 08 phase placement |
+| §14 Labels-as-structure | eval-gated | optional sugar on the phase-1 parser surface; turns-to-done for labeled code is measured by the harness before commitment | D14 |
+| §15 Hot reload | deferred | Phase 2+; the pre-swap gate rides the phase-1 store/incremental engine (→ 47 §3 item 2) and the D7 obligation mechanism; full design in → 17-hot-reload.md | D7 (mechanism), → 17 |
+| §16 Consolidation lenses | frozen | D19–D355 in the ledger (SSOT); phase 1 inherits the ledger discipline — verdicts or logged fallbacks, never silence (→ 47 §2, §5) | → 18 §2 |
+
 ## See also
 
 - → 00-overview.md — vision, principles, and the inheritance map these ideas extend.
@@ -730,3 +763,5 @@ notes 19–42.)
 - → 13-ai-native-design.md — the stance these ideas serve.
 - → 14-human-vs-ai-coding.md — the research findings these ideas answer.
 - → 17-hot-reload.md — the full hot-reload design (§15's mechanism, migration, gate).
+- → 18-consolidation-ledger.md — SSOT for the consolidation decisions (D19–D355) the §16 fold lenses extend.
+- → 47-preview-phase1.md — phase-1 preview; the landing map each idea above feeds (see the Phase 0 sync table).
