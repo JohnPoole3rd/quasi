@@ -119,6 +119,15 @@ subgraphs, preserving the < 1 s loop thesis:
   *and* any cache-correctness obligation citing the changed predicate
   (caller-citation rule, → 04 §3b step 5).
 
+**Measured grounding (phase-0 reproof spike, `spikes/reproof/`)** — the
+spike ran this exact identity machinery on a ~20-contract Layer-S subset:
+after a single contract edit, **56 ms** re-prove with 31 of 33 verdicts
+cached, at **97.0%** auto-discharge (32/33 obligations, ≥ 60% gate;
+`spikes/reproof/README.md`, gates → 08). The cache families'
+structural-hash identity therefore rides a *measured* incremental
+mechanism, not an assumed one — and the "auto-dischargeable" CH0 → CH1
+climb (§6) rests on a measured 97.0% discharge rate.
+
 **Async track composition (→ 04 §3b step 6):** a heavy CH4 cache-correctness
 proof (tier 4/5) dispatches to the **async proof track** — declaring a cache
 with a deep correctness proof never blocks the interactive loop. Fleet-
@@ -288,3 +297,4 @@ the internal instance), → 41-scheduling-automation.md (warm schedules),
 - → 04-verification-system.md §3b + cross-cutting 5 (obligation pipeline; VER-7)
 - → 06-compiler-architecture.md §2/§3/§6 (store, invalidation graph, CLI registry)
 - → 07-stdlib-ecosystem.md §2 (`cache` package) · → 10-pseudocode.md §2/§3/§13 · → 11-new-ideas.md §4/§8/§10
+- → `spikes/reproof/README.md` — measured incremental-reproof gates (97.0% auto-discharge, 56 ms re-prove) backing §3's structural-hash invalidation thesis
