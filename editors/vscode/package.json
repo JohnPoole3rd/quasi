@@ -1,0 +1,39 @@
+{
+  "name": "quasi-language",
+  "displayName": "Quasi Language",
+  "description": "Phase-0 stub: syntax highlighting and basic editing support for .quasi files (sources + package manifests).",
+  "version": "0.1.0",
+  "publisher": "quasi",
+  "license": "GPL-3.0-or-later",
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": [
+    "Programming Languages"
+  ],
+  "keywords": [
+    "quasi"
+  ],
+  "contributes": {
+    "languages": [
+      {
+        "id": "quasi",
+        "aliases": [
+          "Quasi",
+          "quasi"
+        ],
+        "extensions": [
+          ".quasi"
+        ],
+        "configuration": "../quasi.language-configuration.json"
+      }
+    ],
+    "grammars": [
+      {
+        "language": "quasi",
+        "scopeName": "source.quasi",
+        "path": "../quasi.tmLanguage.json"
+      }
+    ]
+  }
+}

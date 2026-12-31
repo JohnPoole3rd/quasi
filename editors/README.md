@@ -1,15 +1,15 @@
 # editors/ — editor support assets
 
 Offline-first, static support for `.quasi` files (sources and
-`package.quasi` manifests). Everything here is data: no build step, no new
-dependencies. Phase-0 scope is **stub-level syntax highlighting only** — see
-[Status](#status-phase-0).
+`package.quasi` manifests). Everything here is data: no build step, no
+network, no new dependencies. Phase-0 scope is **stub-level syntax
+highlighting only** — see [Status](#status-phase-0).
 
 The highlighting vocabulary is shared across front ends: one canonical
-TextMate grammar (`quasi.tmLanguage.json`) defines the scope names and keyword
-sets that the VS Code, Vim, Sublime, and Emacs assets mirror. Vocabulary
-provenance: `docs/03-language-design.md` (§2 primitives, §8 comments, §9
-dialects, §10a clause zones) and `docs/10-pseudocode.md` §2.
+TextMate grammar (`quasi.tmLanguage.json`) defines the scope names and
+keyword sets that the VS Code, Vim, Sublime, and Emacs assets mirror.
+Vocabulary provenance: `docs/03-language-design.md` (§2 primitives, §8
+comments, §9 dialects, §10a clause zones) and `docs/10-pseudocode.md` §2.
 
 ## Asset index
 
@@ -22,6 +22,11 @@ dialects, §10a clause zones) and `docs/10-pseudocode.md` §2.
 | `vim/syntax/quasi.vim` | Vim highlighting mirroring the tmLanguage vocabulary, with `highlight default link` mappings. |
 | `emacs/quasi-mode.el` | Minimal Emacs major mode derived from `prog-mode`: font-lock + `auto-mode-alist` wiring for `*.quasi` (sources and `package.quasi` manifests). |
 | `examples/demo.quasi` | One-file tour exercising every highlighted construct — use it to eyeball any front end. |
+
+The repo root `package.json` is the npm-facing entry point for these
+assets: `npm test` runs `scripts/check-editors.sh`, which verifies that
+every path in the index above exists, that the JSON assets parse, and
+that the VS Code stub wires the shared grammar/config correctly.
 
 Repo-wide formatting baseline (indent width, encodings) lives in the root
 `.editorconfig`; style guidance in `guides/11-style.md`.
@@ -38,12 +43,15 @@ code --install-extension editors/vscode
 
 The stub extension references the shared assets one level up
 (`../quasi.tmLanguage.json`, `../quasi.language-configuration.json`), so
-keep `vscode/` inside `editors/`. No marketplace publish at phase 0.
+keep `vscode/` inside `editors/`. While iterating you can instead launch
+with `--extensionDevelopmentPath=editors/vscode`. No marketplace publish
+at phase 0; when packaging with `vsce` later, copy the two shared assets
+into the extension folder (e.g. `syntaxes/`) and update the paths.
 
 ### Vim / Neovim
 
-The two `vim/` subdirectories are standard runtime-path layouts. Symlink (or
-copy) the whole `editors/vim/` directory into your runtime path:
+The two `vim/` subdirectories are standard runtime-path layouts. Symlink
+(or copy) the whole `editors/vim/` directory into your runtime path:
 
 ```sh
 # Vim
@@ -55,8 +63,8 @@ ln -s "$PWD/editors/vim" ~/.config/nvim
 
 `ftdetect/quasi.vim` and `syntax/quasi.vim` are then picked up
 automatically; `*.quasi` files (and `package.quasi`) open with Quasi
-highlighting. Plugin managers (vim-plug, pathogen, lazy.nvim) work the same
-way — point them at this repo and let the two subdirs load.
+highlighting. Plugin managers (vim-plug, pathogen, lazy.nvim) work the
+same way — point them at this repo and let the two subdirs load.
 
 ### Emacs
 
@@ -73,38 +81,46 @@ limits (documented in the file header): no indentation engine beyond
 ### Sublime Text (TextMate-compatible editors)
 
 Any TextMate-compatible editor can consume the shared grammar directly.
-For Sublime, copy `quasi.tmLanguage.json` into `Packages/User/` (or map the
-`.quasi` extension to the grammar from a package file). No Sublime-specific
-asset is shipped; the grammar is the contract.
+For Sublime, copy `quasi.tmLanguage.json` into `Packages/User/` (or map
+the `.quasi` extension to the grammar from a package file) and associate
+the extension with the `source.quasi` scope. No Sublime-specific asset is
+shipped; the grammar is the contract.
 
 ## Coverage
 
 What every front end highlights (stub scope, per the shared grammar):
 
-- **Comments** — `//` line comments, `///` doc comments, `#` for
-  `package.quasi` manifests (permissive about placement, by design).
+- **Comments** — `//` line comments, `///` doc comments (no `/* */` in
+  quasi), `#` for `package.quasi` manifests (permissive about placement,
+  by design).
 - **Strings** — plain `"..."`, interpolation (`$name`, `${expr}`), raw
-  `r"..."`, triple-quoted `"""..."""`, char literals.
+  `r"..."` (never escapes), triple-quoted `"""..."""`, char literals.
 - **Numbers** — integers (with `_` separators), hex, floats, duration
   literals (`5min`, `1h30min`).
 - **Attributes / meta** — `#[total]`, `#![dialect(quick)]`, `@derive`,
-  `@ffi`, `@export`, `@nan`, `@newtype(...)`, dialect names.
+  `@ffi`, `@export`, `@nan`, `@newtype(...)`; dialect names
+  (`quick`/`contracted`/`proved`) get their own scope.
 - **Keywords** — declaration kinds and supporting forms (`fn`, `pub`,
   `struct`, `enum`, `trait`, `type`, `const`, `axiom`, `service`, `test`,
   `macro`, `policy`, `embed`, `refactor`, `resource`, `schedule`, `env`,
-  `impl`, `layer`, `plugin`, `tenant`, `boundary`, `use`, `domain`, `rel`),
-  zoned clause keywords (`intend`, `requires`, `ensures`, `cache`, `task`,
-  `needs`, `fails`, `on_fail`, `provide`, `laws`, `focus`, `temporal`,
-  `ghost`, `where`), control/expression keywords (`let`, `mut`, `if`,
-  `else`, `for`, `while`, `match`, `is`, `in`, `return`, `assert`, `defer`,
-  `catch`, `self`, `Self`, `result`).
-- **Types** — primitives (`bool`, `u8`..`u128`, `i8`..`i128`, `f32`, `f64`,
-  `str`, `char`, `void`) plus capitalized identifiers as types/modules.
+  `impl`, `layer`, `plugin`, `tenant`, `boundary`, `use`, `domain`),
+  zoned clause keywords (`intend`, `requires`, `ensures`, `cache`,
+  `task`, `needs`, `fails`, `on_fail`, `provide`, `laws`, `where`), and
+  control/expression keywords (`let`, `mut`, `move`, `if`, `else`,
+  `for`, `in`, `match`, `is`, `return`, `fail`, `defer`, `errdefer`,
+  `fork`, `race`, `parallel`, `timeout`, `catch`, `self`, `ghost`,
+  `linear`, `dyn`, `as`, `unsafe`).
+- **Types** — primitives (`bool`, `u8`..`u128`, `i8`..`i128`, `f32`,
+  `f64`, `str`, `char`, `void`) plus capitalized identifiers as
+  types/modules, and variant shorthand (`.Some(x)` / `.Primary`).
+- **Operators** — `->`, `=>`, `..` / `..=`, `?` / `??` (error
+  propagation), comparison/math/logical operators, member dots; function
+  calls and parameters get their own scopes.
 - **Manifests** — `[section]` headers in `package.quasi`.
 
 Face/scope mapping differs per front end by convention (e.g. Emacs maps
-declarations/control → keyword face, clauses → constant face, primitives →
-builtin face, capitalized types → type face, attributes/meta →
+declarations/control → keyword face, clauses → constant face, primitives
+→ builtin face, capitalized types → type face, attributes/meta →
 preprocessor face); the *vocabulary* is the shared part.
 
 ## Status (phase 0)
@@ -113,8 +129,10 @@ preprocessor face); the *vocabulary* is the shared part.
   or semantic intelligence.
 - **Permissive by design**: e.g. `#` comments highlight anywhere, not only
   in manifests; acceptable at stub level.
-- **Follow-ups** (not phase 0): LSP wiring in `crates/quasi-lsp/` (see
-  `docs/06-compiler-architecture.md`), a tree-sitter grammar, `vsce`
-  packaging/publishing, snippet sets.
+- **Follow-ups** (not phase 0): LSP wiring in `crates/quasi-lsp/` for
+  completion/hover (see `docs/06-compiler-architecture.md`), a
+  tree-sitter grammar for editor-agnostic tooling, `vsce`
+  packaging/publishing of the VS Code stub, snippet sets for the clause
+  zones and the canonical 8-task patterns.
 - **License**: project code is GPL-3.0-or-later (see root `LICENSE`);
   these assets carry the same header convention as the rest of the repo.

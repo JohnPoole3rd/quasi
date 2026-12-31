@@ -1,0 +1,36 @@
+# .editorconfig — https://editorconfig.org
+#
+# Baseline formatting for the whole repo: the Rust stage-0 host (crates/),
+# quasi sources + package manifests (*.quasi), docs, scripts, and CI config.
+# Quasi-specific editor support (syntax highlighting, language config) lives
+# in editors/ — see editors/README.md.
+#
+# Conventions match the style guide (guides/11-style.md): one statement per
+# line, 4-space indent for code, shallow nesting.
+
+root = true
+
+[*]
+charset = utf-8
+end_of_line = lf
+insert_final_newline = true
+trim_trailing_whitespace = true
+indent_style = space
+indent_size = 4
+
+# Quasi sources and package manifests: 4-space indent, clause zones indented
+# one level under the declaration header (docs/03-language-design.md §10a).
+[*.quasi]
+indent_size = 4
+
+# Markdown: a trailing double-space is a hard line break — do not trim.
+[*.{md,markdown}]
+trim_trailing_whitespace = false
+
+# YAML (CI workflows): 2-space indent is the convention.
+[*.{yml,yaml}]
+indent_size = 2
+
+# Tab-indented Makefiles (if added later):
+[Makefile]
+indent_style = tab

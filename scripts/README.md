@@ -66,3 +66,18 @@ Errors fail the gate; warnings are advisory (vocabulary/coverage nudges).
 Base (16): `fn struct enum trait type const axiom service test macro policy
 embed refactor resource schedule env`
 Supporting: `impl layer use plugin tenant boundary model`
+
+## check-editors.sh — editor-asset gate (`npm test`)
+
+Validates the `editors/` asset tree against `editors/README.md`: every
+promised asset exists, all JSON assets parse (node required — it ships
+with the npm toolchain), the VS Code stub references the shared grammar
+and language config, no unresolved merge-conflict markers remain under
+`editors/`, and the root `package.json` exposes `scripts.test`.
+
+```sh
+npm test                       # via the root package.json
+sh scripts/check-editors.sh    # same check, directly
+```
+
+Exit `0` pass · `1` failure. Pure POSIX sh, offline, deterministic.

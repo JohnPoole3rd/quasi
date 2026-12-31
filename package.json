@@ -1,0 +1,10 @@
+{
+    "name": "quasi",
+    "version": "0.1.0-alpha",
+    "private": true,
+    "description": "quasi root tooling wrapper — npm entry point for the editor-support assets under editors/.",
+    "license": "GPL-3.0-or-later",
+    "scripts": {
+        "test": "sh scripts/check-editors.sh"
+    }
+}
