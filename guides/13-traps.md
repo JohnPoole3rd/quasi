@@ -33,7 +33,8 @@ you from chasing ghosts:
 8. **Detached tasks.** `std.tasks.spawn` only inside a structured scope; a
    "fire and forget" task silently breaks the scope-waits-for-children model.
 9. **Blocking while holding a lock.** No blocking service call inside a
-   `Mutex` guard — it is a named obligation (QUASI20xx family), not style.
+   `Mutex` guard — it is a named obligation (QUASI346x race & blocking family),
+   not style.
 10. **`#[total]` + IO.** A total function may not need IO services unless
     marked `#[unconfined]` — the waiver is explicit; termination is still
     required.

@@ -3,7 +3,7 @@
 > One screen. Offline: works with no network, no project.
 > Deep dive: `docs/03-language-design.md` §6, `docs/10-pseudocode.md` §9,
 > `docs/42-concurrency-task-model.md`.
-> Codes: QUASI3### (cancellation/cleanup), QUASI20xx (concurrency obligations).
+> Codes: QUASI3### (cancellation/cleanup), QUASI34xx (344x–349x concurrency/task-model).
 
 ## The rules
 
@@ -59,8 +59,9 @@ pub fn fetch_first(url: str) -> Response
 ## Common mistakes
 
 - Detached tasks — they don't exist; spawn inside a structured scope.
-- Blocking service call inside a `Mutex` guard — a named obligation (QUASI20xx
-  family), not a style preference; do the IO before `lock()` or after release.
+- Blocking service call inside a `Mutex` guard — a named obligation (QUASI346x
+  race & blocking family), not a style preference; do the IO before `lock()` or
+  after release.
 - Re-entrant acquisition of the same lock — prohibited; restructure or split
   the lock.
 - Non-deterministic concurrency tests — always provide the deterministic
