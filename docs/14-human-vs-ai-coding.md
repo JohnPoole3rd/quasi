@@ -15,7 +15,9 @@ each difference to a concrete Quasi design move.
 
 > Evidence grade: these are cognitive commonplaces and design-doc claims
 > (→ §5 evidence tiers), not empirical results — they frame the design space;
-> the eval harness (→ 05 §5) is what tests the conclusions drawn from them.
+> the shipped syntax-eval harness (`harness/protocol.md`, → 05 §5) is what
+> tests the conclusions drawn from them: every claim is adjudicated
+> reject / warn-normalize / accept by mechanical thresholds (§4.1).
 
 Human code-writing is shaped by the limits and strengths of human cognition:
 
@@ -92,9 +94,11 @@ working memory:
 | Hidden dispatch (duck typing, auto-convert) | Explicit, declared dispatch | AI can't infer coincidence-based satisfaction |
 
 The inversion table is a design-doc synthesis (Overt DESIGN.md), not an
-empirical result; each row's "why" is a hypothesis the eval harness measures
-(→ 05 §5), and where a cited source disagrees (e.g. ilo's positional args),
-Quasi states the deliberate departure rather than averaging the two.
+empirical result; each row's "why" is a hypothesis the shipped harness
+measures and adjudicates reject / warn-normalize / accept (§4.1;
+`harness/protocol.md` §5), and where a cited source disagrees (e.g. ilo's
+positional args), Quasi states the deliberate departure rather than averaging
+the two.
 
 **Keep anyway** (not human-only crutches — Overt): structured/block control flow
 (parseable CFG), static typing (self-check redundancy), indentation/visible
@@ -131,13 +135,45 @@ Each finding maps to a concrete move. Cross-links show where it lands.
 | 23 | Name vocabulary guides invariants *(partially #15; the specific prefixes are opinion)* | `@newtype` prefix set (`Non*`/`Port`/`Email`…); eval hypothesis, probe in corpus | → 11 §9 |
 | 24 | Agents better at docs, worse at behavior change (AIware) | Handoff artifact: externalize intends/decisions/attempts/debt for the next actor; workspace consistency checks | → 13 §7, → 05 §6 |
 
+### 4.1 How a finding becomes a decision (harness sync)
+
+The Phase 0 harness (`harness/protocol.md` — SSOT for mechanics; policy
+surface → 05 §5) is the instrument that adjudicates the hypothesis-grade
+claims above. Every candidate syntax form is evaluated against the canonical
+8-task list (`harness/tasks.tsv` T1–T8: scaffold CLI · service+test ·
+paginate · race two requests · prove contract · fix property test · migrate
+package · read-under-spec) and decided **mechanically, never by taste** —
+`harness/run.sh` computes decisions from integer thresholds
+(`harness/protocol.md` §5):
+
+- **reject** — turns-to-done worsened ≥ 10% relative (`cand·10 ≥ base·11`),
+  or ≥ 1 blocking acceptance gate failed (failed-verify, per verdict kind):
+  the form hurts agent performance; rework it.
+- **warn-normalize** — not rejected, but form-consistency < 90%: verdicts are
+  unaffected yet the form is used inconsistently → ship it; formatter
+  defaults + lint warnings normalize the weak spots.
+- **accept** — not rejected and form-consistency ≥ 90%: metrics neutral or
+  better → ship as canonical.
+
+Per-task decisions aggregate into the iteration decision: **REJECT** at ≥ 2
+task rejects (or the same slug rejected across ≥ 3 recorded runs),
+**WARN-NORMALIZE** at exactly 1 reject or ≥ 1 warn-normalize, **ACCEPT** only
+when all 8 tasks accept. Phase 0 has recorded **4 iterations covering all
+three kinds** (`harness/results/INDEX.md`; → 18 §12a): named-binding →
+ACCEPT · intend-blocks → WARN-NORMALIZE · contract-delta → ACCEPT ·
+dialect-escalation → REJECT — the findings in §1–§3 are testable claims, not
+just plausible ones. Phase 0 runs in dry-run mode (recorded eval inputs
+against the docs/18 canonical forms); the runner is unchanged when real
+`quasi` telemetry lands.
+
 ## 5. Empirical evidence base
 
 Sources consulted (2024–2026), tagged by evidence tier: **[study]** =
 archived empirical work · **[design-doc]** = opinion/design artifact (DESIGN.md,
 practice guides, blog posts) · **[anecdote]** = practitioner report without
 systematic evidence. Claims resting on a lower tier are treated as hypotheses
-in the design notes (cost rows → 13 §6; harness → 05 §5).
+in the design notes (cost rows → 13 §6; harness adjudication → §4.1,
+`harness/protocol.md` §5).
 
 - **[study] CQBench** (arxiv 2609.12708) — human vs AI code quality gap; AI
   code structurally compressed + templated; defect profiles differ in kind.
@@ -184,5 +220,8 @@ canonical instead of accidental, → §3).
 - → 03-language-design.md — where the implications become syntax/types.
 - → 10-pseudocode.md — the concrete realization.
 - → 11-new-ideas.md — the bolder moves (store-as-memory, intent layer, budgets).
-- → 05-agent-workflow.md — the eval harness that measures whether these choices help.
+- → 05-agent-workflow.md — the eval-harness policy surface (§5) that measures
+  whether these choices help.
+- `harness/protocol.md` — the shipped harness protocol: canonical 8-task
+  list, mechanical reject / warn-normalize / accept decisions (§4.1).
 - → 12-glossary.md — terms defined.
