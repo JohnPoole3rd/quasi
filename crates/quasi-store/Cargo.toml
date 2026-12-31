@@ -1,9 +1,11 @@
 [package]
 name    = "quasi-store"
-description = "Incremental store: content-addressed verdict facts, schema-versioned (docs/06-compiler-architecture.md §2)."
+description = "Incremental store: content-addressed verdict facts, schema-versioned (cross-cutting — docs/06-compiler-architecture.md §2)."
 version.workspace = true
 edition.workspace = true
 license.workspace = true
 
 [dependencies]
-# Language-neutral by construction: no internal deps (docs/15-rust-bootstrap.md §6 guardrail).
+# Standalone-crate fallback (run plan, 05:11Z addendum): no internal path
+# deps — language-neutral by construction (docs/15-rust-bootstrap.md §6
+# guardrail); every stage writes and reads verdict facts through the store.

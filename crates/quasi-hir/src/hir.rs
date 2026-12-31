@@ -122,6 +122,9 @@ pub enum HirType {
 /// A name-resolved HIR program.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct HirProgram {
+    /// Package name carried from the parse stage (quasi-parse, pipeline
+    /// stage 1); the name flows down to MIR.
+    pub name: String,
     pub items: Vec<HirItem>,
 }
 

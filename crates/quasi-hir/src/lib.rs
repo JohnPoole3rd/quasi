@@ -40,3 +40,17 @@ pub use resolve::{Diagnostic, lower, resolve};
 pub fn scaffold() -> &'static str {
     "quasi-hir: high-level IR — name-resolved effects + ownership facts (pipeline stage 2)"
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn scaffold_marker_shares_the_pipeline_vocabulary() {
+        // One vocabulary across the eight crates: `quasi-<name>: <role> —
+        // <what it does> (<pipeline position>)`.
+        let marker = scaffold();
+        assert!(marker.starts_with("quasi-hir: "), "{marker}");
+        assert!(marker.ends_with("(pipeline stage 2)"), "{marker}");
+    }
+}

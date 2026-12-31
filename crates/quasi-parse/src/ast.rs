@@ -184,6 +184,9 @@ pub struct Item {
 /// (docs/10-pseudocode.md §1 skeleton: `package.quasi` + `src/` modules).
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct Program {
+    /// Package name from the source header (the `package.quasi` skeleton,
+    /// docs/10 §1); the name flows down the pipeline (HIR, MIR).
+    pub name: String,
     pub items: Vec<Item>,
 }
 
@@ -262,5 +265,6 @@ mod tests {
     fn program_defaults_to_empty() {
         let program = Program::default();
         assert!(program.items.is_empty());
+        assert!(program.name.is_empty());
     }
 }

@@ -1,6 +1,6 @@
 [package]
 name    = "quasi-lsp"
-description = "Language server: editor-protocol surface — diagnostics, open goals, contract deltas, grade mix (docs/06-compiler-architecture.md §6)."
+description = "Language server: editor-protocol surface — diagnostics, open goals, contract deltas, grade mix (integration group — docs/06-compiler-architecture.md §6)."
 version.workspace = true
 edition.workspace = true
 license.workspace = true

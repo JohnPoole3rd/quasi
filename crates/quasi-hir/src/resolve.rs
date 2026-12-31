@@ -20,12 +20,16 @@ pub struct Diagnostic {
 
 /// Lower a parsed program into name-resolved HIR.
 ///
-/// Stage-0 stub: returns an empty [`HirProgram`]. The real lowering lands
-/// with the stage-0 compiler; the Stage-2 equivalence criterion is that both
-/// compilers emit the *same* MIR (incl. ownership facts and obligation
-/// inputs) for the reference apps (docs/15 §4 porting order).
-pub fn lower(_program: &ParsedProgram) -> HirProgram {
-    HirProgram::default()
+/// Stage-0 stub: returns an HIR program carrying only the package name. The
+/// real lowering lands with the stage-0 compiler; the Stage-2 equivalence
+/// criterion is that both compilers emit the *same* MIR (incl. ownership
+/// facts and obligation inputs) for the reference apps (docs/15 §4 porting
+/// order).
+pub fn lower(program: &ParsedProgram) -> HirProgram {
+    HirProgram {
+        name: program.name.clone(),
+        items: Vec::new(),
+    }
 }
 
 /// Resolve names in a HIR program; returns diagnostics for anything that
@@ -43,9 +47,14 @@ mod tests {
 
     #[test]
     fn lower_produces_a_hir_program() {
-        let program = ParsedProgram::default();
+        // The package name flows from the parse stage down the pipeline
+        // (quasi-parse, pipeline stage 1 → HIR).
+        let program = ParsedProgram {
+            name: "paginate".to_string(),
+        };
         let hir = lower(&program);
         assert!(hir.items.is_empty());
+        assert_eq!(hir.name, "paginate");
     }
 
     #[test]

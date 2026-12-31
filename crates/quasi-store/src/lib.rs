@@ -1,7 +1,7 @@
 //! # quasi-store
 //!
 //! Incremental store: content-addressed verdict facts — the memory of the
-//! incremental pipeline (docs/06-compiler-architecture.md §2).
+//! incremental pipeline (cross-cutting — docs/06-compiler-architecture.md §2).
 //!
 //! Every check, test, proof, and build verdict is a fact keyed by its input
 //! hash; edits invalidate only the affected subgraph (invalidation graph).
@@ -25,15 +25,31 @@
 //! Stage-0 scaffold — see docs/15-rust-bootstrap.md. Replace with the real
 //! implementation; the vocabulary below is the alignment contract.
 
+mod pipeline;
 mod schema;
 mod store;
 mod verdict;
 
+pub use pipeline::fact_key;
 pub use schema::{MigrationPolicy, SCHEMA_VERSION, is_current_schema};
 pub use store::Store;
 pub use verdict::{Verdict, VerdictKind, kind_name};
 
 /// Stage-0 marker: what this crate is, in pipeline vocabulary.
 pub fn scaffold() -> &'static str {
-    "quasi-store: incremental store — content-addressed verdict facts"
+    "quasi-store: incremental store — content-addressed verdict facts (cross-cutting)"
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn scaffold_marker_shares_the_pipeline_vocabulary() {
+        // One vocabulary across the eight crates: `quasi-<name>: <role> —
+        // <what it does> (<pipeline position>)`.
+        let marker = scaffold();
+        assert!(marker.starts_with("quasi-store: "), "{marker}");
+        assert!(marker.ends_with("(cross-cutting)"), "{marker}");
+    }
 }

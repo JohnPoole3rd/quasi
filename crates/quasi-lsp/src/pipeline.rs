@@ -2,10 +2,10 @@
 //!
 //! The crate has no internal Cargo deps, so the upstream stage is mirrored
 //! locally: [`MirInput`] stands in for `quasi_mir::MirProgram` plus the
-//! check surface the server serves (upstream: quasi-mir's type/effect/
-//! ownership checkers, docs/15-rust-bootstrap.md §4). A future real
-//! implementation would delete these mirrors and import `quasi-mir` in
-//! Cargo.toml instead.
+//! check surface the server serves (upstream: quasi-mir, pipeline stage 3 —
+//! its type/effect/ownership checkers, docs/15-rust-bootstrap.md §4). A
+//! future real implementation would delete these mirrors and import
+//! `quasi-mir` in Cargo.toml instead.
 
 /// Stage-0 mirror of a MIR program shape (upstream: quasi-mir — the
 /// mid-level IR and the trust hinge). The server surfaces check results
