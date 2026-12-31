@@ -119,7 +119,6 @@ rationale lint); strengthening is always safe to apply directly.
   so a synced PR passes all gates.
 - **License.** Project code is GPL-3.0-or-later; code *written in* Quasi is
   unrestricted (example code is license-neutral).
-
 ## 5. Starting a new package
 
 `scripts/new-package.sh <name>` scaffolds the canonical phase-0 package

@@ -66,7 +66,6 @@ Errors fail the gate; warnings are advisory (vocabulary/coverage nudges).
 Base (16): `fn struct enum trait type const axiom service test macro policy
 embed refactor resource schedule env`
 Supporting: `impl layer use plugin tenant boundary model`
-
 ## check-editors.sh — editor-asset gate (`npm test`)
 
 Validates the `editors/` asset tree against `editors/README.md`: every
