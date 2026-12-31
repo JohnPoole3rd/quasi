@@ -1,9 +1,0 @@
-// src/sync/mod.quasi — module surface for sync (what `use sync` exposes)
-use sync.pipeline
-use sync.storage
-use sync.views
-use sync.rules
-use sync.policy
-use sync.steps
-use sync.flow
-use sync.engine

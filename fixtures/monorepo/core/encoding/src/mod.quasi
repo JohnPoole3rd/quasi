@@ -1,9 +1,0 @@
-// src/encoding/mod.quasi — module surface for encoding (what `use encoding` exposes)
-use encoding.steps
-use encoding.flow
-use encoding.engine
-use encoding.core
-use encoding.surface
-use encoding.pipeline
-use encoding.storage
-use encoding.views

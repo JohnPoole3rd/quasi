@@ -46,7 +46,7 @@ pub fn validate_record(input: str) -> Result<PricingSummary, Malformed>
 #[total]
 #[unconfined]   // may perform IO; termination still required
 pub fn transform_batch(req: PricingPayload) -> Result<PricingEntry, Malformed>
-    needs { std.cache }
+    needs { std.log.Log }
     fails { Malformed }
     requires { req.id > 0 }
     ensures  { result.ok().is_some() }
@@ -204,7 +204,7 @@ pub type PricingMap : u64 where 1..=999
 
 #[never_panics]
 pub fn parse_record(req: PricingPayload) -> Result<PricingEntry, Denied>
-    needs { std.rand }
+    needs { std.sys.Stdio }
     fails { Denied }
     requires { req.id > 0 }
     ensures  { result.ok().is_some() }

@@ -2,7 +2,7 @@
 //
 // Generated dogfood module (fixtures/generate.sh); tier 5 package.
 
-use std.collections
+use std.bytes
 use std.units
 
 pub const DEFAULT_PIPELINE: u64 = 20
@@ -49,7 +49,7 @@ pub fn validate_record(input: str) -> Result<ConsistencySummary, Conflict>
 
 #[total]
 pub fn transform_batch(req: ConsistencyPayload) -> Result<ConsistencyEntry, Denied>
-    needs { std.rand }
+    needs { std.sys.Stdio }
     fails { Denied }
     requires { req.id > 0 }
     ensures  { result.ok().is_some() }

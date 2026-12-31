@@ -2,7 +2,7 @@
 //
 // Generated dogfood module (fixtures/generate.sh); tier 3 package.
 
-use std.collections
+use std.bytes
 use std.units
 
 pub const DEFAULT_STEPS: u64 = 15
@@ -120,7 +120,7 @@ pub fn index_window(input: str) -> Result<ShippingSummary, Conflict>
 
 #[total]
 pub fn encode_payload(req: ShippingPayload) -> Result<ShippingEntry, Conflict>
-    needs { std.store }
+    needs { std.store.Kv }
     fails { Conflict }
     requires { req.id > 0 }
     ensures  { result.ok().is_some() }

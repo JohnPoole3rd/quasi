@@ -15,7 +15,8 @@ hand: regenerate with `fixtures/generate.sh` (idempotent, deterministic).
   - `apps` — tiers 1–3 (binary entry points with effects)
   - `edge` — tiers 2–3 (constrained-target flavor)
 - Every package follows the docs/10 §1 skeleton: `package.quasi` manifest +
-  `src/lib.quasi` (+ `src/main.quasi` for apps) + a `src/<pkg>/` module tree.
+  `src/lib.quasi` (+ `src/main.quasi` for apps) + a `src/<pkg>/` module tree
+  whose `mod.quasi` surface re-exports the implementation modules.
 
 ## Measuring
 

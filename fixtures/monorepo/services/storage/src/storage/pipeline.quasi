@@ -2,7 +2,7 @@
 //
 // Generated dogfood module (fixtures/generate.sh); tier 1 package.
 
-use std.collections
+use std.bytes
 use std.units
 
 pub const DEFAULT_PIPELINE: u64 = 20
@@ -92,7 +92,7 @@ pub fn index_window(input: str) -> Result<StorageSummary, Conflict>
 }
 
 pub fn encode_payload(req: StoragePayload) -> Result<StorageEntry, Conflict>
-    needs { std.store }
+    needs { std.store.Kv }
     fails { Conflict }
 {
     let prepared = encode(count)

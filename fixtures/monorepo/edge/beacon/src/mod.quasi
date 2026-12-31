@@ -1,7 +1,0 @@
-// src/beacon/mod.quasi — module surface for beacon (what `use beacon` exposes)
-use beacon.rules
-use beacon.policy
-use beacon.steps
-use beacon.flow
-use beacon.engine
-use beacon.core

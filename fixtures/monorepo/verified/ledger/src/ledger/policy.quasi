@@ -122,7 +122,7 @@ pub fn index_window(input: str) -> Result<LedgerSummary, Conflict>
 
 #[total]
 pub fn encode_payload(req: LedgerPayload) -> Result<LedgerEntry, Conflict>
-    needs { std.store }
+    needs { std.store.Kv }
     fails { Conflict }
     requires { req.id > 0 }
     ensures  { result.ok().is_some() }

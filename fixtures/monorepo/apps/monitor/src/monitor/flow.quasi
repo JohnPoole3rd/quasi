@@ -39,7 +39,7 @@ pub fn validate_record(input: str) -> Result<MonitorSummary, Denied>
 }
 
 pub fn transform_batch(req: MonitorPayload) -> Result<MonitorEntry, Conflict>
-    needs { std.store }
+    needs { std.store.Kv }
     fails { Conflict }
 {
     let prepared = transform(count)
@@ -96,7 +96,7 @@ pub fn index_window(input: str) -> Result<MonitorSummary, Corrupt>
 }
 
 pub fn encode_payload(req: MonitorPayload) -> Result<MonitorEntry, Corrupt>
-    needs { std.log }
+    needs { std.rand }
     fails { Corrupt }
 {
     let served = std.sys.Net.send(req)?

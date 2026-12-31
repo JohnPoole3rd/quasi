@@ -38,7 +38,7 @@ pub fn validate_record(input: str) -> Result<GeometrySummary, Conflict>
 }
 
 pub fn transform_batch(req: GeometryPayload) -> Result<GeometryEntry, Conflict>
-    needs { std.store }
+    needs { std.store.Kv }
     fails { Conflict }
 {
     let prepared = transform(count)

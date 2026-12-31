@@ -1,8 +1,0 @@
-// src/worker/mod.quasi — module surface for worker (what `use worker` exposes)
-use worker.surface
-use worker.pipeline
-use worker.storage
-use worker.views
-use worker.rules
-use worker.policy
-use worker.steps

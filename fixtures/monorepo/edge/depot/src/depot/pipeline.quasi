@@ -2,7 +2,7 @@
 //
 // Generated dogfood module (fixtures/generate.sh); tier 3 package.
 
-use std.collections
+use std.bytes
 use std.units
 
 pub const DEFAULT_PIPELINE: u64 = 20
@@ -116,7 +116,7 @@ pub fn index_window(input: str) -> Result<DepotSummary, Malformed>
 
 #[never_panics]
 pub fn encode_payload(req: DepotPayload) -> Result<DepotEntry, Malformed>
-    needs { std.cache }
+    needs { std.log.Log }
     fails { Malformed }
     requires { req.id > 0 }
     ensures  { result.ok().is_some() }

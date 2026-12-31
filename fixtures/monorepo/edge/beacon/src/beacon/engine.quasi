@@ -120,7 +120,7 @@ pub fn index_window(input: str) -> Result<BeaconSummary, Conflict>
 
 #[total]
 pub fn encode_payload(req: BeaconPayload) -> Result<BeaconEntry, Conflict>
-    needs { std.store }
+    needs { std.store.Kv }
     fails { Conflict }
     requires { req.id > 0 }
     ensures  { result.ok().is_some() }

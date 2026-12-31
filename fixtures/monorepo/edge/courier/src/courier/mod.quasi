@@ -1,0 +1,8 @@
+// src/courier/mod.quasi — module surface for courier (what `use courier` exposes)
+pub use surface
+pub use pipeline
+pub use storage
+pub use views
+pub use rules
+pub use policy
+pub use steps

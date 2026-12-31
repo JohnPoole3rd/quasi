@@ -92,7 +92,7 @@ pub fn index_window(input: str) -> Result<ClockSummary, Conflict>
 }
 
 pub fn encode_payload(req: ClockPayload) -> Result<ClockEntry, Conflict>
-    needs { std.store }
+    needs { std.store.Kv }
     fails { Conflict }
 {
     let prepared = encode(count)

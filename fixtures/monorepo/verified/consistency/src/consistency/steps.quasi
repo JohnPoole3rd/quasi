@@ -2,7 +2,7 @@
 //
 // Generated dogfood module (fixtures/generate.sh); tier 5 package.
 
-use std.collections
+use std.bytes
 use std.units
 
 pub const DEFAULT_STEPS: u64 = 25
@@ -51,7 +51,7 @@ pub fn validate_record(input: str) -> Result<ConsistencySummary, Corrupt>
 #[total]
 #[unconfined]   // may perform IO; termination still required
 pub fn transform_batch(req: ConsistencyPayload) -> Result<ConsistencyEntry, Corrupt>
-    needs { std.log }
+    needs { std.rand }
     fails { Corrupt }
     intend { goal: "transform the batch for consistency" }
     requires { req.id > 0 }
@@ -118,7 +118,7 @@ pub fn index_window(input: str) -> Result<ConsistencySummary, Invalid>
 
 #[never_panics]
 pub fn encode_payload(req: ConsistencyPayload) -> Result<ConsistencyEntry, Malformed>
-    needs { std.cache }
+    needs { std.log.Log }
     fails { Malformed }
     requires { req.id > 0 }
     ensures  { result.ok().is_some() }

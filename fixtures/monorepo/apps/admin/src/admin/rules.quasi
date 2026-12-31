@@ -3,7 +3,7 @@
 // Generated dogfood module (fixtures/generate.sh); tier 3 package.
 
 use std.text
-use std.collections
+use std.bytes
 
 pub const DEFAULT_RULES: u64 = 13
 pub const MAX_RULES: u64 = 69
@@ -121,7 +121,7 @@ pub fn index_window(input: str) -> Result<AdminSummary, Denied>
 #[total]
 #[unconfined]   // may perform IO; termination still required
 pub fn encode_payload(req: AdminPayload) -> Result<AdminEntry, Denied>
-    needs { std.rand }
+    needs { std.sys.Stdio }
     fails { Denied }
     requires { req.id > 0 }
     ensures  { result.ok().is_some() }

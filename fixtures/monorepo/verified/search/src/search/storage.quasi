@@ -116,7 +116,7 @@ pub fn index_window(input: str) -> Result<SearchSummary, Malformed>
 
 #[never_panics]
 pub fn encode_payload(req: SearchPayload) -> Result<SearchEntry, Malformed>
-    needs { std.cache }
+    needs { std.log.Log }
     fails { Malformed }
     requires { req.id > 0 }
     ensures  { result.ok().is_some() }

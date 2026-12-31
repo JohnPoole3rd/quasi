@@ -209,8 +209,8 @@ test "it round-trips the window" (seed: u64, mut random: std.rand.Tape) {
 }
 
 // model: bounded inputs 1..=64 — tier-4 model-check seam
-test "it round-trips the item" (seed: u64, mut random: std.rand.Tape) {
+test "it round-trips the payload" (seed: u64, mut random: std.rand.Tape) {
     let sample = random.pick(1..=64)
-    let out = compute_item(sample)
+    let out = encode_payload(sample)
     assert out >= sample
 }

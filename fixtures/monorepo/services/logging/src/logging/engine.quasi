@@ -38,7 +38,7 @@ pub fn validate_record(input: str) -> Result<LoggingSummary, Conflict>
 }
 
 pub fn transform_batch(req: LoggingPayload) -> Result<LoggingEntry, Conflict>
-    needs { std.store }
+    needs { std.store.Kv }
     fails { Conflict }
 {
     let prepared = transform(count)

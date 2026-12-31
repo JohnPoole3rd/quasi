@@ -1,7 +1,0 @@
-// src/tracing/mod.quasi — module surface for tracing (what `use tracing` exposes)
-use tracing.core
-use tracing.surface
-use tracing.pipeline
-use tracing.storage
-use tracing.views
-use tracing.rules

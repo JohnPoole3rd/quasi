@@ -46,7 +46,7 @@ pub fn validate_record(input: str) -> Result<ShippingSummary, Malformed>
 #[total]
 #[unconfined]   // may perform IO; termination still required
 pub fn transform_batch(req: ShippingPayload) -> Result<ShippingEntry, Malformed>
-    needs { std.cache }
+    needs { std.log.Log }
     fails { Malformed }
     requires { req.id > 0 }
     ensures  { result.ok().is_some() }

@@ -1,8 +1,0 @@
-// src/routing/mod.quasi — module surface for routing (what `use routing` exposes)
-use routing.policy
-use routing.steps
-use routing.flow
-use routing.engine
-use routing.core
-use routing.surface
-use routing.pipeline

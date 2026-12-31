@@ -46,7 +46,7 @@ pub fn validate_record(input: str) -> Result<NotifySummary, Malformed>
 #[total]
 #[unconfined]   // may perform IO; termination still required
 pub fn transform_batch(req: NotifyPayload) -> Result<NotifyEntry, Malformed>
-    needs { std.cache }
+    needs { std.log.Log }
     fails { Malformed }
     requires { req.id > 0 }
     ensures  { result.ok().is_some() }

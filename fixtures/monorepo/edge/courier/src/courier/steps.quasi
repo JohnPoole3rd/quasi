@@ -2,7 +2,7 @@
 //
 // Generated dogfood module (fixtures/generate.sh); tier 4 package.
 
-use std.collections
+use std.bytes
 use std.units
 
 pub const DEFAULT_STEPS: u64 = 25
@@ -50,7 +50,7 @@ pub fn validate_record(input: str) -> Result<CourierSummary, Corrupt>
 #[total]
 #[unconfined]   // may perform IO; termination still required
 pub fn transform_batch(req: CourierPayload) -> Result<CourierEntry, Corrupt>
-    needs { std.log }
+    needs { std.rand }
     fails { Corrupt }
     intend { goal: "transform the batch for courier" }
     requires { req.id > 0 }
@@ -116,7 +116,7 @@ pub fn index_window(input: str) -> Result<CourierSummary, Invalid>
 
 #[never_panics]
 pub fn encode_payload(req: CourierPayload) -> Result<CourierEntry, Malformed>
-    needs { std.cache }
+    needs { std.log.Log }
     fails { Malformed }
     requires { req.id > 0 }
     ensures  { result.ok().is_some() }

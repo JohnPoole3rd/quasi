@@ -1,8 +1,0 @@
-// src/filesys/mod.quasi — module surface for filesys (what `use filesys` exposes)
-use filesys.surface
-use filesys.pipeline
-use filesys.storage
-use filesys.views
-use filesys.rules
-use filesys.policy
-use filesys.steps

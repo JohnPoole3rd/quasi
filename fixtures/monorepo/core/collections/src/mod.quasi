@@ -1,9 +1,0 @@
-// src/collections/mod.quasi — module surface for collections (what `use collections` exposes)
-use collections.pipeline
-use collections.storage
-use collections.views
-use collections.rules
-use collections.policy
-use collections.steps
-use collections.flow
-use collections.engine

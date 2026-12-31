@@ -46,7 +46,7 @@ pub fn validate_record(input: str) -> Result<WorkerSummary, Malformed>
 #[total]
 #[unconfined]   // may perform IO; termination still required
 pub fn transform_batch(req: WorkerPayload) -> Result<WorkerEntry, Malformed>
-    needs { std.cache }
+    needs { std.log.Log }
     fails { Malformed }
     requires { req.id > 0 }
     ensures  { result.ok().is_some() }
@@ -204,7 +204,7 @@ pub type WorkerMap : u64 where 1..=999
 
 #[never_panics]
 pub fn parse_record(req: WorkerPayload) -> Result<WorkerEntry, Denied>
-    needs { std.rand }
+    needs { std.sys.Stdio }
     fails { Denied }
     requires { req.id > 0 }
     ensures  { result.ok().is_some() }

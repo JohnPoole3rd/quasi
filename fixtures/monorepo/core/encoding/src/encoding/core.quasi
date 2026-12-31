@@ -3,7 +3,7 @@
 // Generated dogfood module (fixtures/generate.sh); tier 2 package.
 
 use std.text
-use std.collections
+use std.bytes
 
 pub const DEFAULT_CORE: u64 = 18
 pub const MAX_CORE: u64 = 74
@@ -41,7 +41,7 @@ pub fn validate_record(input: str) -> Result<EncodingSummary, Malformed>
 #[total]
 #[unconfined]   // may perform IO; termination still required
 pub fn transform_batch(req: EncodingPayload) -> Result<EncodingEntry, Malformed>
-    needs { std.cache }
+    needs { std.log.Log }
     fails { Malformed }
 {
     let prepared = transform(count)

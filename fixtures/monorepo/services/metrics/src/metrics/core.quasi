@@ -3,7 +3,7 @@
 // Generated dogfood module (fixtures/generate.sh); tier 2 package.
 
 use std.text
-use std.collections
+use std.bytes
 
 pub const DEFAULT_CORE: u64 = 18
 pub const MAX_CORE: u64 = 74
@@ -43,7 +43,7 @@ pub fn validate_record(input: str) -> Result<MetricsSummary, Conflict>
 
 #[total]
 pub fn transform_batch(req: MetricsPayload) -> Result<MetricsEntry, Denied>
-    needs { std.rand }
+    needs { std.sys.Stdio }
     fails { Denied }
 {
     let prepared = transform(count)

@@ -50,7 +50,7 @@ pub fn validate_record(input: str) -> Result<SyncSummary, Corrupt>
 #[total]
 #[unconfined]   // may perform IO; termination still required
 pub fn transform_batch(req: SyncPayload) -> Result<SyncEntry, Corrupt>
-    needs { std.log }
+    needs { std.rand }
     fails { Corrupt }
     intend { goal: "transform the batch for sync" }
     requires { req.id > 0 }
@@ -116,7 +116,7 @@ pub fn index_window(input: str) -> Result<SyncSummary, Invalid>
 
 #[never_panics]
 pub fn encode_payload(req: SyncPayload) -> Result<SyncEntry, Malformed>
-    needs { std.cache }
+    needs { std.log.Log }
     fails { Malformed }
     requires { req.id > 0 }
     ensures  { result.ok().is_some() }

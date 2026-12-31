@@ -2,7 +2,7 @@
 //
 // Generated dogfood module (fixtures/generate.sh); tier 4 package.
 
-use std.collections
+use std.bytes
 use std.units
 
 pub const DEFAULT_PIPELINE: u64 = 20
@@ -116,7 +116,7 @@ pub fn index_window(input: str) -> Result<BatchingSummary, Malformed>
 
 #[never_panics]
 pub fn encode_payload(req: BatchingPayload) -> Result<BatchingEntry, Malformed>
-    needs { std.cache }
+    needs { std.log.Log }
     fails { Malformed }
     requires { req.id > 0 }
     ensures  { result.ok().is_some() }
@@ -209,7 +209,7 @@ pub type BatchingMap : u64
 
 #[total]
 pub fn parse_record(req: BatchingPayload) -> Result<BatchingEntry, NotFound>
-    needs { std.queue }
+    needs { std.tasks.Tasks }
     fails { NotFound }
     intend { goal: "parse the record for batching" }
     requires { req.id > 0 }

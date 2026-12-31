@@ -1,8 +1,0 @@
-// src/kiosk/mod.quasi — module surface for kiosk (what `use kiosk` exposes)
-use kiosk.policy
-use kiosk.steps
-use kiosk.flow
-use kiosk.engine
-use kiosk.core
-use kiosk.surface
-use kiosk.pipeline

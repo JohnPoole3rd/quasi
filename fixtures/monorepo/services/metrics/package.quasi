@@ -2,7 +2,7 @@
 # Synthetic dogfood package; regenerate with fixtures/generate.sh.
 name    = "metrics"
 version = "0.1.9"
-quasi   = "1.0"            # toolchain pin — the language version targeted
+quasi   = "1.2"            # toolchain pin — the language version targeted
 
 [deps]
-std     = "1.0"            # std ships with the toolchain; pinned like any dep
+std     = "1.2"            # std ships with the toolchain; pinned like any dep

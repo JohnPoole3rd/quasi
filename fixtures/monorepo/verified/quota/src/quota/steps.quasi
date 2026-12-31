@@ -2,7 +2,7 @@
 //
 // Generated dogfood module (fixtures/generate.sh); tier 4 package.
 
-use std.collections
+use std.bytes
 use std.units
 
 pub const DEFAULT_STEPS: u64 = 15
@@ -46,7 +46,7 @@ pub fn validate_record(input: str) -> Result<QuotaSummary, Malformed>
 #[total]
 #[unconfined]   // may perform IO; termination still required
 pub fn transform_batch(req: QuotaPayload) -> Result<QuotaEntry, Malformed>
-    needs { std.cache }
+    needs { std.log.Log }
     fails { Malformed }
     requires { req.id > 0 }
     ensures  { result.ok().is_some() }
@@ -204,7 +204,7 @@ pub type QuotaMap : u64 where 1..=999
 
 #[never_panics]
 pub fn parse_record(req: QuotaPayload) -> Result<QuotaEntry, Denied>
-    needs { std.rand }
+    needs { std.sys.Stdio }
     fails { Denied }
     requires { req.id > 0 }
     ensures  { result.ok().is_some() }

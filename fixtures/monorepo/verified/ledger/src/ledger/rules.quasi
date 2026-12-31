@@ -3,7 +3,7 @@
 // Generated dogfood module (fixtures/generate.sh); tier 5 package.
 
 use std.text
-use std.collections
+use std.bytes
 
 pub const DEFAULT_RULES: u64 = 13
 pub const MAX_RULES: u64 = 69
@@ -47,7 +47,7 @@ pub fn validate_record(input: str) -> Result<LedgerSummary, Malformed>
 #[total]
 #[unconfined]   // may perform IO; termination still required
 pub fn transform_batch(req: LedgerPayload) -> Result<LedgerEntry, Malformed>
-    needs { std.cache }
+    needs { std.log.Log }
     fails { Malformed }
     requires { req.id > 0 }
     ensures  { result.ok().is_some() }

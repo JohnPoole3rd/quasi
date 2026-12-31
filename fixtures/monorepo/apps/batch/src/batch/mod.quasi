@@ -1,0 +1,9 @@
+// src/batch/mod.quasi — module surface for batch (what `use batch` exposes)
+pub use pipeline
+pub use storage
+pub use views
+pub use rules
+pub use policy
+pub use steps
+pub use flow
+pub use engine

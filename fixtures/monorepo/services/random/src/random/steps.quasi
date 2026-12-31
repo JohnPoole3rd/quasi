@@ -2,7 +2,7 @@
 //
 // Generated dogfood module (fixtures/generate.sh); tier 2 package.
 
-use std.collections
+use std.bytes
 use std.units
 
 pub const DEFAULT_STEPS: u64 = 15
@@ -102,7 +102,7 @@ pub fn index_window(input: str) -> Result<RandomSummary, Conflict>
 
 #[total]
 pub fn encode_payload(req: RandomPayload) -> Result<RandomEntry, Conflict>
-    needs { std.store }
+    needs { std.store.Kv }
     fails { Conflict }
 {
     let prepared = encode(count)

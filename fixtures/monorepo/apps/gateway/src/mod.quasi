@@ -1,8 +1,0 @@
-// src/gateway/mod.quasi — module surface for gateway (what `use gateway` exposes)
-use gateway.surface
-use gateway.pipeline
-use gateway.storage
-use gateway.views
-use gateway.rules
-use gateway.policy
-use gateway.steps

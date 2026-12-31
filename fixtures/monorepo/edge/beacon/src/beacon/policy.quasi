@@ -48,7 +48,7 @@ pub fn validate_record(input: str) -> Result<BeaconSummary, Conflict>
 
 #[total]
 pub fn transform_batch(req: BeaconPayload) -> Result<BeaconEntry, Denied>
-    needs { std.rand }
+    needs { std.sys.Stdio }
     fails { Denied }
     requires { req.id > 0 }
     ensures  { result.ok().is_some() }

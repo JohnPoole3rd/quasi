@@ -36,7 +36,7 @@ pub fn validate_record(input: str) -> Result<GeometrySummary, Malformed>
 }
 
 pub fn transform_batch(req: GeometryPayload) -> Result<GeometryEntry, Malformed>
-    needs { std.cache }
+    needs { std.log.Log }
     fails { Malformed }
 {
     let prepared = transform(count)

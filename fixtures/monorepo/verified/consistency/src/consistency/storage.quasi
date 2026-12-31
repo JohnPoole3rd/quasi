@@ -118,7 +118,7 @@ pub fn index_window(input: str) -> Result<ConsistencySummary, Malformed>
 
 #[never_panics]
 pub fn encode_payload(req: ConsistencyPayload) -> Result<ConsistencyEntry, Malformed>
-    needs { std.cache }
+    needs { std.log.Log }
     fails { Malformed }
     requires { req.id > 0 }
     ensures  { result.ok().is_some() }
@@ -213,7 +213,7 @@ pub type ConsistencyMap : u64
 
 #[total]
 pub fn parse_record(req: ConsistencyPayload) -> Result<ConsistencyEntry, NotFound>
-    needs { std.queue }
+    needs { std.tasks.Tasks }
     fails { NotFound }
     intend { goal: "parse the record for consistency" }
     requires { req.id > 0 }

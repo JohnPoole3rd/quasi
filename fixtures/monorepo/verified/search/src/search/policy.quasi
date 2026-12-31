@@ -47,7 +47,7 @@ pub fn validate_record(input: str) -> Result<SearchSummary, Conflict>
 
 #[never_panics]
 pub fn transform_batch(req: SearchPayload) -> Result<SearchEntry, Conflict>
-    needs { std.store }
+    needs { std.store.Kv }
     fails { Conflict }
     requires { req.id > 0 }
     ensures  { result.ok().is_some() }

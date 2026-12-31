@@ -3,7 +3,7 @@
 // Generated dogfood module (fixtures/generate.sh); tier 1 package.
 
 use std.text
-use std.collections
+use std.bytes
 
 pub const DEFAULT_RULES: u64 = 13
 pub const MAX_RULES: u64 = 69
@@ -38,7 +38,7 @@ pub fn validate_record(input: str) -> Result<IdsSummary, Conflict>
 }
 
 pub fn transform_batch(req: IdsPayload) -> Result<IdsEntry, Conflict>
-    needs { std.store }
+    needs { std.store.Kv }
     fails { Conflict }
 {
     let prepared = transform(count)

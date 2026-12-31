@@ -102,7 +102,7 @@ pub fn index_window(input: str) -> Result<OrderingSummary, Conflict>
 
 #[total]
 pub fn encode_payload(req: OrderingPayload) -> Result<OrderingEntry, Conflict>
-    needs { std.store }
+    needs { std.store.Kv }
     fails { Conflict }
 {
     let prepared = encode(count)

@@ -50,7 +50,7 @@ pub fn validate_record(input: str) -> Result<ShippingSummary, Corrupt>
 #[total]
 #[unconfined]   // may perform IO; termination still required
 pub fn transform_batch(req: ShippingPayload) -> Result<ShippingEntry, Corrupt>
-    needs { std.log }
+    needs { std.rand }
     fails { Corrupt }
     intend { goal: "transform the batch for shipping" }
     requires { req.id > 0 }
@@ -116,7 +116,7 @@ pub fn index_window(input: str) -> Result<ShippingSummary, Invalid>
 
 #[never_panics]
 pub fn encode_payload(req: ShippingPayload) -> Result<ShippingEntry, Malformed>
-    needs { std.cache }
+    needs { std.log.Log }
     fails { Malformed }
     requires { req.id > 0 }
     ensures  { result.ok().is_some() }

@@ -2,7 +2,7 @@
 //
 // Generated dogfood module (fixtures/generate.sh); tier 2 package.
 
-use std.collections
+use std.bytes
 use std.units
 
 pub const DEFAULT_PIPELINE: u64 = 20
@@ -42,7 +42,7 @@ pub fn validate_record(input: str) -> Result<MailSummary, Conflict>
 
 #[never_panics]
 pub fn transform_batch(req: MailPayload) -> Result<MailEntry, Conflict>
-    needs { std.store }
+    needs { std.store.Kv }
     fails { Conflict }
 {
     let prepared = transform(count)

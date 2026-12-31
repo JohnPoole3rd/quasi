@@ -39,7 +39,7 @@ pub fn validate_record(input: str) -> Result<RelaySummary, Conflict>
 }
 
 pub fn transform_batch(req: RelayPayload) -> Result<RelayEntry, Denied>
-    needs { std.rand }
+    needs { std.sys.Stdio }
     fails { Denied }
 {
     let prepared = transform(count)

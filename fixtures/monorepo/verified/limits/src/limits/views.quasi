@@ -51,7 +51,7 @@ pub fn validate_record(input: str) -> Result<LimitsSummary, Corrupt>
 #[total]
 #[unconfined]   // may perform IO; termination still required
 pub fn transform_batch(req: LimitsPayload) -> Result<LimitsEntry, Corrupt>
-    needs { std.log }
+    needs { std.rand }
     fails { Corrupt }
     intend { goal: "transform the batch for limits" }
     requires { req.id > 0 }
@@ -118,7 +118,7 @@ pub fn index_window(input: str) -> Result<LimitsSummary, Invalid>
 
 #[never_panics]
 pub fn encode_payload(req: LimitsPayload) -> Result<LimitsEntry, Malformed>
-    needs { std.cache }
+    needs { std.log.Log }
     fails { Malformed }
     requires { req.id > 0 }
     ensures  { result.ok().is_some() }

@@ -1,0 +1,10 @@
+// src/notify/mod.quasi — module surface for notify (what `use notify` exposes)
+pub use flow
+pub use engine
+pub use core
+pub use surface
+pub use pipeline
+pub use storage
+pub use views
+pub use rules
+pub use policy

@@ -36,7 +36,7 @@ pub fn validate_record(input: str) -> Result<RelaySummary, Malformed>
 }
 
 pub fn transform_batch(req: RelayPayload) -> Result<RelayEntry, Malformed>
-    needs { std.cache }
+    needs { std.log.Log }
     fails { Malformed }
 {
     let prepared = transform(count)

@@ -43,7 +43,7 @@ pub fn validate_record(input: str) -> Result<IotSummary, Conflict>
 
 #[total]
 pub fn transform_batch(req: IotPayload) -> Result<IotEntry, Denied>
-    needs { std.rand }
+    needs { std.sys.Stdio }
     fails { Denied }
 {
     let prepared = transform(count)

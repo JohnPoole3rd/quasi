@@ -2,7 +2,7 @@
 //
 // Generated dogfood module (fixtures/generate.sh); tier 1 package.
 
-use std.collections
+use std.bytes
 use std.units
 
 pub const DEFAULT_STEPS: u64 = 15
@@ -39,7 +39,7 @@ pub fn validate_record(input: str) -> Result<QueueSummary, Conflict>
 }
 
 pub fn transform_batch(req: QueuePayload) -> Result<QueueEntry, Denied>
-    needs { std.rand }
+    needs { std.sys.Stdio }
     fails { Denied }
 {
     let prepared = transform(count)

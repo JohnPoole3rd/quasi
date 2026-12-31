@@ -38,7 +38,7 @@ pub fn validate_record(input: str) -> Result<HashingSummary, Conflict>
 }
 
 pub fn transform_batch(req: HashingPayload) -> Result<HashingEntry, Conflict>
-    needs { std.store }
+    needs { std.store.Kv }
     fails { Conflict }
 {
     let prepared = transform(count)

@@ -1,9 +1,0 @@
-// src/invoices/mod.quasi — module surface for invoices (what `use invoices` exposes)
-use invoices.pipeline
-use invoices.storage
-use invoices.views
-use invoices.rules
-use invoices.policy
-use invoices.steps
-use invoices.flow
-use invoices.engine

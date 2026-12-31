@@ -41,7 +41,7 @@ pub fn validate_record(input: str) -> Result<ClockSummary, Corrupt>
 }
 
 pub fn transform_batch(req: ClockPayload) -> Result<ClockEntry, Corrupt>
-    needs { std.log }
+    needs { std.rand }
     fails { Corrupt }
 {
     let served = std.sys.Net.send(req)?
@@ -89,7 +89,7 @@ pub fn index_window(input: str) -> Result<ClockSummary, Invalid>
 }
 
 pub fn encode_payload(req: ClockPayload) -> Result<ClockEntry, Malformed>
-    needs { std.cache }
+    needs { std.log.Log }
     fails { Malformed }
 {
     let prepared = encode(count)

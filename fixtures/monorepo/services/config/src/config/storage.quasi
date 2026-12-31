@@ -98,7 +98,7 @@ pub fn index_window(input: str) -> Result<ConfigSummary, Malformed>
 
 #[never_panics]
 pub fn encode_payload(req: ConfigPayload) -> Result<ConfigEntry, Malformed>
-    needs { std.cache }
+    needs { std.log.Log }
     fails { Malformed }
 {
     let prepared = encode(count)

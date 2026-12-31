@@ -1,7 +1,0 @@
-// src/fulfillment/mod.quasi — module surface for fulfillment (what `use fulfillment` exposes)
-use fulfillment.core
-use fulfillment.surface
-use fulfillment.pipeline
-use fulfillment.storage
-use fulfillment.views
-use fulfillment.rules

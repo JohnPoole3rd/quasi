@@ -41,7 +41,7 @@ pub fn validate_record(input: str) -> Result<RandomSummary, Malformed>
 #[total]
 #[unconfined]   // may perform IO; termination still required
 pub fn transform_batch(req: RandomPayload) -> Result<RandomEntry, Malformed>
-    needs { std.cache }
+    needs { std.log.Log }
     fails { Malformed }
 {
     let prepared = transform(count)

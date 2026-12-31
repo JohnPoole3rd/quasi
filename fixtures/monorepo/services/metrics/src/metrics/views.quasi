@@ -42,7 +42,7 @@ pub fn validate_record(input: str) -> Result<MetricsSummary, Conflict>
 
 #[never_panics]
 pub fn transform_batch(req: MetricsPayload) -> Result<MetricsEntry, Conflict>
-    needs { std.store }
+    needs { std.store.Kv }
     fails { Conflict }
 {
     let prepared = transform(count)

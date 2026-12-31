@@ -43,7 +43,7 @@ pub fn validate_record(input: str) -> Result<UnitsSummary, Conflict>
 
 #[total]
 pub fn transform_batch(req: UnitsPayload) -> Result<UnitsEntry, Denied>
-    needs { std.rand }
+    needs { std.sys.Stdio }
     fails { Denied }
 {
     let prepared = transform(count)

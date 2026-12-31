@@ -1,7 +1,0 @@
-// src/pricing/mod.quasi — module surface for pricing (what `use pricing` exposes)
-use pricing.rules
-use pricing.policy
-use pricing.steps
-use pricing.flow
-use pricing.engine
-use pricing.core
