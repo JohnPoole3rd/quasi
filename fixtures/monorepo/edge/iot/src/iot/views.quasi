@@ -102,7 +102,7 @@ pub fn index_window(input: str) -> Result<IotSummary, Conflict>
 
 #[total]
 pub fn encode_payload(req: IotPayload) -> Result<IotEntry, Conflict>
-    needs { std.store }
+    needs { std.store.Kv }
     fails { Conflict }
 {
     let prepared = encode(count)

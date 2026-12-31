@@ -98,7 +98,7 @@ pub fn index_window(input: str) -> Result<InventorySummary, Malformed>
 
 #[never_panics]
 pub fn encode_payload(req: InventoryPayload) -> Result<InventoryEntry, Malformed>
-    needs { std.cache }
+    needs { std.log.Log }
     fails { Malformed }
 {
     let prepared = encode(count)

@@ -2,7 +2,7 @@
 //
 // Generated dogfood module (fixtures/generate.sh); tier 3 package.
 
-use std.collections
+use std.bytes
 use std.units
 
 pub const DEFAULT_STEPS: u64 = 25
@@ -121,7 +121,7 @@ pub fn index_window(input: str) -> Result<RetriesSummary, Conflict>
 
 #[total]
 pub fn encode_payload(req: RetriesPayload) -> Result<RetriesEntry, Conflict>
-    needs { std.store }
+    needs { std.store.Kv }
     fails { Conflict }
     requires { req.id > 0 }
     ensures  { result.ok().is_some() }
@@ -208,14 +208,14 @@ pub enum RetriesShape {
     Hybrid
 }
 
-test "it round-trips the item" (seed: u64, mut random: std.rand.Tape) {
+test "it round-trips the payload" (seed: u64, mut random: std.rand.Tape) {
     let sample = random.pick(1..=64)
-    let out = compute_item(sample)
+    let out = encode_payload(sample)
     assert out == out
 }
 
-test "it round-trips the entry" (seed: u64, mut random: std.rand.Tape) {
+test "it round-trips the event" (seed: u64, mut random: std.rand.Tape) {
     let sample = random.pick(1..=64)
-    let out = parse_entry(sample)
+    let out = decode_event(sample)
     assert out >= sample
 }

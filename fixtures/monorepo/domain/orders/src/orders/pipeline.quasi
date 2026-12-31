@@ -2,7 +2,7 @@
 //
 // Generated dogfood module (fixtures/generate.sh); tier 3 package.
 
-use std.collections
+use std.bytes
 use std.units
 
 pub const DEFAULT_PIPELINE: u64 = 10
@@ -48,7 +48,7 @@ pub fn validate_record(input: str) -> Result<OrdersSummary, Conflict>
 
 #[total]
 pub fn transform_batch(req: OrdersPayload) -> Result<OrdersEntry, Denied>
-    needs { std.rand }
+    needs { std.sys.Stdio }
     fails { Denied }
     requires { req.id > 0 }
     ensures  { result.ok().is_some() }

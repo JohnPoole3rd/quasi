@@ -1,8 +1,0 @@
-// src/config/mod.quasi — module surface for config (what `use config` exposes)
-use config.surface
-use config.pipeline
-use config.storage
-use config.views
-use config.rules
-use config.policy
-use config.steps

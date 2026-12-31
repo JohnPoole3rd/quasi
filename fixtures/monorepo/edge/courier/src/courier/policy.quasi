@@ -47,7 +47,7 @@ pub fn validate_record(input: str) -> Result<CourierSummary, Conflict>
 
 #[never_panics]
 pub fn transform_batch(req: CourierPayload) -> Result<CourierEntry, Conflict>
-    needs { std.store }
+    needs { std.store.Kv }
     fails { Conflict }
     requires { req.id > 0 }
     ensures  { result.ok().is_some() }
@@ -207,7 +207,7 @@ pub type CourierMap : u64 where 1..=999
 
 #[total]
 pub fn parse_record(req: CourierPayload) -> Result<CourierEntry, Malformed>
-    needs { std.cache }
+    needs { std.log.Log }
     fails { Malformed }
     requires { req.id > 0 }
     ensures  { result.ok().is_some() }

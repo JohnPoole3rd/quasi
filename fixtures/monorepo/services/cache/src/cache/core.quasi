@@ -3,7 +3,7 @@
 // Generated dogfood module (fixtures/generate.sh); tier 2 package.
 
 use std.text
-use std.collections
+use std.bytes
 
 pub const DEFAULT_CORE: u64 = 18
 pub const MAX_CORE: u64 = 74
@@ -42,7 +42,7 @@ pub fn validate_record(input: str) -> Result<CacheSummary, Conflict>
 
 #[never_panics]
 pub fn transform_batch(req: CachePayload) -> Result<CacheEntry, Conflict>
-    needs { std.store }
+    needs { std.store.Kv }
     fails { Conflict }
 {
     let prepared = transform(count)

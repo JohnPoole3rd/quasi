@@ -41,7 +41,7 @@ pub fn validate_record(input: str) -> Result<RelaySummary, Corrupt>
 }
 
 pub fn transform_batch(req: RelayPayload) -> Result<RelayEntry, Corrupt>
-    needs { std.log }
+    needs { std.rand }
     fails { Corrupt }
 {
     let served = std.sys.Net.send(req)?
@@ -89,7 +89,7 @@ pub fn index_window(input: str) -> Result<RelaySummary, Invalid>
 }
 
 pub fn encode_payload(req: RelayPayload) -> Result<RelayEntry, Malformed>
-    needs { std.cache }
+    needs { std.log.Log }
     fails { Malformed }
 {
     let prepared = encode(count)

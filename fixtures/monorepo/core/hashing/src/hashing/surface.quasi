@@ -36,7 +36,7 @@ pub fn validate_record(input: str) -> Result<HashingSummary, Malformed>
 }
 
 pub fn transform_batch(req: HashingPayload) -> Result<HashingEntry, Malformed>
-    needs { std.cache }
+    needs { std.log.Log }
     fails { Malformed }
 {
     let prepared = transform(count)

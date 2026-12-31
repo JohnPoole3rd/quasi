@@ -1,7 +1,0 @@
-// src/catalog/mod.quasi — module surface for catalog (what `use catalog` exposes)
-use catalog.core
-use catalog.surface
-use catalog.pipeline
-use catalog.storage
-use catalog.views
-use catalog.rules

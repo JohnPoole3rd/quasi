@@ -1,0 +1,8 @@
+// src/search/mod.quasi — module surface for search (what `use search` exposes)
+pub use surface
+pub use pipeline
+pub use storage
+pub use views
+pub use rules
+pub use policy
+pub use steps

@@ -121,7 +121,7 @@ pub fn index_window(input: str) -> Result<TaxesSummary, Denied>
 #[total]
 #[unconfined]   // may perform IO; termination still required
 pub fn encode_payload(req: TaxesPayload) -> Result<TaxesEntry, Denied>
-    needs { std.rand }
+    needs { std.sys.Stdio }
     fails { Denied }
     requires { req.id > 0 }
     ensures  { result.ok().is_some() }

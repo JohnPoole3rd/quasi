@@ -47,7 +47,7 @@ pub fn validate_record(input: str) -> Result<SubscriptionsSummary, Conflict>
 
 #[never_panics]
 pub fn transform_batch(req: SubscriptionsPayload) -> Result<SubscriptionsEntry, Conflict>
-    needs { std.store }
+    needs { std.store.Kv }
     fails { Conflict }
     requires { req.id > 0 }
     ensures  { result.ok().is_some() }
@@ -207,7 +207,7 @@ pub type SubscriptionsMap : u64 where 1..=999
 
 #[total]
 pub fn parse_record(req: SubscriptionsPayload) -> Result<SubscriptionsEntry, Malformed>
-    needs { std.cache }
+    needs { std.log.Log }
     fails { Malformed }
     requires { req.id > 0 }
     ensures  { result.ok().is_some() }

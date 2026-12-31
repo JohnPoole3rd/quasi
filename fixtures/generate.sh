@@ -1,4 +1,4 @@
-#!/usr/bin/env bash
+#!/bin/sh
 #
 # fixtures/generate.sh — regenerate the Phase-0 synthetic dogfood monorepo.
 #
@@ -7,11 +7,16 @@
 # arithmetic only. No clock, no $RANDOM, no filesystem-order dependence —
 # re-running twice produces no diff.
 #
+# POSIX sh only (no bash arrays / here-strings / ${p^}), so both documented
+# invocations work everywhere: `sh fixtures/generate.sh` (Makefile `fixtures`
+# target, PR checklist) and `./fixtures/generate.sh`.
+#
 # Output: fixtures/monorepo/ — a ~100k-line synthetic Quasi monorepo used as
 # the standing benchmark corpus for the "< 1 s check+test" gates (docs/08
 # Phase 0, P1-8). Layout follows docs/10-pseudocode.md §1 (skeleton), §2
 # (declaration slots), §6 (totality attributes), §15 (packages); the tier
-# ladder is docs/03-language-design.md (tiers 1-5).
+# ladder is docs/03-language-design.md (tiers 1-5). Manifests pin the phase-0
+# toolchain (quasi/std = 1.2, matching the root package.quasi + examples/).
 #
 # Knobs (edit here, then re-run):
 #   - REPO_GROUPS / *_PKGS tables: group + package names.
@@ -22,9 +27,9 @@
 #   ./fixtures/generate.sh            # clean rebuild of fixtures/monorepo
 #   MONOREPO_OUT=/tmp/x ./fixtures/generate.sh   # override output root
 #
-set -euo pipefail
+set -eu
 
-here="$(cd "$(dirname "$0")" && pwd)"
+here=$(cd "$(dirname "$0")" && pwd)
 out="${MONOREPO_OUT:-$here/monorepo}"
 
 rm -rf "$out"
@@ -33,34 +38,227 @@ mkdir -p "$out"
 # ---------------------------------------------------------------- vocabulary
 # All selection is deterministic arithmetic over (group index, package index,
 # module index, item index) — nothing here may use a clock or an RNG.
+#
+# Tables are newline-separated strings (POSIX sh has no arrays). vocab_load
+# preloads each into indexed variables NAME_0..NAME_<n-1> plus NAME_N (the
+# entry count), so hot loops index with plain eval — no subprocesses, fully
+# deterministic. Service/module names are from the frozen phase-0 vocabularies
+# (docs/10 §4 std services, docs/27 stdlib palette, docs/26 store family).
 
-VERBS=(compute parse validate transform merge split filter index encode decode aggregate normalize)
-FN_NOUNS=(item entry record batch token shard cursor window payload event summary snapshot)
-STRUCT_NOUNS=(Item Entry Record Batch Token Shard Cursor Window Payload Event Summary Snapshot)
-ENUM_NOUNS=(Status Kind Mode State Level Class Shape Outcome)
-TYPE_NOUNS=(Ref Key Set Map View Bag List Pair Group Tag)
-USES=(std.text std.json std.collections std.time std.units)
-FIELDS=("id: u64" "name: str" "count: u64" "total: u64" "label: str" "active: bool" "created: u64" "parent_id: u64" "tags: Vec<str>" "note: Option<str>")
-ERRORS=(Malformed NotFound Conflict Unavailable Invalid Timeout Denied Corrupt)
-SERVICES=(std.sys.Fs std.sys.Net std.sys.Clock std.rand std.log std.cache std.queue std.store)
-MOD_NAMES=(core surface pipeline storage views rules policy steps flow engine)
+VERBS='compute
+parse
+validate
+transform
+merge
+split
+filter
+index
+encode
+decode
+aggregate
+normalize'
+FN_NOUNS='item
+entry
+record
+batch
+token
+shard
+cursor
+window
+payload
+event
+summary
+snapshot'
+STRUCT_NOUNS='Item
+Entry
+Record
+Batch
+Token
+Shard
+Cursor
+Window
+Payload
+Event
+Summary
+Snapshot'
+ENUM_NOUNS='Status
+Kind
+Mode
+State
+Level
+Class
+Shape
+Outcome'
+TYPE_NOUNS='Ref
+Key
+Set
+Map
+View
+Bag
+List
+Pair
+Group
+Tag'
+USES='std.text
+std.json
+std.bytes
+std.time
+std.units'
+FIELDS='id: u64
+name: str
+count: u64
+total: u64
+label: str
+active: bool
+created: u64
+parent_id: u64
+tags: Vec<str>
+note: Option<str>'
+ERRORS='Malformed
+NotFound
+Conflict
+Unavailable
+Invalid
+Timeout
+Denied
+Corrupt'
+SERVICES='std.sys.Fs
+std.sys.Net
+std.sys.Clock
+std.sys.Stdio
+std.rand
+std.log.Log
+std.tasks.Tasks
+std.store.Kv'
+MOD_NAMES='core
+surface
+pipeline
+storage
+views
+rules
+policy
+steps
+flow
+engine'
 
-REPO_GROUPS=(core services domain verified apps edge)
-CORE_PKGS=(ids text collections time money units geometry encoding hashing ordering compare validation)
-SVC_PKGS=(http filesys clock random logging cache queue mail storage metrics tracing config)
-DOM_PKGS=(catalog orders invoices shipping accounts pricing inventory returns discounts taxes fulfillment subscriptions)
-VER_PKGS=(pagination search ledger authz quota scheduling routing dedup limits retries batching consistency)
-APP_PKGS=(dashboard gateway batch relay report admin ingest export notify monitor pipeline worker)
-EDGE_PKGS=(iot fieldkit sync tenant sensor beacon kiosk device mesh outpost depot courier)
+REPO_GROUPS='core services domain verified apps edge'
+CORE_PKGS='ids
+text
+collections
+time
+money
+units
+geometry
+encoding
+hashing
+ordering
+compare
+validation'
+SVC_PKGS='http
+filesys
+clock
+random
+logging
+cache
+queue
+mail
+storage
+metrics
+tracing
+config'
+DOM_PKGS='catalog
+orders
+invoices
+shipping
+accounts
+pricing
+inventory
+returns
+discounts
+taxes
+fulfillment
+subscriptions'
+VER_PKGS='pagination
+search
+ledger
+authz
+quota
+scheduling
+routing
+dedup
+limits
+retries
+batching
+consistency'
+APP_PKGS='dashboard
+gateway
+batch
+relay
+report
+admin
+ingest
+export
+notify
+monitor
+pipeline
+worker'
+EDGE_PKGS='iot
+fieldkit
+sync
+tenant
+sensor
+beacon
+kiosk
+device
+mesh
+outpost
+depot
+courier'
+
+nl='
+'
+
+# vocab_load <name> — split the newline-separated table stored in variable
+# <name> into indexed variables <name>_0.. (values) plus <name>_N (count).
+# Pure POSIX parameter expansion + eval; no subprocesses.
+vocab_load() {
+    eval "_tbl=\"\$$1\""
+    _i=0
+    _rest="$_tbl"
+    while [ -n "$_rest" ]; do
+        case "$_rest" in
+            *"$nl"*)
+                _w="${_rest%%"$nl"*}"
+                # Strip through the first separator: the pattern must be
+                # anchored with a leading * or the match never fires (the
+                # table starts with a word, not the separator).
+                _rest="${_rest#*"$nl"*}"
+                ;;
+            *)
+                _w="$_rest"
+                _rest=
+                ;;
+        esac
+        eval "${1}_${_i}=\$_w"
+        _i=$((_i + 1))
+    done
+    eval "${1}_N=\$_i"
+}
+
+for _t in VERBS FN_NOUNS STRUCT_NOUNS ENUM_NOUNS TYPE_NOUNS USES FIELDS \
+          ERRORS SERVICES MOD_NAMES CORE_PKGS SVC_PKGS DOM_PKGS VER_PKGS \
+          APP_PKGS EDGE_PKGS; do
+    vocab_load "$_t"
+done
 
 group_pkgs() { # $1 = group name; prints one package name per line, in order
     case "$1" in
-        core)     printf '%s\n' "${CORE_PKGS[@]}" ;;
-        services) printf '%s\n' "${SVC_PKGS[@]}" ;;
-        domain)   printf '%s\n' "${DOM_PKGS[@]}" ;;
-        verified) printf '%s\n' "${VER_PKGS[@]}" ;;
-        apps)     printf '%s\n' "${APP_PKGS[@]}" ;;
-        edge)     printf '%s\n' "${EDGE_PKGS[@]}" ;;
+        core)     printf '%s\n' "$CORE_PKGS" ;;
+        services) printf '%s\n' "$SVC_PKGS" ;;
+        domain)   printf '%s\n' "$DOM_PKGS" ;;
+        verified) printf '%s\n' "$VER_PKGS" ;;
+        apps)     printf '%s\n' "$APP_PKGS" ;;
+        edge)     printf '%s\n' "$EDGE_PKGS" ;;
         *)        echo "unknown group: $1" >&2; return 1 ;;
     esac
 }
@@ -68,22 +266,21 @@ group_pkgs() { # $1 = group name; prints one package name per line, in order
 # ---------------------------------------------------------------- helpers
 
 write_manifest() { # $1 dir  $2 group  $3 pkg  $4 group-index  $5 pkg-index  $6 tier
-    local dir="$1" g="$2" p="$3" gi="$4" pi="$5" tier="$6"
+    dir="$1"; g="$2"; p="$3"; gi="$4"; pi="$5"; tier="$6"
     mkdir -p "$dir"
     {
         printf '# package.quasi — %s (%s group, tier %s)\n' "$p" "$g" "$tier"
         printf '# Synthetic dogfood package; regenerate with fixtures/generate.sh.\n'
         printf 'name    = "%s"\n' "$p"
         printf 'version = "0.%s.%s"\n' "$gi" "$pi"
-        printf 'quasi   = "1.0"            # toolchain pin — the language version targeted\n'
+        printf 'quasi   = "1.2"            # toolchain pin — the language version targeted\n'
         printf '\n'
         printf '[deps]\n'
-        printf 'std     = "1.0"            # std ships with the toolchain; pinned like any dep\n'
+        printf 'std     = "1.2"            # std ships with the toolchain; pinned like any dep\n'
         # Domain-level packages lean on core packages (deterministic pick).
         case "$g" in
             domain|verified|apps|edge)
-                local core
-                core="${CORE_PKGS[$(( (gi + pi) % ${#CORE_PKGS[@]} ))]}"
+                eval "core=\$CORE_PKGS_$(( (gi + pi) % CORE_PKGS_N ))"
                 printf '%-9s= "0.0.%s"\n' "$core" "$gi"
                 ;;
         esac
@@ -91,14 +288,13 @@ write_manifest() { # $1 dir  $2 group  $3 pkg  $4 group-index  $5 pkg-index  $6 
 }
 
 write_lib() { # $1 dir  $2 pkg  $3.. module names
-    local dir="$1" p="$2"
+    dir="$1"; p="$2"
     shift 2
     mkdir -p "$dir/src"
     {
         printf '// src/lib.quasi — the %s package'"'"'s public surface (re-exports)\n' "$p"
         printf '//\n'
         printf '// Generated dogfood module tree; syntax per docs/10-pseudocode.md.\n'
-        local m
         for m in "$@"; do
             printf 'pub use %s.%s\n' "$p" "$m"
         done
@@ -106,7 +302,7 @@ write_lib() { # $1 dir  $2 pkg  $3.. module names
 }
 
 write_main() { # $1 dir  $2 pkg
-    local dir="$1" p="$2"
+    dir="$1"; p="$2"
     mkdir -p "$dir/src"
     {
         printf '// src/main.quasi — binary entry point\n'
@@ -119,32 +315,34 @@ write_main() { # $1 dir  $2 pkg
 }
 
 write_mod_surface() { # $1 dir  $2 pkg  $3.. module names
-    local dir="$1" p="$2"
+    dir="$1"; p="$2"
     shift 2
-    mkdir -p "$dir/src"
+    mkdir -p "$dir/src/$p"
     {
         printf '// src/%s/mod.quasi — module surface for %s (what `use %s` exposes)\n' "$p" "$p" "$p"
-        local m
+        # Surface re-exports are `pub use` (docs/10 §1 skeleton + examples/:
+        # mod.quasi lives inside the module directory and exposes its modules).
         for m in "$@"; do
-            printf 'use %s.%s\n' "$p" "$m"
+            printf 'pub use %s\n' "$m"
         done
-    } > "$dir/src/mod.quasi"
+    } > "$dir/src/$p/mod.quasi"
 }
 
 # write_module <dir> <pkg> <PascalPkg> <module> <group-index> <pkg-index> <mod-index> <tier>
 write_module() {
-    local dir="$1" p="$2" pc="$3" m="$4" gi="$5" pi="$6" mi="$7" tier="$8"
-    local f="$dir/src/$p/$m.quasi"
-    local n_items=$(( 17 + pi % 6 + tier ))   # volume knob: items per module
-    local h fc=0 t
+    dir="$1"; p="$2"; pc="$3"; m="$4"; gi="$5"; pi="$6"; mi="$7"; tier="$8"
+    f="$dir/src/$p/$m.quasi"
+    n_items=$(( 17 + pi % 6 + tier ))   # volume knob: items per module
     mkdir -p "$dir/src/$p"
     {
         printf '// src/%s/%s.quasi — %s\n' "$p" "$m" "$m"
         printf '//\n'
         printf '// Generated dogfood module (fixtures/generate.sh); tier %s package.\n' "$tier"
         printf '\n'
-        printf 'use %s\n' "${USES[$(( (mi + pi) % ${#USES[@]} ))]}"
-        printf 'use %s\n' "${USES[$(( (mi + pi + 2) % ${#USES[@]} ))]}"
+        eval "use1=\$USES_$(( (mi + pi) % USES_N ))"
+        eval "use2=\$USES_$(( (mi + pi + 2) % USES_N ))"
+        printf 'use %s\n' "$use1"
+        printf 'use %s\n' "$use2"
         printf '\n'
         printf 'pub const DEFAULT_%s: u64 = %s\n' "$(printf '%s' "$m" | tr 'a-z' 'A-Z')" "$(( 8 + (mi + pi) % 24 ))"
         printf 'pub const MAX_%s: u64 = %s\n' "$(printf '%s' "$m" | tr 'a-z' 'A-Z')" "$(( 64 + (mi + pi) % 192 ))"
@@ -158,17 +356,22 @@ write_module() {
             printf '}\n'
         fi
 
-        local i kind fn_name verb noun sig svc err prop
-        for (( i = 0; i < n_items; i++ )); do
+        fc=0
+        i=0
+        while [ "$i" -lt "$n_items" ]; do
             kind=$(( i % 7 ))
             case "$kind" in
                 0) # struct
                     h=$(( (i * 37 + mi * 11 + 3) % 100 ))
                     printf '\n'
-                    printf 'pub struct %s%s {\n' "$pc" "${STRUCT_NOUNS[$(( i % ${#STRUCT_NOUNS[@]} ))]}"
-                    local nf=$(( 3 + h % 3 )) k
-                    for (( k = 0; k < nf; k++ )); do
-                        printf '    %s,\n' "${FIELDS[$(( (i + k) % ${#FIELDS[@]} ))]}"
+                    eval "sn=\$STRUCT_NOUNS_$(( i % STRUCT_NOUNS_N ))"
+                    printf 'pub struct %s%s {\n' "$pc" "$sn"
+                    nf=$(( 3 + h % 3 ))
+                    k=0
+                    while [ "$k" -lt "$nf" ]; do
+                        eval "fld=\$FIELDS_$(( (i + k) % FIELDS_N ))"
+                        printf '    %s,\n' "$fld"
+                        k=$(( k + 1 ))
                     done
                     if [ "$tier" -ge 5 ]; then
                         printf '    ghost bounded: { count >= 0 }        // vanishes at runtime\n'
@@ -178,7 +381,8 @@ write_module() {
                 1) # enum
                     h=$(( (i * 17 + mi * 7 + 5) % 100 ))
                     printf '\n'
-                    printf 'pub enum %s%s {\n' "$pc" "${ENUM_NOUNS[$(( i % ${#ENUM_NOUNS[@]} ))]}"
+                    eval "en=\$ENUM_NOUNS_$(( i % ENUM_NOUNS_N ))"
+                    printf 'pub enum %s%s {\n' "$pc" "$en"
                     case $(( h % 4 )) in
                         0) printf '    Active,\n    Paused,\n    Closed\n' ;;
                         1) printf '    Pending,\n    Shipped,\n    Delivered,\n    Cancelled\n' ;;
@@ -190,16 +394,17 @@ write_module() {
                 2) # type — newtype or refinement
                     h=$(( (i * 23 + mi * 5 + 1) % 100 ))
                     printf '\n'
+                    eval "tn=\$TYPE_NOUNS_$(( i % TYPE_NOUNS_N ))"
                     if [ $(( h % 2 )) -eq 0 ]; then
-                        printf 'pub type %s%s : u64\n' "$pc" "${TYPE_NOUNS[$(( i % ${#TYPE_NOUNS[@]} ))]}"
+                        printf 'pub type %s%s : u64\n' "$pc" "$tn"
                     else
-                        printf 'pub type %s%s : u64 where 1..=999\n' "$pc" "${TYPE_NOUNS[$(( i % ${#TYPE_NOUNS[@]} ))]}"
+                        printf 'pub type %s%s : u64 where 1..=999\n' "$pc" "$tn"
                     fi
                     ;;
                 *) # fn — four per seven slots; signature cycles through five templates
                     fc=$(( fc + 1 ))
-                    verb="${VERBS[$(( fc % ${#VERBS[@]} ))]}"
-                    noun="${FN_NOUNS[$(( (fc + fc / 12) % ${#FN_NOUNS[@]} ))]}"
+                    eval "verb=\$VERBS_$(( fc % VERBS_N ))"
+                    eval "noun=\$FN_NOUNS_$(( (fc + fc / 12) % FN_NOUNS_N ))"
                     fn_name="${verb}_${noun}"
                     sig=$(( fc % 5 ))
                     h=$(( (fc * 29 + mi * 13 + 11) % 100 ))
@@ -218,13 +423,15 @@ write_module() {
                     printf 'pub fn %s' "$fn_name"
                     case "$sig" in
                         0) printf '(count: u64) -> u64\n' ;;
-                        1) printf '(items: Vec<%s%s>) -> Vec<%s%s>\n' "$pc" "${STRUCT_NOUNS[1]}" "$pc" "${STRUCT_NOUNS[1]}" ;;
-                        2) printf '(input: str) -> Result<%s%s, %s>\n' "$pc" "${STRUCT_NOUNS[10]}" "${ERRORS[$(( h % ${#ERRORS[@]} ))]}"
-                           printf '    fails { %s }\n' "${ERRORS[$(( h % ${#ERRORS[@]} ))]}" ;;
-                        3) svc="${SERVICES[$(( h % ${#SERVICES[@]} ))]}"
-                           printf '(req: %s%s) -> Result<%s%s, %s>\n' "$pc" "${STRUCT_NOUNS[8]}" "$pc" "${STRUCT_NOUNS[1]}" "${ERRORS[$(( (h + 3) % ${#ERRORS[@]} ))]}"
+                        1) printf '(items: Vec<%s%s>) -> Vec<%s%s>\n' "$pc" "Entry" "$pc" "Entry" ;;
+                        2) eval "err=\$ERRORS_$(( h % ERRORS_N ))"
+                           printf '(input: str) -> Result<%s%s, %s>\n' "$pc" "Summary" "$err"
+                           printf '    fails { %s }\n' "$err" ;;
+                        3) eval "svc=\$SERVICES_$(( h % SERVICES_N ))"
+                           eval "err2=\$ERRORS_$(( (h + 3) % ERRORS_N ))"
+                           printf '(req: %s%s) -> Result<%s%s, %s>\n' "$pc" "Payload" "$pc" "Entry" "$err2"
                            printf '    needs { %s }\n' "$svc"
-                           printf '    fails { %s }\n' "${ERRORS[$(( (h + 3) % ${#ERRORS[@]} ))]}" ;;
+                           printf '    fails { %s }\n' "$err2" ;;
                         *) printf '(flags: Vec<str>) -> bool\n' ;;
                     esac
                     # Tier >= 3: intent + contract (Layer S props, docs/04 §3a).
@@ -257,7 +464,7 @@ write_module() {
                                 printf '    polished\n' ;;
                             2)
                                 printf '    let trimmed = std.text.trim(input)\n'
-                                printf '    Ok(%s%s { label: trimmed })\n' "$pc" "${STRUCT_NOUNS[10]}" ;;
+                                printf '    Ok(%s%s { label: trimmed })\n' "$pc" "Summary" ;;
                             3)
                                 printf '    let served = std.sys.Net.send(req)?\n'
                                 printf '    Ok(served)\n' ;;
@@ -283,21 +490,24 @@ write_module() {
                     printf '}\n'
                     ;;
             esac
+            i=$(( i + 1 ))
         done
 
         # Tier >= 3: property tests with generated inputs (tier-3/4 rung).
         if [ "$tier" -ge 3 ]; then
             t=$(( 1 + (mi + tier) % 2 ))
-            local tt=0
-            for (( tt = 0; tt < t; tt++ )); do
+            tt=0
+            while [ "$tt" -lt "$t" ]; do
                 h=$(( (tt * 41 + mi * 19 + pi * 7 + 3) % 100 ))
                 printf '\n'
                 if [ "$tier" -ge 4 ]; then
                     printf '// model: bounded inputs 1..=64 — tier-4 model-check seam\n'
                 fi
-                printf 'test "it round-trips the %s" (seed: u64, mut random: std.rand.Tape) {\n' "${FN_NOUNS[$(( (mi + tt) % 8 ))]}"
+                eval "tnoun=\$FN_NOUNS_$(( (mi + tt) % FN_NOUNS_N ))"
+                eval "tverb=\$VERBS_$(( (mi + tt) % VERBS_N ))"
+                printf 'test "it round-trips the %s" (seed: u64, mut random: std.rand.Tape) {\n' "$tnoun"
                 printf '    let sample = random.pick(1..=64)\n'
-                printf '    let out = %s_%s(sample)\n' "${VERBS[$(( (mi + tt) % 8 ))]}" "${FN_NOUNS[$(( (mi + tt) % 8 ))]}"
+                printf '    let out = %s_%s(sample)\n' "$tverb" "$tnoun"
                 case $(( h % 4 )) in
                     0) printf '    assert out >= 0\n' ;;
                     1) printf '    assert out <= 64 * 64\n' ;;
@@ -305,6 +515,7 @@ write_module() {
                     *) printf '    assert out >= sample\n' ;;
                 esac
                 printf '}\n'
+                tt=$(( tt + 1 ))
             done
         fi
     } > "$f"
@@ -314,18 +525,13 @@ write_module() {
 
 # Root workspace manifest + generated README.
 gen_root() {
-    local g p members=""
-    for g in "${REPO_GROUPS[@]}"; do
-        while read -r p; do
-            local entry="    \"$g/$p\""
-            if [ -z "$members" ]; then
-                members="$entry"
-            else
-                members="$members,
-$entry"
-            fi
-        done <<< "$(group_pkgs "$g")"
-    done
+    members=$(
+        for g in $REPO_GROUPS; do
+            group_pkgs "$g" | while read -r p; do
+                printf '    "%s/%s",\n' "$g" "$p"
+            done
+        done | sed '$s/,$//'
+    )
     {
         printf '# workspace.quasi — the dogfood monorepo (generated by fixtures/generate.sh)\n'
         printf 'members = [\n'
@@ -351,7 +557,8 @@ hand: regenerate with `fixtures/generate.sh` (idempotent, deterministic).
   - `apps` — tiers 1–3 (binary entry points with effects)
   - `edge` — tiers 2–3 (constrained-target flavor)
 - Every package follows the docs/10 §1 skeleton: `package.quasi` manifest +
-  `src/lib.quasi` (+ `src/main.quasi` for apps) + a `src/<pkg>/` module tree.
+  `src/lib.quasi` (+ `src/main.quasi` for apps) + a `src/<pkg>/` module tree
+  whose `mod.quasi` surface re-exports the implementation modules.
 
 ## Measuring
 
@@ -366,9 +573,9 @@ EOF
 gen_root
 
 gi=0
-for g in "${REPO_GROUPS[@]}"; do
+for g in $REPO_GROUPS; do
     pi=0
-    while read -r p; do
+    group_pkgs "$g" | while read -r p; do
         # Tier mix per group (docs/03 ladder); deterministic per package.
         case "$g" in
             core)     tier=$(( 1 + pi % 2 )) ;;          # 1..2
@@ -378,30 +585,34 @@ for g in "${REPO_GROUPS[@]}"; do
             apps)     tier=$(( 1 + pi % 3 )) ;;          # 1..3
             edge)     tier=$(( 2 + pi % 3 )) ;;          # 2..4
         esac
-        pc="${p^}"                                        # PascalCase for type names
+        # PascalCase for type names (POSIX: no ${p^}).
+        pc="$(printf '%s' "$p" | cut -c1 | tr 'a-z' 'A-Z')$(printf '%s' "$p" | cut -c2-)"
         dir="$out/$g/$p"
 
         # Module plan: 6..10 modules per package, names cycled with offset.
         mods=$(( 6 + pi % 5 ))
-        mod_names=()
+        mod_names=""
         m_idx=0
         while [ "$m_idx" -lt "$mods" ]; do
-            mod_names+=("${MOD_NAMES[$(( (m_idx + pi) % ${#MOD_NAMES[@]} ))]}")
+            eval "mn=\$MOD_NAMES_$(( (m_idx + pi) % MOD_NAMES_N ))"
+            mod_names="$mod_names $mn"
             m_idx=$(( m_idx + 1 ))
         done
 
         write_manifest "$dir" "$g" "$p" "$gi" "$pi" "$tier"
-        write_lib "$dir" "$p" "${mod_names[@]}"
-        write_mod_surface "$dir" "$p" "${mod_names[@]}"
+        # shellcheck disable=SC2086  # mod_names is a deliberate word-split list
+        write_lib "$dir" "$p" $mod_names
+        # shellcheck disable=SC2086
+        write_mod_surface "$dir" "$p" $mod_names
         [ "$g" = "apps" ] && write_main "$dir" "$p"
 
         mi=0
-        while [ "$mi" -lt "$mods" ]; do
-            write_module "$dir" "$p" "$pc" "${mod_names[$mi]}" "$gi" "$pi" "$mi" "$tier"
+        for m in $mod_names; do
+            write_module "$dir" "$p" "$pc" "$m" "$gi" "$pi" "$mi" "$tier"
             mi=$(( mi + 1 ))
         done
         pi=$(( pi + 1 ))
-    done <<< "$(group_pkgs "$g")"
+    done
     gi=$(( gi + 1 ))
 done
 

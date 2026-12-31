@@ -1,7 +1,0 @@
-// src/batching/mod.quasi — module surface for batching (what `use batching` exposes)
-use batching.core
-use batching.surface
-use batching.pipeline
-use batching.storage
-use batching.views
-use batching.rules

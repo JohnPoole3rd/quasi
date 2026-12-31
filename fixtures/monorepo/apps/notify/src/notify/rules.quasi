@@ -3,7 +3,7 @@
 // Generated dogfood module (fixtures/generate.sh); tier 3 package.
 
 use std.text
-use std.collections
+use std.bytes
 
 pub const DEFAULT_RULES: u64 = 23
 pub const MAX_RULES: u64 = 79

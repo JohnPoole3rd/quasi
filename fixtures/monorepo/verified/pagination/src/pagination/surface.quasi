@@ -48,7 +48,7 @@ pub fn validate_record(input: str) -> Result<PaginationSummary, Conflict>
 
 #[total]
 pub fn transform_batch(req: PaginationPayload) -> Result<PaginationEntry, Denied>
-    needs { std.rand }
+    needs { std.sys.Stdio }
     fails { Denied }
     requires { req.id > 0 }
     ensures  { result.ok().is_some() }

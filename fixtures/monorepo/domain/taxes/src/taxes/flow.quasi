@@ -47,7 +47,7 @@ pub fn validate_record(input: str) -> Result<TaxesSummary, Denied>
 
 #[never_panics]
 pub fn transform_batch(req: TaxesPayload) -> Result<TaxesEntry, Conflict>
-    needs { std.store }
+    needs { std.store.Kv }
     fails { Conflict }
     requires { req.id > 0 }
     ensures  { result.ok().is_some() }
@@ -122,7 +122,7 @@ pub fn index_window(input: str) -> Result<TaxesSummary, Corrupt>
 
 #[never_panics]
 pub fn encode_payload(req: TaxesPayload) -> Result<TaxesEntry, Corrupt>
-    needs { std.log }
+    needs { std.rand }
     fails { Corrupt }
     intend { goal: "encode the payload for taxes" }
     requires { req.id > 0 }
@@ -202,8 +202,8 @@ pub enum TaxesShape {
     Critical
 }
 
-test "it round-trips the entry" (seed: u64, mut random: std.rand.Tape) {
+test "it round-trips the event" (seed: u64, mut random: std.rand.Tape) {
     let sample = random.pick(1..=64)
-    let out = parse_entry(sample)
+    let out = decode_event(sample)
     assert out <= 64 * 64
 }

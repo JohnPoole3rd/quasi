@@ -1,7 +1,0 @@
-// src/iot/mod.quasi — module surface for iot (what `use iot` exposes)
-use iot.core
-use iot.surface
-use iot.pipeline
-use iot.storage
-use iot.views
-use iot.rules

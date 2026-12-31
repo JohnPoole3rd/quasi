@@ -116,7 +116,7 @@ pub fn index_window(input: str) -> Result<SyncSummary, Malformed>
 
 #[never_panics]
 pub fn encode_payload(req: SyncPayload) -> Result<SyncEntry, Malformed>
-    needs { std.cache }
+    needs { std.log.Log }
     fails { Malformed }
     requires { req.id > 0 }
     ensures  { result.ok().is_some() }

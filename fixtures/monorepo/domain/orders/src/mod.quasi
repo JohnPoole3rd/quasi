@@ -1,8 +1,0 @@
-// src/orders/mod.quasi — module surface for orders (what `use orders` exposes)
-use orders.surface
-use orders.pipeline
-use orders.storage
-use orders.views
-use orders.rules
-use orders.policy
-use orders.steps

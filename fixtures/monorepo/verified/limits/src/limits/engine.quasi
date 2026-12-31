@@ -49,7 +49,7 @@ pub fn validate_record(input: str) -> Result<LimitsSummary, Conflict>
 
 #[total]
 pub fn transform_batch(req: LimitsPayload) -> Result<LimitsEntry, Denied>
-    needs { std.rand }
+    needs { std.sys.Stdio }
     fails { Denied }
     requires { req.id > 0 }
     ensures  { result.ok().is_some() }

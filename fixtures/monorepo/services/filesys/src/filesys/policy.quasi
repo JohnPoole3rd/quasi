@@ -42,7 +42,7 @@ pub fn validate_record(input: str) -> Result<FilesysSummary, Conflict>
 
 #[never_panics]
 pub fn transform_batch(req: FilesysPayload) -> Result<FilesysEntry, Conflict>
-    needs { std.store }
+    needs { std.store.Kv }
     fails { Conflict }
 {
     let prepared = transform(count)

@@ -3,7 +3,7 @@
 // Generated dogfood module (fixtures/generate.sh); tier 3 package.
 
 use std.text
-use std.collections
+use std.bytes
 
 pub const DEFAULT_CORE: u64 = 18
 pub const MAX_CORE: u64 = 74
@@ -46,7 +46,7 @@ pub fn validate_record(input: str) -> Result<DeviceSummary, Malformed>
 #[total]
 #[unconfined]   // may perform IO; termination still required
 pub fn transform_batch(req: DevicePayload) -> Result<DeviceEntry, Malformed>
-    needs { std.cache }
+    needs { std.log.Log }
     fails { Malformed }
     requires { req.id > 0 }
     ensures  { result.ok().is_some() }

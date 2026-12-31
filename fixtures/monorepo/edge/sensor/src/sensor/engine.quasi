@@ -47,7 +47,7 @@ pub fn validate_record(input: str) -> Result<SensorSummary, Conflict>
 
 #[never_panics]
 pub fn transform_batch(req: SensorPayload) -> Result<SensorEntry, Conflict>
-    needs { std.store }
+    needs { std.store.Kv }
     fails { Conflict }
     requires { req.id > 0 }
     ensures  { result.ok().is_some() }

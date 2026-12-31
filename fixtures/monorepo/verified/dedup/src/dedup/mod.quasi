@@ -1,0 +1,9 @@
+// src/dedup/mod.quasi — module surface for dedup (what `use dedup` exposes)
+pub use steps
+pub use flow
+pub use engine
+pub use core
+pub use surface
+pub use pipeline
+pub use storage
+pub use views

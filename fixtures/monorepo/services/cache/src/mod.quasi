@@ -1,7 +1,0 @@
-// src/cache/mod.quasi — module surface for cache (what `use cache` exposes)
-use cache.rules
-use cache.policy
-use cache.steps
-use cache.flow
-use cache.engine
-use cache.core

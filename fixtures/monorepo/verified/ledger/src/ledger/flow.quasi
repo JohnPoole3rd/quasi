@@ -51,7 +51,7 @@ pub fn validate_record(input: str) -> Result<LedgerSummary, Corrupt>
 #[total]
 #[unconfined]   // may perform IO; termination still required
 pub fn transform_batch(req: LedgerPayload) -> Result<LedgerEntry, Corrupt>
-    needs { std.log }
+    needs { std.rand }
     fails { Corrupt }
     intend { goal: "transform the batch for ledger" }
     requires { req.id > 0 }
@@ -118,7 +118,7 @@ pub fn index_window(input: str) -> Result<LedgerSummary, Invalid>
 
 #[never_panics]
 pub fn encode_payload(req: LedgerPayload) -> Result<LedgerEntry, Malformed>
-    needs { std.cache }
+    needs { std.log.Log }
     fails { Malformed }
     requires { req.id > 0 }
     ensures  { result.ok().is_some() }

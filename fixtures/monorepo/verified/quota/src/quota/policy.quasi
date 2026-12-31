@@ -116,7 +116,7 @@ pub fn index_window(input: str) -> Result<QuotaSummary, Malformed>
 
 #[never_panics]
 pub fn encode_payload(req: QuotaPayload) -> Result<QuotaEntry, Malformed>
-    needs { std.cache }
+    needs { std.log.Log }
     fails { Malformed }
     requires { req.id > 0 }
     ensures  { result.ok().is_some() }
@@ -209,7 +209,7 @@ pub type QuotaMap : u64
 
 #[total]
 pub fn parse_record(req: QuotaPayload) -> Result<QuotaEntry, NotFound>
-    needs { std.queue }
+    needs { std.tasks.Tasks }
     fails { NotFound }
     intend { goal: "parse the record for quota" }
     requires { req.id > 0 }

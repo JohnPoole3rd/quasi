@@ -1,7 +1,0 @@
-// src/compare/mod.quasi — module surface for compare (what `use compare` exposes)
-use compare.core
-use compare.surface
-use compare.pipeline
-use compare.storage
-use compare.views
-use compare.rules

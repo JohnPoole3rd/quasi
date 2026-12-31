@@ -3,7 +3,7 @@
 // Generated dogfood module (fixtures/generate.sh); tier 3 package.
 
 use std.text
-use std.collections
+use std.bytes
 
 pub const DEFAULT_CORE: u64 = 18
 pub const MAX_CORE: u64 = 74
@@ -121,7 +121,7 @@ pub fn index_window(input: str) -> Result<DepotSummary, Denied>
 #[total]
 #[unconfined]   // may perform IO; termination still required
 pub fn encode_payload(req: DepotPayload) -> Result<DepotEntry, Denied>
-    needs { std.rand }
+    needs { std.sys.Stdio }
     fails { Denied }
     requires { req.id > 0 }
     ensures  { result.ok().is_some() }

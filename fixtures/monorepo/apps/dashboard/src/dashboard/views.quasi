@@ -92,7 +92,7 @@ pub fn index_window(input: str) -> Result<DashboardSummary, Conflict>
 }
 
 pub fn encode_payload(req: DashboardPayload) -> Result<DashboardEntry, Conflict>
-    needs { std.store }
+    needs { std.store.Kv }
     fails { Conflict }
 {
     let prepared = encode(count)

@@ -47,7 +47,7 @@ pub fn validate_record(input: str) -> Result<SensorSummary, Denied>
 
 #[never_panics]
 pub fn transform_batch(req: SensorPayload) -> Result<SensorEntry, Conflict>
-    needs { std.store }
+    needs { std.store.Kv }
     fails { Conflict }
     requires { req.id > 0 }
     ensures  { result.ok().is_some() }
@@ -122,7 +122,7 @@ pub fn index_window(input: str) -> Result<SensorSummary, Corrupt>
 
 #[never_panics]
 pub fn encode_payload(req: SensorPayload) -> Result<SensorEntry, Corrupt>
-    needs { std.log }
+    needs { std.rand }
     fails { Corrupt }
     intend { goal: "encode the payload for sensor" }
     requires { req.id > 0 }
@@ -204,8 +204,8 @@ pub enum SensorShape {
 
 pub type SensorMap : u64 where 1..=999
 
-test "it round-trips the entry" (seed: u64, mut random: std.rand.Tape) {
+test "it round-trips the event" (seed: u64, mut random: std.rand.Tape) {
     let sample = random.pick(1..=64)
-    let out = parse_entry(sample)
+    let out = decode_event(sample)
     assert out == out
 }

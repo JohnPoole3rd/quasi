@@ -103,7 +103,7 @@ pub fn index_window(input: str) -> Result<OrderingSummary, Denied>
 #[total]
 #[unconfined]   // may perform IO; termination still required
 pub fn encode_payload(req: OrderingPayload) -> Result<OrderingEntry, Denied>
-    needs { std.rand }
+    needs { std.sys.Stdio }
     fails { Denied }
 {
     let prepared = encode(count)

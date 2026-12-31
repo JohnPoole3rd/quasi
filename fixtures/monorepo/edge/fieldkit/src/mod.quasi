@@ -1,8 +1,0 @@
-// src/fieldkit/mod.quasi — module surface for fieldkit (what `use fieldkit` exposes)
-use fieldkit.surface
-use fieldkit.pipeline
-use fieldkit.storage
-use fieldkit.views
-use fieldkit.rules
-use fieldkit.policy
-use fieldkit.steps

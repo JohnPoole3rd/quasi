@@ -3,7 +3,7 @@
 // Generated dogfood module (fixtures/generate.sh); tier 2 package.
 
 use std.text
-use std.collections
+use std.bytes
 
 pub const DEFAULT_RULES: u64 = 13
 pub const MAX_RULES: u64 = 69
@@ -98,7 +98,7 @@ pub fn index_window(input: str) -> Result<RandomSummary, Malformed>
 
 #[never_panics]
 pub fn encode_payload(req: RandomPayload) -> Result<RandomEntry, Malformed>
-    needs { std.cache }
+    needs { std.log.Log }
     fails { Malformed }
 {
     let prepared = encode(count)

@@ -48,7 +48,7 @@ pub fn validate_record(input: str) -> Result<ConsistencySummary, Conflict>
 
 #[never_panics]
 pub fn transform_batch(req: ConsistencyPayload) -> Result<ConsistencyEntry, Conflict>
-    needs { std.store }
+    needs { std.store.Kv }
     fails { Conflict }
     requires { req.id > 0 }
     ensures  { result.ok().is_some() }
@@ -211,7 +211,7 @@ pub type ConsistencyMap : u64 where 1..=999
 
 #[total]
 pub fn parse_record(req: ConsistencyPayload) -> Result<ConsistencyEntry, Malformed>
-    needs { std.cache }
+    needs { std.log.Log }
     fails { Malformed }
     requires { req.id > 0 }
     ensures  { result.ok().is_some() }

@@ -45,7 +45,7 @@ pub fn validate_record(input: str) -> Result<RandomSummary, Corrupt>
 #[total]
 #[unconfined]   // may perform IO; termination still required
 pub fn transform_batch(req: RandomPayload) -> Result<RandomEntry, Corrupt>
-    needs { std.log }
+    needs { std.rand }
     fails { Corrupt }
 {
     let served = std.sys.Net.send(req)?
@@ -98,7 +98,7 @@ pub fn index_window(input: str) -> Result<RandomSummary, Invalid>
 
 #[never_panics]
 pub fn encode_payload(req: RandomPayload) -> Result<RandomEntry, Malformed>
-    needs { std.cache }
+    needs { std.log.Log }
     fails { Malformed }
 {
     let prepared = encode(count)

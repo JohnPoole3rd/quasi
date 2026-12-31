@@ -1,9 +1,0 @@
-// src/device/mod.quasi — module surface for device (what `use device` exposes)
-use device.steps
-use device.flow
-use device.engine
-use device.core
-use device.surface
-use device.pipeline
-use device.storage
-use device.views

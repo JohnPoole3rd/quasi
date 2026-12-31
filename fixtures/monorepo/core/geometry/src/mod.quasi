@@ -1,8 +1,0 @@
-// src/geometry/mod.quasi — module surface for geometry (what `use geometry` exposes)
-use geometry.policy
-use geometry.steps
-use geometry.flow
-use geometry.engine
-use geometry.core
-use geometry.surface
-use geometry.pipeline

@@ -1,0 +1,11 @@
+// src/outpost/mod.quasi — module surface for outpost (what `use outpost` exposes)
+pub use engine
+pub use core
+pub use surface
+pub use pipeline
+pub use storage
+pub use views
+pub use rules
+pub use policy
+pub use steps
+pub use flow

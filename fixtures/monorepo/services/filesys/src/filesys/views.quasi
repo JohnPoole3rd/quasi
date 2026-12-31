@@ -41,7 +41,7 @@ pub fn validate_record(input: str) -> Result<FilesysSummary, Malformed>
 #[total]
 #[unconfined]   // may perform IO; termination still required
 pub fn transform_batch(req: FilesysPayload) -> Result<FilesysEntry, Malformed>
-    needs { std.cache }
+    needs { std.log.Log }
     fails { Malformed }
 {
     let prepared = transform(count)

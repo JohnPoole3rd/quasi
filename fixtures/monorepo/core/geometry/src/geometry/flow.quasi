@@ -89,7 +89,7 @@ pub fn index_window(input: str) -> Result<GeometrySummary, Malformed>
 }
 
 pub fn encode_payload(req: GeometryPayload) -> Result<GeometryEntry, Malformed>
-    needs { std.cache }
+    needs { std.log.Log }
     fails { Malformed }
 {
     let prepared = encode(count)

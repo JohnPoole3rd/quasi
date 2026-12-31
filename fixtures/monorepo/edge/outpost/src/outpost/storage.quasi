@@ -102,7 +102,7 @@ pub fn index_window(input: str) -> Result<OutpostSummary, Conflict>
 
 #[total]
 pub fn encode_payload(req: OutpostPayload) -> Result<OutpostEntry, Conflict>
-    needs { std.store }
+    needs { std.store.Kv }
     fails { Conflict }
 {
     let prepared = encode(count)

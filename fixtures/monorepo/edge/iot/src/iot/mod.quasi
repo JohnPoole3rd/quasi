@@ -1,0 +1,7 @@
+// src/iot/mod.quasi — module surface for iot (what `use iot` exposes)
+pub use core
+pub use surface
+pub use pipeline
+pub use storage
+pub use views
+pub use rules

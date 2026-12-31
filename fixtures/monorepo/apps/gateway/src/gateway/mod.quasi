@@ -1,0 +1,8 @@
+// src/gateway/mod.quasi — module surface for gateway (what `use gateway` exposes)
+pub use surface
+pub use pipeline
+pub use storage
+pub use views
+pub use rules
+pub use policy
+pub use steps

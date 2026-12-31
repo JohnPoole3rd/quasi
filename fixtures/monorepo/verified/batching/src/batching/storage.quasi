@@ -46,7 +46,7 @@ pub fn validate_record(input: str) -> Result<BatchingSummary, Malformed>
 #[total]
 #[unconfined]   // may perform IO; termination still required
 pub fn transform_batch(req: BatchingPayload) -> Result<BatchingEntry, Malformed>
-    needs { std.cache }
+    needs { std.log.Log }
     fails { Malformed }
     requires { req.id > 0 }
     ensures  { result.ok().is_some() }
@@ -204,7 +204,7 @@ pub type BatchingMap : u64 where 1..=999
 
 #[never_panics]
 pub fn parse_record(req: BatchingPayload) -> Result<BatchingEntry, Denied>
-    needs { std.rand }
+    needs { std.sys.Stdio }
     fails { Denied }
     requires { req.id > 0 }
     ensures  { result.ok().is_some() }

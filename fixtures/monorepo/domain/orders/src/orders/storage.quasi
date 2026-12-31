@@ -116,7 +116,7 @@ pub fn index_window(input: str) -> Result<OrdersSummary, Malformed>
 
 #[never_panics]
 pub fn encode_payload(req: OrdersPayload) -> Result<OrdersEntry, Malformed>
-    needs { std.cache }
+    needs { std.log.Log }
     fails { Malformed }
     requires { req.id > 0 }
     ensures  { result.ok().is_some() }

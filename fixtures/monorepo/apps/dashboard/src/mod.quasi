@@ -1,7 +1,0 @@
-// src/dashboard/mod.quasi — module surface for dashboard (what `use dashboard` exposes)
-use dashboard.core
-use dashboard.surface
-use dashboard.pipeline
-use dashboard.storage
-use dashboard.views
-use dashboard.rules

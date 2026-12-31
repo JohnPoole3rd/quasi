@@ -1,7 +1,0 @@
-// src/ids/mod.quasi — module surface for ids (what `use ids` exposes)
-use ids.core
-use ids.surface
-use ids.pipeline
-use ids.storage
-use ids.views
-use ids.rules

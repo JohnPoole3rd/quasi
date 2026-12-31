@@ -1,7 +1,0 @@
-// src/http/mod.quasi — module surface for http (what `use http` exposes)
-use http.core
-use http.surface
-use http.pipeline
-use http.storage
-use http.views
-use http.rules

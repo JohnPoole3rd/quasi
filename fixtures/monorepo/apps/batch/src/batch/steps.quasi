@@ -2,7 +2,7 @@
 //
 // Generated dogfood module (fixtures/generate.sh); tier 3 package.
 
-use std.collections
+use std.bytes
 use std.units
 
 pub const DEFAULT_STEPS: u64 = 15
@@ -47,7 +47,7 @@ pub fn validate_record(input: str) -> Result<BatchSummary, Conflict>
 
 #[never_panics]
 pub fn transform_batch(req: BatchPayload) -> Result<BatchEntry, Conflict>
-    needs { std.store }
+    needs { std.store.Kv }
     fails { Conflict }
     requires { req.id > 0 }
     ensures  { result.ok().is_some() }

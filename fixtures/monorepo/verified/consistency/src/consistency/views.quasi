@@ -47,7 +47,7 @@ pub fn validate_record(input: str) -> Result<ConsistencySummary, Malformed>
 #[total]
 #[unconfined]   // may perform IO; termination still required
 pub fn transform_batch(req: ConsistencyPayload) -> Result<ConsistencyEntry, Malformed>
-    needs { std.cache }
+    needs { std.log.Log }
     fails { Malformed }
     requires { req.id > 0 }
     ensures  { result.ok().is_some() }
@@ -208,7 +208,7 @@ pub type ConsistencyMap : u64 where 1..=999
 
 #[never_panics]
 pub fn parse_record(req: ConsistencyPayload) -> Result<ConsistencyEntry, Denied>
-    needs { std.rand }
+    needs { std.sys.Stdio }
     fails { Denied }
     requires { req.id > 0 }
     ensures  { result.ok().is_some() }

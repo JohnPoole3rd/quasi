@@ -1,8 +1,0 @@
-// src/ingest/mod.quasi — module surface for ingest (what `use ingest` exposes)
-use ingest.policy
-use ingest.steps
-use ingest.flow
-use ingest.engine
-use ingest.core
-use ingest.surface
-use ingest.pipeline

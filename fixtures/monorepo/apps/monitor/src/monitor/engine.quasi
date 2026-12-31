@@ -92,7 +92,7 @@ pub fn index_window(input: str) -> Result<MonitorSummary, Denied>
 }
 
 pub fn encode_payload(req: MonitorPayload) -> Result<MonitorEntry, Denied>
-    needs { std.rand }
+    needs { std.sys.Stdio }
     fails { Denied }
 {
     let prepared = encode(count)
