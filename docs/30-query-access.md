@@ -87,7 +87,9 @@ above. Nothing else is invented.
   `[access]` section (registered, → 18 §10c) may declare the *required query
   surface* (which sources must be queried, minimum coverage) for CI gating; the
   primary declaration stays in source so tooling (`quasi map`, coverage
-  reports) enumerates it.
+  reports) enumerates it. The editor surface rides `quasi lsp` (→ 06 §6
+  integration group; stage-0 `quasi-lsp` crate stub, → 15 §4) — query-clause
+  completion/hover needs no query-specific editor protocol.
 
 ## 2. Obligation families (→ 04 §3b; registered names → 18 §5)
 
@@ -103,9 +105,10 @@ unverifiable**:
 The shape-in → shape-out contract is carried by `query-shape-preservation`;
 the access properties by `query-access`. These enter the pipeline exactly like
 contract/operator/law obligations (→ 04 §3b), auto-discharge where
-solver-decidable, and print as open goals with known facts otherwise — **no new
-verification subsystem**, only new named obligation families over the existing
-MIR substrate.
+solver-decidable (`quasi prove --suggest`), and print as open goals with known
+facts otherwise (`quasi prove --goals`; stored proof objects re-checked by
+`quasi prove --check`) — **no new verification subsystem**, only new named
+obligation families over the existing MIR substrate.
 
 **Query determinism — three mechanisms:** (1) the `deterministic` clause, held
 via `query-access.determinism`, with the `@budget`-style check/measure split
@@ -194,7 +197,11 @@ tier1: 62%  tier3: 31%  tier5: 7%  |  query: QRY1 45%, QRY2 30%, QRY3 22%, QRY4 
 | 5 | law-proved — idempotence/monotonicity laws proved, ghost invariants preserved |
 
 (Rung names allocated here under the → 18 §7 prefix.) `quasi check --next`
-suggests the cheapest rung to close each query gap. Folds cleanly into → 04's
+suggests the cheapest rung to close each query gap. Each rung rides an
+existing inner-loop verb — shape/determinism declared on `quasi check`
+(obligations), rungs 3/5 discharged by `quasi prove`, rung 4 measured by
+`quasi test --seed` (seeded fixtures) / `--replay` (determinism replay) — no
+query-specific check/test/prove commands. Folds cleanly into → 04's
 ladder + → 11 §8's debt machinery — no new ladder subsystem.
 
 ## 6. Diagnostic bands (→ 18 §3; assigned once, never reused)
@@ -251,6 +258,7 @@ Every code gets a guide card (→ 05 §4.1).
 | query contract verification (shape/determinism/totality/isolation/law obligations) | **caching policy** (which results to materialize/keep — composes → 38-cache-incremental.md) |
 | query identity (structural hash, → 06 §3 invalidation graph) | **runtime query planning** / optimization strategy |
 | drift/coverage detection (`--query-delta/drift/coverage`; debt dimension) | **materialization strategy** (when to execute vs defer); query scheduling across sources |
+| read-path measurement (`quasi bench`; verdicts ride the store, → 06 §2) | **measurement policy** — which read paths to bench, regression budgets (`quasi bench --compare`; measurement, not a gate) |
 
 Rule of thumb: "is this query well-typed, contract-bearing, deterministic, and
 drift-verifiable?" → Quasi. "what should the agent/system do or decide?" →
