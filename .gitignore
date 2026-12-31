@@ -1,3 +1,12 @@
+# quasi — consolidated .gitignore for generated artifacts (phase-0).
+#
+# Convention: tracked source is the default. examples/, fixtures/monorepo/,
+# corpus/, bench/results/, harness results, and scaffolded package trees
+# (package.quasi + src/ stubs via scripts/new-package.sh) are committed by
+# design; only build output, bytecode, caches, traces, logs, and ad-hoc
+# local data are ignored here. Lane-local .gitignore files (bench/, harness/,
+# spikes/reproof/, crates/quasi-cli/) stay authoritative for their own trees.
+
 # Rust build artifacts
 /target
 **/*.rs.bk
@@ -15,8 +24,41 @@
 # Quasi example runtime data (generated when examples run: local/ stores)
 local/
 
+# Stage-0 store data if a run leaves a store at repo root
+# (crates/quasi-cli/.gitignore covers the crate-local case).
+/.quasi/
+
 # Docs-as-data CI check (scripts/check-docs-as-data.sh): ad-hoc scratch +
 # run logs. The default report lives under target/quasi/docs-check/
 # (covered by /target above).
 /scripts/out/
 *.docs-check.log
+
+# Gate-script run logs from the documented --log convention at any depth
+# (*.link-check.log, *.fmt-check.log, *.corpus-check.log, ...). Lane-local
+# *.log entries in bench/, harness/, and crates/quasi-cli/ become redundant
+# but remain conflict-free.
+*.log
+
+# Generated traces/logs from tooling runs (check-format.sh skips .gen-*,
+# *.log, *.trace, *.xtrace at any depth; these rules keep the gate fast
+# without relying on the script's size cutoff alone).
+/.gen-*
+*.trace
+*.xtrace
+
+# Spike/reproof scratch at repo root (spikes/reproof/run.sh writes
+# .work/d7-fallback.log on a D7 gate miss; spikes/reproof/.gitignore
+# covers its own scoped tree).
+/.work/
+
+# Root-level ad-hoc experiment scratch (root tracked source such as
+# package.quasi is unaffected):
+/004-BadName.quasi
+/*.smt2
+/.dbg/
+/scratch/
+/.persistence-marker
+
+# Emacs bytecode (byte-compiling editors/emacs/quasi-mode.el)
+*.elc
