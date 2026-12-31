@@ -1,10 +1,36 @@
 //! # quasi-prove
 //!
-//! Proof engine: Z3 auto-discharge and proof-object IR.
+//! Proof engine: obligation generation, Z3-class auto-discharge, and the
+//! proof-object IR (docs/06-compiler-architecture.md §3).
+//!
+//! Per function the engine generates obligations — pre/postconditions,
+//! operator obligations (overflow, div-by-zero, index bounds, cast fit),
+//! invariant preservation, trait laws, and for concurrent code
+//! no-blocking-while-holding-a-lock + scheduler-termination
+//! (docs/04-verification-system.md §3b). Every obligation has a stable
+//! identity: a structural hash of the obligation statement plus its
+//! dependency set (P0-1) — the invalidation graph re-proves only what
+//! changed.
+//!
+//! SMT solver *answers* are models, not checkable proof terms, so every
+//! discharged goal emits a proof object (P1-2): solver config captured
+//! inside, re-checkable independently of the solver that produced it
+//! (`quasi prove --check`). First-time deep proofs run on the async proof
+//! track; a missed reproof gate triggers the logged D7 fallback, not
+//! silence.
 //!
 //! Stage-0 scaffold — see docs/15-rust-bootstrap.md. Replace with the real
-//! implementation.
+//! implementation; the vocabulary below is the alignment contract.
 
+mod discharge;
+mod obligation;
+mod proof_object;
+
+pub use discharge::{Discharge, auto_discharge, record};
+pub use obligation::{Obligation, ObligationKind, obligations_for, structural_hash};
+pub use proof_object::{ProofNode, ProofObject, RecheckVerdict, SolverConfig, recheck};
+
+/// Stage-0 marker: what this crate is, in pipeline vocabulary.
 pub fn scaffold() -> &'static str {
-    "quasi-prove: stage-0 scaffold"
+    "quasi-prove: proof engine — obligations, Z3 auto-discharge, proof-object IR"
 }

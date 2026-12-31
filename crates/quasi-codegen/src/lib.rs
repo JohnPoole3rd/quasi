@@ -1,10 +1,29 @@
 //! # quasi-codegen
 //!
-//! Code generation: LLVM and WASM backends.
+//! Code generation: MIR to executable / module artifacts
+//! (docs/06-compiler-architecture.md §1, §4).
+//!
+//! Backends per the pipeline: native (Clang/LLVM first; own O3-class backend
+//! later with the refinement theorem attached), wasm (wasm-ld; small
+//! modules — 25–27% smaller than Rust gz), gpu (later: PTX / SPIR-V /
+//! StableHLO — Rattle's accelerator matrix).
+//!
+//! `@derive` expands at compile time into MIR; derived code inherits the
+//! source type's invariants and laws (docs/03-language-design.md §7). The
+//! backend must **prove meaning preservation** (refinement theorem) before
+//! proofs can be claimed to reach the executable (docs/06 §1 trust chain:
+//! MIR → machine code is trusted-tested until a refinement proof exists).
 //!
 //! Stage-0 scaffold — see docs/15-rust-bootstrap.md. Replace with the real
-//! implementation.
+//! implementation; the vocabulary below is the alignment contract.
 
+mod backend;
+mod derive;
+
+pub use backend::{BackendKind, CodeArtifact, backend_name, codegen};
+pub use derive::{Derive, Expansion, FfiDirection, derive_expansion};
+
+/// Stage-0 marker: what this crate is, in pipeline vocabulary.
 pub fn scaffold() -> &'static str {
-    "quasi-codegen: stage-0 scaffold"
+    "quasi-codegen: code generation — LLVM native + WASM backends, @derive expansion"
 }

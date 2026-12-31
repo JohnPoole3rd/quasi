@@ -1,5 +1,6 @@
 [package]
 name    = "quasi-parse"
+description = "Parser: Quasi source text to AST (pipeline stage 1 — docs/06-compiler-architecture.md §1)."
 version.workspace = true
 edition.workspace = true
 license.workspace = true

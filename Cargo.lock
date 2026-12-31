@@ -9,18 +9,30 @@ version = "0.1.0"
 [[package]]
 name = "quasi-codegen"
 version = "0.1.0"
+dependencies = [
+ "quasi-mir",
+]
 
 [[package]]
 name = "quasi-hir"
 version = "0.1.0"
+dependencies = [
+ "quasi-parse",
+]
 
 [[package]]
 name = "quasi-lsp"
 version = "0.1.0"
+dependencies = [
+ "quasi-mir",
+]
 
 [[package]]
 name = "quasi-mir"
 version = "0.1.0"
+dependencies = [
+ "quasi-hir",
+]
 
 [[package]]
 name = "quasi-parse"
@@ -29,6 +41,10 @@ version = "0.1.0"
 [[package]]
 name = "quasi-prove"
 version = "0.1.0"
+dependencies = [
+ "quasi-mir",
+ "quasi-store",
+]
 
 [[package]]
 name = "quasi-store"
