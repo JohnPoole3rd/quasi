@@ -1,7 +1,7 @@
 # Syntax-eval iteration 01 — named-binding
 
 - Candidate form: Named-binding rule: call sites of functions with 3+ parameters must bind every parameter by name (QUASI0010); the formatter normalizes positional-only calls.
-- Recorded at: 2026-12-31T07:02:28Z (UTC)
+- Recorded at: 2026-12-31T13:18:20Z (UTC)
 - Mode: phase-0 protocol dry-run — metric values are recorded eval inputs (protocol.md §7); the same runner scores real checker telemetry unchanged.
 - Corpus: 8/8 canonical tasks (harness/tasks.tsv) · baseline: harness/baseline.tsv
 

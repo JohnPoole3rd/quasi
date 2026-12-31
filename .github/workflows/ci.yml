@@ -2,7 +2,8 @@
 #   1. rust    — cargo build + cargo test across the workspace
 #   2. harness — syntax-eval harness records every planned iteration
 #   3. docs    — repo gates: docs-as-data (guide cards / signature files
-#                vs source), format, links, Layer-S corpus, editor assets
+#                vs source), format, links, Layer-S corpus, editor assets,
+#                examples
 #
 # Robustness: least-privilege token (contents: read only), per-job
 # timeouts so a hung step cannot burn runner minutes, and concurrency
@@ -94,3 +95,5 @@ jobs:
         run: sh scripts/check-corpus.sh
       - name: Editor assets check (npm test entry point)
         run: sh scripts/check-editors.sh
+      - name: Examples check (Layer S parse + names + README parity)
+        run: sh examples/check-examples.sh

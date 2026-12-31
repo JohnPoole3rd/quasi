@@ -54,7 +54,7 @@ The `Makefile` wraps the same entry points (`make` lists them all). The
 phase-0 gates and tools run straight from the repo root:
 
 ```sh
-make all                   # check + test + docs + fmt + links + corpus + editors + harness + bench
+make all                   # check + test + docs + fmt + links + corpus + editors + examples + harness + bench
 sh fixtures/generate.sh    # regenerate fixtures/monorepo (idempotent)
 sh harness/run.sh          # syntax-eval harness (decisions under harness/results/)
 sh bench/run.sh            # check+test wall-clock benchmark over the fixture

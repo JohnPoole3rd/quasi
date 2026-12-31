@@ -7,4 +7,5 @@ Raw samples per run: `results/<tag>.tsv`.
 
 | Tag | Mode | Samples | full combined med | edit combined med | Verdict |
 |-----|------|---------|-------------------|-------------------|---------|
+| 20261231T131904Z | scaffold | 3 | 12 | 12 | PASS (1000 ms) |
 | phase0-baseline | scaffold | 3 | 13 | 12 | PASS (1000 ms) |
