@@ -145,9 +145,23 @@ stage 1 so version jumps stay mechanical throughout (→ 06 §5).
 
 - **Build system:** one cargo workspace, one binary `quasi`. Crates:
   `quasi-parse`, `quasi-hir`, `quasi-mir`, `quasi-store`, `quasi-prove`,
-  `quasi-codegen` (LLVM via `inkwell`), `quasi-cli`, `quasi-lsp`. The store
-  schema and proof IR are plain serde/JSON data — host-independent by
-  construction (§6 guardrail).
+  `quasi-codegen` (LLVM via `inkwell`), `quasi-cli`, `quasi-lsp` — the eight
+  members of the root `Cargo.toml` workspace (resolver 2, edition 2021,
+  version 0.1.0, GPL-3.0-or-later), all present under `crates/` as of Phase 0.
+  The store schema and proof IR are plain serde/JSON data — host-independent
+  by construction (§6 guardrail).
+- **Toolchain pin (Phase 0, landed):** `rust-toolchain.toml` at the repo root
+  pins the stage-0 build toolchain (channel `1.99.1`, components `rustfmt` +
+  `clippy`) so local builds, CI, and agent sandboxes agree on the compiler
+  version; rustup honors the file automatically. Bump deliberately: change
+  `channel`, re-run the baseline checks, and record the decision in
+  `docs/18-consolidation-ledger.md`. The same discipline the doc demands of
+  Quasi packages (`--frozen`, → 07 §3) applies to the host itself.
+- **Baseline checks (Phase 0):** the root workspace gates on
+  `cargo build && cargo test` (auto-run whenever `Cargo.toml` is present),
+  with `make build` / `make test` / `make fmt-check` as the canonical
+  shortcuts. `cargo test` needs a C linker (`gcc`) in the environment — a
+  known sandbox pitfall, not a repo defect.
 - **Porting order (P2-8).** Which crates port to Quasi first (Stage 2 → 3),
   data-first then behavior; `qtc0` stays the golden oracle until Stage 3
   retires it. Each crate is "ported" only when its done-when passes:
