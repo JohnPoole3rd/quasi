@@ -1,0 +1,257 @@
+{
+  "name": "Quasi",
+  "scopeName": "source.quasi",
+  "fileTypes": ["quasi"],
+  "version": "0.1.0",
+  "patterns": [
+    { "include": "#attributes" },
+    { "include": "#strings" },
+    { "include": "#char-literal" },
+    { "include": "#numbers" },
+    { "include": "#variants" },
+    { "include": "#keywords" },
+    { "include": "#types" },
+    { "include": "#function-call" },
+    { "include": "#parameters" },
+    { "include": "#identifiers" },
+    { "include": "#operators" },
+    { "include": "#manifest-section" },
+    { "include": "#comments" },
+    { "include": "#punctuation" }
+  ],
+  "repository": {
+    "comments": {
+      "patterns": [
+        {
+          "match": "///.*$",
+          "name": "comment.line.quasi markup.documentation.quasi"
+        },
+        {
+          "match": "//.*$",
+          "name": "comment.line.double-slash.quasi"
+        },
+        {
+          "match": "#(?!\\[).*$",
+          "name": "comment.line.number-sign.quasi"
+        }
+      ]
+    },
+    "attributes": {
+      "patterns": [
+        {
+          "begin": "(#!?\\[)",
+          "end": "\\]",
+          "beginCaptures": {
+            "1": { "name": "punctuation.definition.attribute.begin.quasi" }
+          },
+          "endCaptures": {
+            "0": { "name": "punctuation.definition.attribute.end.quasi" }
+          },
+          "name": "meta.attribute.quasi",
+          "patterns": [
+            {
+              "match": "\\b(quick|contracted|proved)\\b",
+              "name": "constant.language.dialect.quasi"
+            },
+            {
+              "match": "[A-Za-z_][A-Za-z0-9_]*",
+              "name": "entity.name.attribute.quasi"
+            },
+            {
+              "match": "[()]",
+              "name": "punctuation.section.parens.quasi"
+            },
+            {
+              "match": "[A-Za-z0-9_.-]+",
+              "name": "variable.other.attribute-value.quasi"
+            }
+          ]
+        },
+        {
+          "match": "@[A-Za-z_]\\w*(\\([^)]*\\))?",
+          "name": "meta.attribute.quasi entity.name.attribute.quasi"
+        }
+      ]
+    },
+    "strings": {
+      "patterns": [
+        {
+          "begin": "\"\"\"",
+          "end": "\"\"\"",
+          "name": "string.quoted.triple.quasi",
+          "patterns": [
+            { "include": "#string-interior" }
+          ]
+        },
+        {
+          "begin": "r\"",
+          "end": "\"",
+          "name": "string.quoted.raw.quasi"
+        },
+        {
+          "begin": "\"",
+          "end": "\"",
+          "name": "string.quoted.double.quasi",
+          "patterns": [
+            { "include": "#string-interior" }
+          ]
+        }
+      ]
+    },
+    "string-interior": {
+      "patterns": [
+        {
+          "match": "\\\\(u\\{[^}]*\\)|.)",
+          "name": "constant.character.escape.quasi"
+        },
+        {
+          "begin": "\\$\\{",
+          "end": "\\}",
+          "beginCaptures": {
+            "0": { "name": "punctuation.definition.interpolation.begin.quasi" }
+          },
+          "endCaptures": {
+            "0": { "name": "punctuation.definition.interpolation.end.quasi" }
+          },
+          "name": "meta.interpolation.quasi",
+          "patterns": [
+            { "include": "#strings" },
+            { "include": "#numbers" },
+            {
+              "match": "[A-Za-z_][A-Za-z0-9_]*",
+              "name": "variable.other.quasi"
+            }
+          ]
+        },
+        {
+          "match": "\\$[A-Za-z_]\\w*",
+          "name": "meta.interpolation.quasi variable.other.quasi"
+        }
+      ]
+    },
+    "char-literal": {
+      "match": "'([^'\\\\]|\\\\.)'",
+      "name": "string.quoted.single.quasi"
+    },
+    "numbers": {
+      "patterns": [
+        {
+          "match": "\\b\\d+(?:\\d*(?:ms|min|h|s))+\\b",
+          "name": "constant.numeric.duration.quasi"
+        },
+        {
+          "match": "\\b0[xX][0-9a-fA-F][0-9a-fA-F_]*\\b",
+          "name": "constant.numeric.hex.quasi"
+        },
+        {
+          "match": "\\b\\d[\\d_]*\\.[\\d_]*(?:[eE][+-]?\\d+)?\\b",
+          "name": "constant.numeric.float.quasi"
+        },
+        {
+          "match": "\\b\\d[\\d_]*[eE][+-]?\\d+\\b",
+          "name": "constant.numeric.float.exponent.quasi"
+        },
+        {
+          "match": "\\b\\d[\\d_]*\\b",
+          "name": "constant.numeric.integer.decimal.quasi"
+        }
+      ]
+    },
+    "variants": {
+      "match": "\\.[A-Z][A-Za-z0-9_]*(?:\\.[A-Za-z_][A-Za-z0-9_]*)*",
+      "name": "variable.other.variant.quasi"
+    },
+    "keywords": {
+      "patterns": [
+        {
+          "match": "\\b(pub|fn|struct|enum|trait|impl|service|layer|test|const|let|type|use|macro|policy|embed|refactor|resource|schedule|env|plugin|tenant|boundary|domain|axiom)\\b",
+          "name": "keyword.declaration.quasi"
+        },
+        {
+          "match": "\\b(if|else|for|in|match|return|is|catch|fail|defer|errdefer|fork|race|parallel|timeout|unsafe|mut|move|dyn|as|self|ghost|linear)\\b",
+          "name": "keyword.control.quasi"
+        },
+        {
+          "match": "\\b(intend|requires|ensures|needs|fails|provide|laws|where|task|cache|on_fail)\\b",
+          "name": "keyword.other.clause.quasi"
+        }
+      ]
+    },
+    "types": {
+      "patterns": [
+        {
+          "match": "\\b(bool|u8|u16|u32|u64|u128|i8|i16|i32|i64|i128|f32|f64|str|char|void)\\b",
+          "name": "support.type.primitive.quasi"
+        },
+        {
+          "match": "\\b[A-Z][A-Za-z0-9_]*\\b",
+          "name": "entity.name.type.quasi"
+        }
+      ]
+    },
+    "function-call": {
+      "match": "\\b[a-z_][A-Za-z0-9_]*(?=\\s*\\()",
+      "name": "entity.name.function.call.quasi"
+    },
+    "parameters": {
+      "match": "\\b[a-z_][A-Za-z0-9_]*(?=\\s*:(?!:))",
+      "name": "variable.parameter.quasi"
+    },
+    "identifiers": {
+      "match": "\\b[a-z_][A-Za-z0-9_]*\\b",
+      "name": "variable.other.readwrite.quasi"
+    },
+    "operators": {
+      "patterns": [
+        {
+          "match": "->",
+          "name": "keyword.operator.arrow.quasi"
+        },
+        {
+          "match": "=>",
+          "name": "keyword.operator.fat-arrow.quasi"
+        },
+        {
+          "match": "\\.\\.=|\\.\\.",
+          "name": "keyword.operator.range.quasi"
+        },
+        {
+          "match": "\\.",
+          "name": "punctuation.separator.member.quasi"
+        },
+        {
+          "match": "==|!=|<=|>=|<|>",
+          "name": "keyword.operator.comparison.quasi"
+        },
+        {
+          "match": "\\+\\+|\\+|-|\\*\\*|\\*|/|%|=",
+          "name": "keyword.operator.math.quasi"
+        },
+        {
+          "match": "\\?\\?|\\?",
+          "name": "keyword.operator.question.quasi"
+        },
+        {
+          "match": "&&|\\|\\||!",
+          "name": "keyword.operator.logical.quasi"
+        }
+      ]
+    },
+    "manifest-section": {
+      "match": "^\\s*(\\[[A-Za-z_][A-Za-z0-9_]*\\])\\s*$",
+      "name": "entity.name.section.quasi"
+    },
+    "punctuation": {
+      "patterns": [
+        {
+          "match": "[{}()\\[\\]]",
+          "name": "punctuation.section.quasi"
+        },
+        {
+          "match": "[;:,]",
+          "name": "punctuation.separator.quasi"
+        }
+      ]
+    }
+  }
+}
