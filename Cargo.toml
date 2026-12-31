@@ -25,6 +25,6 @@ license = "GPL-3.0-or-later"
 # AI-agent-optimized language; "correctness as a compile-time fact". Quasi is
 # strictly a compiler/language — orchestration belongs to the coding harness.
 description = "An AI-agent-optimized programming language — correctness as a compile-time fact."
-# TODO(operator): placeholder — no canonical hosting URL exists anywhere in the
-# repo yet; confirm or replace with the real remote.
-repository = "https://github.com/quasi/quasi"
+# `repository` omitted deliberately: no canonical hosting remote is confirmed
+# yet (run-plan integrator reconciliation). Add it once the remote exists —
+# it must match the README/AGENTS.md project identity, not a guess.
