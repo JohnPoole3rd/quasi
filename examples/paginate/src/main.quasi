@@ -2,6 +2,8 @@
 // Wiring only: serve the derived router on the real layer.
 #![dialect(contracted)]
 
+use page
+
 pub fn main() -> void
     needs { std.sys.Net }
     fails { std.sys.IoError }

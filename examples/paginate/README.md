@@ -39,5 +39,5 @@ quasi check --grades # tier mix per package
 quasi check --next   # cheapest rung that closes a named gap
 ```
 
-The live server reads `rows.json` from the file system; the tests run
+The live server reads `local/rows.json` from the file system; the tests run
 socket-free on the `MemFs` double.

@@ -42,3 +42,9 @@ App-specific entry points on top of the two above:
   `Tasks.Deterministic` + `SimClock` (docs/42-concurrency-task-model.md).
 - **Runtime data**: when an app runs, its data lands in `local/` —
   gitignored, never committed.
+- **Spec conformance**: audited against the frozen spec-v0 vocabulary
+  (docs/03, docs/04, docs/10, docs/42, docs/49) and the §15 package layout —
+  every module that references items across a module boundary imports the
+  package surface (`use <top>`, docs/10 §1); signature clauses follow the
+  fixed zone order (docs/10 §2); `fails` sets propagate along the call chain
+  (docs/10 §8).

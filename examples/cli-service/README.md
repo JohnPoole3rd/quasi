@@ -9,7 +9,7 @@ no runtime dependency injection (docs/10-pseudocode.md §4).
 
 | Feature | Where |
 |---|---|
-| Effects in signatures (`needs` / `fails`) | every function |
+| Effects in signatures (`needs` / `fails`) | every effectful fn (pure core omits `needs`, docs/10 §4) |
 | `service` + `layer` (real vs. deterministic double) | `src/notes/store.quasi` |
 | Refinement type (`Title : str where len > 0`) | `src/notes/model.quasi` |
 | Tier-2 totality (`#[total]`) + tier-3 contracts | `src/notes/model.quasi` |

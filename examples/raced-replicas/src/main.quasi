@@ -2,6 +2,8 @@
 // Wiring only: serve reads through the race layer — first completion wins.
 #![dialect(contracted)]
 
+use replica
+
 pub fn main() -> void
     needs { std.sys.Fs, std.sys.Stdio, std.tasks.Tasks }
     fails { ReadError, std.sys.IoError }

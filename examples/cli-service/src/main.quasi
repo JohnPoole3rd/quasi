@@ -2,6 +2,8 @@
 // Wiring only: pick the real store layer, hand it to the command surface.
 #![dialect(contracted)]
 
+use notes
+
 pub fn main() -> void
     needs { std.sys.Stdio, std.sys.Fs }
     fails { NotesError, std.sys.IoError }
