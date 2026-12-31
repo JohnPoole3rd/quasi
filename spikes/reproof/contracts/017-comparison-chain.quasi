@@ -1,0 +1,7 @@
+// 017 — comparison-chain sugar (0 <= n <= 100) in requires.
+pub fn in_range(n: u64) -> Bool
+    requires { 0 <= n <= 100 }
+    ensures  { result == true }
+{
+    n >= 0, n <= 100
+}

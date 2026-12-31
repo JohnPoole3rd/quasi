@@ -1,0 +1,7 @@
+// 008 — head: nil defaults to 0, cons projects the item.
+pub fn head_defaults() -> Int
+    ensures { head(nil) == 0 }
+    ensures { head(cons(42, nil)) == 42 }
+{
+    head(cons(42, nil))
+}

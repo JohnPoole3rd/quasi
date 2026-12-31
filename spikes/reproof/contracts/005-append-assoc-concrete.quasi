@@ -1,0 +1,7 @@
+// 005 — append associativity on concrete lists.
+pub fn append_assoc_concrete() -> List
+    ensures { append(append(cons(1, nil), cons(2, nil)), cons(3, nil))
+              == append(cons(1, nil), append(cons(2, nil), cons(3, nil))) }
+{
+    append(append(cons(1, nil), cons(2, nil)), cons(3, nil))
+}

@@ -1,0 +1,7 @@
+// 010 — membership predicate on a concrete list.
+pub fn mem_member() -> Bool
+    ensures { mem(2, cons(1, cons(2, cons(3, nil)))) == true }
+    ensures { mem(9, cons(1, cons(2, cons(3, nil)))) == false }
+{
+    mem(2, cons(1, cons(2, cons(3, nil))))
+}

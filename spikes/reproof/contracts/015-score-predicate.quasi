@@ -1,0 +1,7 @@
+// 015 — uninterpreted predicate symbol (caller-declared fact).
+pub fn score_ok(n: u64) -> Bool
+    requires { score(n) >= 0 }
+    ensures  { result == true }
+{
+    score(n) >= 0
+}

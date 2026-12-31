@@ -1,0 +1,8 @@
+// 013 — implication shape: guard in, guard out.
+pub fn bool_implies(n: u64) -> bool
+    requires { n > 10 }
+    ensures  { n > 10 ==> result == true }
+    ensures  { result ==> n > 10 }
+{
+    n > 10
+}
