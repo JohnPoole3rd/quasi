@@ -170,7 +170,10 @@ Validates the `editors/` asset tree against `editors/README.md`: every
 promised asset exists, all JSON assets parse (node required — it ships
 with the npm toolchain), the VS Code stub references the shared grammar
 and language config, no unresolved merge-conflict markers remain under
-`editors/`, and the root `package.json` exposes `scripts.test`.
+`editors/`, the root `package.json` exposes `scripts.test`, and the
+23-check grammar-parity suite (`editors/vscode/test/grammar-parity.js`)
+actually runs and passes — CI gates syntax-coverage parity, not just
+asset existence/JSON-parse/wiring.
 
 ```sh
 npm test                       # via the root package.json

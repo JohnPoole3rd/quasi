@@ -9,6 +9,9 @@
 #   3. the VS Code stub references the shared assets one level up
 #   4. no unresolved merge-conflict markers under editors/
 #   5. the root package.json exposes a scripts.test entry point
+#   6. the grammar-parity suite (editors/vscode/test/grammar-parity.js)
+#      actually runs and passes — CI gates the 23-check coverage parity,
+#      not just existence/JSON-parse/wiring
 #
 # Usage: npm test                 (via the root package.json)
 #        sh scripts/check-editors.sh   (same check, directly)
@@ -34,6 +37,7 @@ for f in \
     editors/quasi.tmLanguage.json \
     editors/quasi.language-configuration.json \
     editors/vscode/package.json \
+    editors/vscode/test/grammar-parity.js \
     editors/vim/ftdetect/quasi.vim \
     editors/vim/syntax/quasi.vim \
     editors/emacs/quasi-mode.el \
@@ -89,6 +93,23 @@ if node -e '
     ok "root package.json exposes scripts.test (npm test entry point)"
 else
     fail "root package.json does not expose a scripts.test entry point"
+fi
+
+# 6. The grammar-parity gate runs for real: the 23-check coverage-parity
+#    suite must pass, not merely exist — CI gates syntax-coverage parity
+#    across the shared grammar and the vim/vscode/emacs front ends.
+parity_test=editors/vscode/test/grammar-parity.js
+if [ -f "$parity_test" ]; then
+    if parity_out=$(node "$parity_test" 2>&1); then
+        ok "grammar parity gate passed: $parity_test (23 checks)"
+    else
+        fail "grammar parity gate failed: $parity_test"
+        if [ -n "$parity_out" ]; then
+            printf '%s\n' "$parity_out"
+        fi
+    fi
+else
+    fail "missing parity suite: $parity_test (23-check grammar-parity gate)"
 fi
 
 if [ "$status" -eq 0 ]; then
