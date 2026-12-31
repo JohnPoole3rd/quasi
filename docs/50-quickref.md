@@ -106,12 +106,12 @@ package · read-under-spec).
 
 | Path | What it is |
 |---|---|
-| `docs/00-overview.md` | knowledge-base entry point (43+ notes) |
+| `docs/00-overview.md` | knowledge-base entry point (52 notes, 00–51) |
 | `docs/03-language-design.md` | spec v0: types, effects, ownership, contracts, dialects |
 | `docs/04-verification-system.md` | tiers + frozen Layer S grammar (§3a) + SMT mapping |
 | `docs/08-roadmap.md` | phase gates ("Done when" per phase) |
 | `docs/18-consolidation-ledger.md` | SSOT for consolidated decisions (obligation registry §5) |
-| `docs/12-glossary.md` / `docs/44-glossary.md` | vocabulary (duplication reconciled by integrator) |
+| `docs/12-glossary.md` / `docs/44-glossary.md` | vocabulary (12 = full KB glossary; 44 = phase-0 frozen subset — scopes reconciled) |
 | `corpus/layer-s/` + `MANIFEST.md` | 30-contract Layer-S benchmark corpus; per-fragment decidability + discharge verdicts |
 | `harness/` | syntax-eval protocol + `run.sh` + `results/` (≥ 3 iterations, decisions recorded) |
 | `spikes/reproof/` | incremental-reproof spike: ~20 contracts, Z3; gates ≥ 60% discharge AND < 1 s re-prove |

@@ -48,8 +48,9 @@
 
 - **Effect** — A function's observable interaction with the world (IO, clock,
   process, environment), declared in the signature rather than hidden. No
-  hidden I/O, no ambient state; an agent can tell what a function touches
-  without reading its body. → 03-language-design.md §3, → 01-research-blood.md §2
+  hidden I/O, no ambient state, no implicit exceptions (errors ride `fails`);
+  an agent can tell what a function touches without reading its body.
+  → 03-language-design.md §3, → 01-research-blood.md §2, → 44-glossary.md §2
 - **Service** — A named capability (e.g. `std.sys.Fs`, `std.sys.Clock`,
   `std.tasks.Tasks`) that functions `need`. Service calls resolve at compile
   time — no runtime dependency injection, no mock framework. Services carry
@@ -76,10 +77,17 @@
   service that behaves reproducibly: `std.sys.MemFs`, `std.testing.TempDir`,
   `std.sys.Clock.{Test,Fixed}`, `std.{tasks,sim}.SimClock`,
   `std.sys.Stdio.Capture`, `std.sys.Env.Fixed`, `std.sys.Process.Scripted`,
-  `std.tasks.Tasks.Deterministic`, `std.sys.Net.Loopback`. Every service has
+  `std.tasks.Tasks.Deterministic`, `std.sys.Net.Loopback`,
+  `std.log.Log.{Null,Capture}`, `std.rand.Tape` (seeded tape generators —
+  the property-test determinism seam). Every service has
   at least one double; layer names follow `<Service>.<Impl>` (composite
   helpers in `std.testing`). Doubles are standard services, not a framework.
-  → 05-agent-workflow.md §3, → 07-stdlib-ecosystem.md §1
+  → 05-agent-workflow.md §3, → 07-stdlib-ecosystem.md §1, → 44-glossary.md §2
+- **Structured concurrency** — `race { ... }`, `parallel { ... }`,
+  time-limited `timeout`, scoped `fork { ... }`: a scope waits for all
+  children; cancellation is scoped and runs in-scope `errdefer` handlers.
+  → 03-language-design.md §6, → 42-concurrency-task-model.md,
+  → 44-glossary.md §2
 - **Spawn scoping** — `std.tasks.spawn` is valid only inside a structured
   scope (a function body under a task scope, or `fork`/`race`/`parallel`/
   `timeout`); the enclosing scope waits for every spawned child — no detached
@@ -622,3 +630,4 @@ Full syntax in → 10-pseudocode.md §11.
 - → 13-ai-native-design.md — the AI-native stance behind the cognitive-loop terms
 - → 14-human-vs-ai-coding.md — research grounding for the AI-native stance
 - → 15-rust-bootstrap.md — the Rust-to-Quasi bootstrap path
+- → 44-glossary.md — the phase-0 freeze vocabulary (the frozen subset of this glossary)

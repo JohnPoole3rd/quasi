@@ -243,14 +243,14 @@ Read in this order; each note links forward and back. `→` = "see also".
 | 24 | `24-build-graph.md` | **Build & toolchain extensibility** — build graph, reproducible builds, quasi.lock | → 06, → 15 |
 | 25 | `25-ffi-interop.md` | **FFI & interop** — foreign-type mapping, contract crossing, boundary taint | → 03, → 06, → 10 |
 | 26 | `26-data-persistence.md` | **Data modeling, persistence & transformation** — schema artifacts, storage services, pipelines, quality | → 03, → 07, → 10 |
-| 27 | `27-event-streaming.md` | **Event-driven & streaming** — streams/layers, delivery semantics, stream obligations | → 03, → 07, → 26 |
+| 27 | `27-event-streaming.md` | **Event-driven & streaming + stdlib palette** — streams/layers, delivery semantics, stream obligations; the phase-0 frozen stdlib surface (§10) | → 03, → 07, → 26, → 44 |
 | 28 | `28-units-precision.md` | **Units & numeric contracts** — unit/precision refinements, unit-preservation obligations | → 03, → 04, → 10 |
 | 29 | `29-governance-audit.md` | **Governance & audit** — policy kind, policy-as-contract, audit trail as store facts | → 04, → 05, → 12 |
 | 30 | `30-query-access.md` | **Query & data access** — query declarations, clause vocabulary, query obligations | → 03, → 07, → 26 |
 | 31 | `31-collaboration.md` | **Collaboration & workflows** — store-branch discipline, branch-consistency obligations | → 05, → 06, → 12 |
 | 32 | `32-embedding-sdk.md` | **Embedding & SDK** — embed kind, embed-time config, embedder compatibility | → 03, → 10, → 39 |
 | 33 | `33-structural-evolution.md` | **Structural evolution** — refactor ops as store artifacts, stability levels, evolve/migrate | → 03, → 10, → 17 |
-| 34 | `34-reflection-learning.md` | **Reflection & learning** — reflection artifacts, trace/heuristic-update obligations, RL0–RL4 | → 05, → 11, → 12 |
+| 34 | `34-reflection-learning.md` | **Reflection & learning + observability** — reflection artifacts, trace/heuristic-update obligations, RL0–RL4; the telemetry artifact vocabulary (§10) | → 05, → 11, → 12, → 48 |
 | 35 | `35-resource-lifecycle.md` | **Resource lifecycle** — resource kind, acquire/use/release, quota-fit obligations | → 03, → 04, → 10 |
 | 36 | `36-recovery-resilience.md` | **Error recovery & resilience** — recover vocabulary, error taxonomy, RC0–RC4 | → 03, → 04, → 10 |
 | 37 | `37-plugin-architecture.md` | **Plugin & extension architecture** — plugin support form, seam conformance, PL1–PL5 | → 06, → 07, → 10 |
@@ -262,6 +262,12 @@ Read in this order; each note links forward and back. `→` = "see also".
 | 43 | `43-threat-model.md` | **Threat model** — trusted/trusted-tested/proved per stage, assumption register A1–A9 | → 02, → 04, → 06, → 08, → 09, → 12 |
 | 44 | `44-glossary.md` | **Phase-0 glossary (frozen vocabulary)** — one canonical spelling per concept across types, effects, contract terms, dialects, and phase-0 deliverables | → 12, → 03, → 04, → 18 |
 | 45 | `45-deprecation-policy.md` | **Deprecation policy** — contract-derived version bumps, release channels, deprecation lifecycle with successors + migration notes | → 21, → 33, → 16, → 18 |
+| 46 | `46-testing-strategy.md` | **Phase-0 testing strategy** — unit/property/corpus/harness/bench tiers, each with a committed artifact + mechanical gate | → 08, → 20, → 04, → 05 |
+| 47 | `47-preview-phase1.md` | **Phase-1 preview** — what phase 0 froze, what phase 1 consumes from it and must prove before claiming done | → 08, → 43, → 44 |
+| 48 | `48-diagnostics.md` | **Diagnostics** — the `QUASI####` code scheme, causal anatomy, severity vocabulary, JSON verdict shape | → 05, → 18, → 09, → 44 |
+| 49 | `49-naming-conventions.md` | **Naming conventions** — casing & wording rules for packages, modules, types, contracts, dialects | → 44, → 18, → 09, → 23 |
+| 50 | `50-quickref.md` | **Quick reference** — one-page cheat sheet: ladder, effects, clause order, gates, key doc pointers | → 00, → 03, → 04, → 44 |
+| 51 | `51-corpus-guide.md` | **Layer-S corpus guide** — how to read `MANIFEST.md` verdicts and add a contract | → 04, → 08, → 09 |
 
 ## Root policy files
 
@@ -294,5 +300,15 @@ references them rather than duplicating them:
   the ledger disagree, the ledger wins; fix the note.
 - **Needing a term or spelling?** → 44 (phase-0 frozen vocabulary) for
   deliverable work; → 12 for the full knowledge-base glossary.
+- **Testing or gating a phase-0 claim?** → 46 (test strategy: five tiers,
+  each with artifact + mechanical gate) + → 50 (one-page quickref).
+- **Writing diagnostics or error messages?** → 48 (the `QUASI####` code
+  scheme + causal anatomy every verdict kind shares).
+- **Naming something new?** → 49 (casing & wording rules) — no-stutter
+  names, `as_`/`to_`/`into_` conventions.
+- **Adding a Layer-S corpus contract?** → 51 (corpus guide: MANIFEST
+  verdicts, decidability recording, D6 trigger).
+- **Planning past phase 0?** → 47 (phase-1 preview: what phase 1 consumes
+  from the freeze and must prove).
 - **Versioning or deprecating an API?** → 45 (deprecation policy) — bumps are
   derived from contract deltas; removal always names a successor.

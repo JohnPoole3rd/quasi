@@ -661,7 +661,8 @@ dimensions; 33-structural-evolution carries both).
 
 ## 8. Note map (lens → note)
 
-**24 standalone notes (19–42).** Notes 00–18 exist; 18 is this ledger.
+**24 standalone notes (19–42), plus a phase-0 extension (43–51).**
+Notes 00–18 exist; 18 is this ledger.
 
 | # | Note file | Lens(es) |
 |---|---|---|
@@ -689,6 +690,23 @@ dimensions; 33-structural-evolution carries both).
 | 40 | `40-multi-tenancy-isolation.md` | multi-tenancy-isolation |
 | 41 | `41-scheduling-automation.md` | scheduling-automation |
 | 42 | `42-concurrency-task-model.md` | concurrency-task-model |
+
+**Phase-0 extension (43–51)** — notes added by the phase-0 lanes (spec
+freeze + deliverable vocabulary); not lens-derived, but they ride the same
+registries above (bands §3, flags §4a, families §5, verdicts §6b, ladders
+§7):
+
+| # | Note file | Area |
+|---|---|---|
+| 43 | `43-threat-model.md` | threat-model (trusted/proved/tested per stage, assumptions A1–A9) |
+| 44 | `44-glossary.md` | phase-0 frozen vocabulary (one spelling per concept) |
+| 45 | `45-deprecation-policy.md` | deprecation-policy (contract-derived bumps, lifecycle) |
+| 46 | `46-testing-strategy.md` | testing-strategy (phase-0: unit/property/corpus/harness/bench) |
+| 47 | `47-preview-phase1.md` | phase-1 handoff preview (what phase 1 consumes + must prove) |
+| 48 | `48-diagnostics.md` | diagnostics surface (QUASI#### scheme, causal anatomy) |
+| 49 | `49-naming-conventions.md` | naming conventions (casing & wording rules) |
+| 50 | `50-quickref.md` | quick reference (one-page phase-0 cheat sheet) |
+| 51 | `51-corpus-guide.md` | Layer-S corpus guide (MANIFEST verdicts, adding contracts) |
 
 **Note-number collisions resolved:** the old "20-test-strategy vs
 20-lifecycle" collision is dissolved by merging testing + scaffolding into

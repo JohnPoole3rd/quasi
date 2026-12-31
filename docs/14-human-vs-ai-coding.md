@@ -168,30 +168,30 @@ against the docs/18 canonical forms); the runner is unchanged when real
 
 ## 5. Empirical evidence base
 
-Sources consulted (2024–2026), tagged by evidence tier: **[study]** =
-archived empirical work · **[design-doc]** = opinion/design artifact (DESIGN.md,
-practice guides, blog posts) · **[anecdote]** = practitioner report without
+Sources consulted (2024–2026), tagged by evidence tier: **`[study]`** =
+archived empirical work · **`[design-doc]`** = opinion/design artifact (DESIGN.md,
+practice guides, blog posts) · **`[anecdote]`** = practitioner report without
 systematic evidence. Claims resting on a lower tier are treated as hypotheses
 in the design notes (cost rows → 13 §6; harness adjudication → §4.1,
 `harness/protocol.md` §5).
 
-- **[study] CQBench** (arxiv 2609.12708) — human vs AI code quality gap; AI
+- **`[study]` CQBench** (arxiv 2609.12708) — human vs AI code quality gap; AI
   code structurally compressed + templated; defect profiles differ in kind.
-- **[study] GitHub agentic-adoption study** (ACM TOSEM 2026) — AI commits ~3x
+- **`[study]` GitHub agentic-adoption study** (ACM TOSEM 2026) — AI commits ~3x
   LOC; larger, more additive.
-- **[study] Refactoring-PR study** (arxiv 2612.17282) — agents document more,
+- **`[study]` Refactoring-PR study** (arxiv 2612.17282) — agents document more,
   with generic verbs; humans restructure more.
-- **[study] Human–agent PR collaboration** (ACM AIware 2026) — agent PRs merge
+- **`[study]` Human–agent PR collaboration** (ACM AIware 2026) — agent PRs merge
   faster but lower merge rate; better at docs, worse at behavior change.
   Grounds → 13 §7 (handoff artifact) and → 14 §4 #21/#24.
-- **[study] "Professional Developers Don't Vibe, They Control"** (arxiv
+- **`[study]` "Professional Developers Don't Vibe, They Control"** (arxiv
   2512.14012) — plan-before-implement, validate-all-output.
-- **[study] Context-limit studies** — LongCodeBench (1M window); arxiv
+- **`[study]` Context-limit studies** — LongCodeBench (1M window); arxiv
   2602.16069 (usable ≠ nominal context); CodeMEM (ACL 2026, AST-guided
   memory, forgetting).
-- **[design-doc] Context-drift practice** — Sourcegraph "toward infinite
+- **`[design-doc]` Context-drift practice** — Sourcegraph "toward infinite
   context"; Leimer 2026 (context drift).
-- **[design-doc] Agent-first language design** — Overt DESIGN.md (the
+- **`[design-doc]` Agent-first language design** — Overt DESIGN.md (the
   inversion table); ilo (prefix notation, positional args, batched errors);
   Zena (expressive abstractions guide models); Kamran Zafar "AI-first
   languages" (7 principles); Leonardo Gavaudan (explicit syntax,
@@ -200,7 +200,7 @@ in the design notes (cost rows → 13 §6; harness adjudication → §4.1,
   engineering" (capability = legible + enforceable for the agent).
   *Deliberate departure noted:* ilo uses positional args; Quasi requires named
   binding for 3+ params but allows positional for ≤ 2 (→ §3).
-- **[design-doc] Agent reasoning/planning** — Manning "AI Agents in Action"
+- **`[design-doc]` Agent reasoning/planning** — Manning "AI Agents in Action"
   ch.5 (decomposition vs planning, CoT, ReAct, plan-and-execute); Google Cloud
   agentic patterns (hierarchical decomposition, ReAct); Snowflake
   agent-planning patterns. This is the grounding for the cognitive-loop
