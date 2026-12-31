@@ -1,7 +1,8 @@
 # CI — runs the three phase-0 quality gates on every change (push / PR):
 #   1. rust    — cargo build + cargo test across the workspace
 #   2. harness — syntax-eval harness records every planned iteration
-#   3. docs    — docs-as-data check (guide cards / signature files vs source)
+#   3. docs    — repo doc/corpus gates: docs-as-data (guide cards /
+#                signature files vs source), format, links, Layer-S corpus
 #
 # Toolchain notes (repo playbook):
 #   - gcc (C linker) is preinstalled on ubuntu-latest runners; Rust test
@@ -56,9 +57,15 @@ jobs:
         run: sh harness/run.sh
 
   docs:
-    name: docs-as-data check
+    name: docs + repo gates
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - name: Check guide cards / signature files against source
         run: sh scripts/check-docs-as-data.sh
+      - name: Format check (final newlines, trailing whitespace)
+        run: sh scripts/check-format.sh
+      - name: Link integrity check
+        run: sh scripts/check-links.sh
+      - name: Layer-S corpus check (MANIFEST vs fragments)
+        run: sh scripts/check-corpus.sh

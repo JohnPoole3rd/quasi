@@ -19,6 +19,11 @@
 # teams. Swap in the real team slugs (or individual reviewer logins) once
 # the org teams exist; until then the `*` catch-all keeps every PR routed.
 
+# --- docs lane (generic): any knowledge-base note without a more specific
+# --- route below lands here (last match wins — the specific /docs/NN-*
+# --- entries further down override this catch).
+/docs/                        @quasi/docs
+
 # --- spec lane: language design, verification-system freeze, decisions ----
 /docs/03-language-design.md     @quasi/spec
 /docs/04-verification-system.md @quasi/spec
@@ -56,12 +61,15 @@
 /.editorconfig                  @quasi/tooling
 /editors/                       @quasi/tooling
 /RELEASE.md                     @quasi/tooling
+/VERSION                        @quasi/tooling
+/package.json                   @quasi/tooling
 /docs/45-deprecation-policy.md  @quasi/tooling
 
 # --- onboard lane: onboarding docs + guide cards --------------------------
 /SKILL.md                       @quasi/docs
 /AGENTS.md                      @quasi/docs
 /guides/                        @quasi/docs
+/man/                           @quasi/docs
 
 # --- examples + dogfood lanes: reference apps, non-reference dogfood app,
 # --- generated fixture monorepo
@@ -77,8 +85,11 @@
 /docs/00-overview.md            @quasi/docs
 /docs/18-consolidation-ledger.md @quasi/docs
 
-# --- security disclosure policy (cross-cutting; no dedicated team yet) ----
+# --- security disclosure policy + community standards (cross-cutting;
+# --- no dedicated team yet) ----
 /SECURITY.md                    @quasi/maintainers
+/CODE_OF_CONDUCT.md             @quasi/maintainers
+/LICENSE                        @quasi/maintainers
 
 # --- catch-all: anything not listed above (keep last) ---------------------
 *                              @quasi/maintainers
