@@ -1,9 +1,9 @@
 #!/bin/sh
 # check-format.sh — source-formatting gate for quasi, per .editorconfig rules.
 #
-# Checks every text file in the repo (build output and the generated fixture
-# tree excluded) against the rules in .editorconfig when present, or built-in
-# quasi defaults when absent:
+# Checks every text file in the repo (build output, spike scratch, and the
+# generated fixture tree excluded) against the rules in .editorconfig when
+# present, or built-in quasi defaults when absent:
 #
 #   - end_of_line: lf expected (no stray CR); crlf/cr honored when configured
 #   - insert_final_newline: every non-empty file ends with a newline
@@ -344,9 +344,10 @@ else
 fi
 
 # Text files to check: prune build output (any depth — cargo workspaces and
-# spikes each own a target/), git internals, and the generated fixture tree
-# (fixtures/generate.sh owns that formatting).
-find . \( -name target -o -name .git \
+# spikes each own a target/), spike scratch (.work/ at any depth), git
+# internals, and the generated fixture tree (fixtures/generate.sh owns that
+# formatting).
+find . \( -name target -o -name .work -o -name .git \
     -o -path ./fixtures/monorepo -o -path './fixtures/monorepo-*' \) \
   -prune -o -type f -print | LC_ALL=C sort > "$LIST"
 
@@ -378,7 +379,7 @@ while IFS= read -r f; do
 done < "$LIST"
 
 emit ok "checked $files_checked file(s); $files_skipped skipped as binary"
-emit ok "discovery prunes target/ trees at any depth, .git/, and the generated fixtures/monorepo tree"
+emit ok "discovery prunes target/ and .work/ scratch, .git/, fixtures/monorepo trees"
 
 # ------------------------------------------------------- report violations
 
