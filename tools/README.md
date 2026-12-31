@@ -37,6 +37,10 @@ tools/quasi-sig [--package DIR] [--out FILE | --stdout]
 - Records follow the spec's fixed field order, omit-empty, grep-friendly
   (`grep '^item fn ' paginate.sig`); long `requires`/`ensures` wrap on
   4-space-indented continuation lines.
+- `use` imports emit `item use <path>` records — the imported dotted path
+  verbatim (no module prefix), deduplicated per package — and `tier` is
+  validated against the spec's 1–5 range (`// tier 3` comments and
+  `#[tier(3)]` attributes alike).
 - Nested packages in a workspace tree get clean dotted modules
   (`admin.core`, not `apps.admin.src.admin.core`); a package-less tree still
   gets a deterministic header-only sig file.

@@ -29,11 +29,15 @@ use std::path::{Path, PathBuf};
 // Vocabulary (guides/16-signature-files.md "File grammar")
 // ---------------------------------------------------------------------------
 
-// The 16 base kinds + supporting forms named by the format spec.
-const KINDS: [&str; 22] = [
+// The 16 base kinds + supporting forms named by the format spec
+// (guides/16-signature-files.md "File grammar"): 16 base (fn, struct, enum,
+// trait, type, const, axiom, service, test, macro, policy, embed, refactor,
+// resource, schedule, env) + supporting (impl, layer, use, plugin, tenant,
+// boundary, model).
+const KINDS: [&str; 23] = [
     "fn", "struct", "enum", "trait", "type", "const", "axiom", "service", "test",
     "macro", "policy", "embed", "refactor", "resource", "schedule", "env",
-    "impl", "layer", "plugin", "tenant", "boundary", "model",
+    "impl", "layer", "use", "plugin", "tenant", "boundary", "model",
 ];
 
 // Clause keywords from the zoned `fn` clause order (docs/03-language-design.md
@@ -66,9 +70,11 @@ struct Record {
 }
 
 impl Record {
-    /// Dotted item path. `test` items use their string name (format spec).
+    /// Dotted item path. `test` items use their string name and `use` items
+    /// the imported dotted path exactly as written — an import references
+    /// its target, not the importing module (format spec).
     fn item_path(&self) -> String {
-        if self.is_test {
+        if self.is_test || self.kind == "use" {
             self.name.clone()
         } else if self.module.is_empty() {
             self.name.clone()
@@ -259,12 +265,13 @@ fn tokenize(src: &str) -> Vec<Tok> {
 
 fn parse_tier_comment(text: &str) -> Option<String> {
     // Accept `// tier 3` / `// tier 3: ...` leading-comment convention.
+    // Format spec: `tier <1-5>` — other values are not tier declarations.
     let body = text.trim_start_matches('/').trim();
     let mut it = body.split_whitespace();
     if it.next()? == "tier" {
         if let Some(n) = it.next() {
             let n = n.trim_end_matches(':');
-            if !n.is_empty() && n.chars().all(|c| c.is_ascii_digit()) {
+            if matches!(n, "1" | "2" | "3" | "4" | "5") {
                 return Some(n.to_string());
             }
         }
@@ -295,8 +302,12 @@ fn apply_attr(attr: &str, rec: &mut Record) {
     let head = attr.split('(').next().unwrap_or(attr).trim();
     match head {
         "tier" => {
+            // Format spec: `tier <1-5>` — ignore out-of-range values so the
+            // emitted file always matches the grammar.
             if let Some(v) = attr_inner(attr) {
-                rec.tier = Some(v);
+                if matches!(v.as_str(), "1" | "2" | "3" | "4" | "5") {
+                    rec.tier = Some(v);
+                }
             }
         }
         "since" => {
@@ -1504,6 +1515,24 @@ fn main() {
         };
         records.extend(parse_file(&src, &module));
     }
+
+    // `use` imports are references, not new items: keep the first record per
+    // distinct imported path (sorted-file walk, declaration order) so a
+    // package that imports/re-exports the same module from several files
+    // still emits one record.
+    let mut seen_use: Vec<String> = Vec::new();
+    records.retain(|rec| {
+        if rec.kind != "use" {
+            return true;
+        }
+        let p = rec.item_path();
+        if seen_use.contains(&p) {
+            false
+        } else {
+            seen_use.push(p);
+            true
+        }
+    });
 
     hoist_layer_doubles(&mut records);
     let sig = render(&pkg, quasi.as_deref(), &records);
