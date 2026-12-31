@@ -55,8 +55,10 @@ Every eval task is a data object, stored and versioned with the harness
 }
 ```
 
-`tasks.tsv` carries the same fields in TSV; `hypotheses` is a semicolon list
-over the → 11 hypothesis vocabulary used by the coverage matrix (§5).
+`tasks.tsv` carries the runner-consumed subset in TSV (columns per §1); the
+remaining fields of the shape above (services, acceptance, scoring, budget)
+land with the Phase-1 task store. `hypotheses` is a semicolon list over the
+→ 11 hypothesis vocabulary used by the coverage matrix (§5).
 
 ## 3. Scoring rules
 
