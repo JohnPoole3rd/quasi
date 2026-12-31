@@ -2,6 +2,10 @@
 
 > Foundation note. Shapes → 03-language-design.md and is realized concretely in
 > → 10-pseudocode.md. Bold options live in → 11-new-ideas.md. Terms in → 12-glossary.md.
+> Phase-0 agent-facing deliverables that operationalize this note: `SKILL.md`
+> (agent API manual), `AGENTS.md` (repo policy), `guides/` (16 one-screen cards),
+> `harness/` (syntax-eval protocol), `corpus/layer-s/`, `examples/`,
+> `spikes/reproof/` — mapping in §8.
 
 **Premise:** Quasi does not have to be easy for a human to read. It has to be
 easy for an AI to **generate**, **reason about**, and **act through**. Human
@@ -49,7 +53,13 @@ An LLM produces variance when it has many valid options. Quasi removes options:
   "named-operators" idea.
 
 **Metric:** *form-consistency* — the fraction of generated items that match the
-canonical form. Tracked in the agent-eval harness (→ 05-agent-workflow.md).
+canonical form. Scored mechanically by the syntax-eval harness
+(`harness/protocol.md` §3/§5, runner `harness/run.sh`, canonical task list in
+`harness/tasks.tsv`), per → 05-agent-workflow.md §5: form-consistency ≥ 90% →
+**accept** the form as canonical; < 90% → **warn-normalize** (formatter defaults
++ lint warnings); a ≥ 10% relative worsening in turns-to-done or any blocking
+gate failure → **reject**. Decisions are recorded per iteration in
+`harness/results/`, never absorbed by feel.
 
 ## 3. Reasoning: the code is the model's next context
 
@@ -95,7 +105,11 @@ observe  →  intend  →  plan  →  act  →  verify  →  reflect  → (loop)
 
 These are **optional scaffolds**, not mandatory: a function may use all six, a
 few, or none (a plain function is still valid). They give the agent a cognitive
-skeleton it can lean on. Full syntax in → 10-pseudocode.md §11.
+skeleton it can lean on. Full syntax in → 10-pseudocode.md §11. The canonical
+harness tasks (`harness/tasks.tsv`, `harness/protocol.md` §1) are built to
+exercise the loop: T3 paginate-list drives `intend` + contracts, T4
+race-two-requests drives `act`/`verify` with budgets, T6 fix-property-test
+drives `verify`-then-`reflect`, T8 read-under-spec reviews the `intend` layer.
 
 **When to use (or skip) the scaffolds** — decision criteria, not vibes:
 
@@ -129,7 +143,10 @@ design inference, not evidence-backed yet: the nearest grounding is the
 human–agent collaboration finding (agents better at docs, worse at behavior
 change — → 14 §4 #21/#24), which motivates explicit compensation paths but
 does not prove them. The eval corpus's recovery tasks (→ 05 §5) are what
-would validate them.
+would validate them — concretely, harness tasks T4 race-two-requests
+(cancellation + budgets) and T6 fix-property-test (shrinking + repair),
+with compensation paths scored via the harness's blocking-gate metric
+(`harness/protocol.md` §3).
 
 ## 6. What we deliberately give up (vs a human-readable language)
 
@@ -139,14 +156,14 @@ Each row carries its cost estimate and the eval metric that would expose it
 
 | Gave up | Bought | Cost estimate / eval metric |
 |---|---|---|
-| Brevity-for-elegance | Predictability — one form, fewer generation errors | Form-consistency ≥ 90% target; measure: non-canonical forms per task |
+| Brevity-for-elegance | Predictability — one form, fewer generation errors | Form-consistency ≥ 90% target (the harness accept threshold, `harness/protocol.md` §5); measure: non-canonical forms per task |
 | Implicit inference everywhere | Explicit decision points the model controls | +10–25% tokens per edit vs a terse baseline; metric: token spend per successful edit |
 | Free-form style | Canonical shapes that tooling can rely on | Formatter/CI cost only — no runtime cost |
 | Comments as primary docs | Structure-as-docs (labels, signatures, `intend` blocks) | Docs-gate pass rate (living examples, → 11 §7) |
 | Operator cleverness | Named, unambiguous forms | Named-op form-consistency (→ 11 §11); eval keeps-or-rejects the policy |
 | **Token frugality** — verbose names, named binding for 3+ params, redundant types | **Self-describing, greppable, low-choice-entropy code** | Estimate +10–25% tokens per edit — the agent's actual currency; budgeted per eval task (→ 05 §5 token-spend metric). "Meaning-per-token beats brevity" is a hypothesis measured there, not asserted (→ 14 §3) |
 | **Instant verification at depth** | **Checked proofs (tier 5) + model-checked services (tier 4)** | Proof-*authoring* latency is a different clock than check latency: first-time deep proofs cost minutes-to-hours per package (an agent answering 20+ goals). Amortized by the obligation cache + async proof track (thesis, → 00); metric: goals/hour, first-proof wall-clock, proposal-acceptance rate (→ 11 §10) |
-| **Familiar terse onboarding** | **Consistency across agents and contributors** | Human learnability: onboarding = read the skill file + guide cards, not memorize syntax; estimate: one guide read to first pass; metric: time-to-first-passing-check (human and fresh agent) |
+| **Familiar terse onboarding** | **Consistency across agents and contributors** | Human learnability: onboarding = read `SKILL.md` (agent API manual) + `AGENTS.md` (repo policy) + the 16 one-screen `guides/` cards (served offline by `quasi guide <topic>`), not memorize syntax; estimate: one guide read to first pass; metric: time-to-first-passing-check (human and fresh agent) |
 
 Human readability still matters for *review* (→ 05 §6 human review surface), but
 it is served by **structure** (labels, signatures, contracts), not by pretty syntax.
@@ -197,7 +214,9 @@ consistency a workspace- and session-level property, not a hope:
   §4 #24): agents are better at docs than behavior change, so the artifact
   externalizes the docs/decision side and keeps behavior changes reviewable.
 
-## 8. How this shows up elsewhere in the KB
+## 8. Where this shows up — KB notes and phase-0 deliverables
+
+**KB notes** (design space):
 
 - → 03-language-design.md — the fused type/effect/ownership system, expressed
   with AI-native syntax rules.
@@ -210,3 +229,20 @@ consistency a workspace- and session-level property, not a hope:
 - → 14-human-vs-ai-coding.md — the evidence base these choices are graded
   against (evidence tiers in its §5).
 - → 12-glossary.md — every term used here, defined.
+
+**Phase-0 agent-facing deliverables** (realized artifacts, in this repo):
+
+| Artifact | What it realizes from this note |
+|---|---|
+| `SKILL.md` | the agent API manual — canonical declaration shape (SKILL.md §2 = §2), write/not-write table (SKILL.md §1 = one-form policy), proof loop (SKILL.md §6 = §5's acting-safely ladder), guide-card index (SKILL.md §9) |
+| `AGENTS.md` | repo policy for agents: harness-vs-Quasi division of labor (AGENTS.md §1 = this note's §7 scope rule), evals-not-opinions syntax governance (AGENTS.md §2 = §2's metric), docs-as-data (AGENTS.md §3) |
+| `guides/01–15` + `guides/16-signature-files.md` | the one-screen onboarding cards (§6's "familiar terse onboarding" trade-off paid down) + the generated signature-file format spec (docs-as-data) |
+| `harness/protocol.md` + `tasks.tsv` + `run.sh` + `results/` | the syntax-eval protocol that *grades* every choice above: canonical 8-task list, mechanical reject/warn-normalize/accept thresholds (§2's metric), recorded iterations |
+| `corpus/layer-s/` + `MANIFEST.md` | the Layer-S contract corpus feeding `verify`/proof tasks (§4's verify step; D6 auto-discharge gate) |
+| `examples/{cli-service,paginate,raced-replicas}/` | reference apps showing the loop in real shapes — §4's six steps at three scales |
+| `spikes/reproof/` | the incremental-reproof spike validating §6's "instant verification at depth" claim (< 1 s re-prove gate) |
+| `fixtures/` (+ `generate.sh`) | the dogfood monorepo the "< 1 s check+test" gates run against — §2's low-entropy forms at workspace scale |
+
+Boundary rule shared by all of them (→ 00 "Scope: Quasi is a compiler, not a
+platform"; `AGENTS.md` §1): Quasi serves *generate/reason/act*; the harness
+owns orchestration, decisions, and autonomy.
