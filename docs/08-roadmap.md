@@ -19,11 +19,11 @@ Deliverable status legend: `[x]` delivered — evidence pointer merged ·
 `[-]` in progress — pointer names where the evidence lands.
 
 Deliverables:
-- [-] Language spec v0 (types, effects, ownership, contracts, dialects) — `03`.
+- `[-]` Language spec v0 (types, effects, ownership, contracts, dialects) — `03`.
       In progress: draft covers all five areas — `docs/03-language-design.md`
       §2 (types), §3 (effects), §4 (ownership), §5 (contracts), §9 (dialects);
       the v0 freeze pass is running (spec lane).
-- [-] Spec language Layer S frozen — `04` §3a: minimal grammar (quantifiers,
+- `[-]` Spec language Layer S frozen — `04` §3a: minimal grammar (quantifiers,
       datatype induction, predicate library, SMT mapping) **+ 30-contract
       benchmark corpus** (incl. quantifier/induction cases) committed; SMT
       decidability checked per fragment; auto-discharge rate measured against
