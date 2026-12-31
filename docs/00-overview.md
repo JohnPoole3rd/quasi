@@ -260,6 +260,24 @@ Read in this order; each note links forward and back. `→` = "see also".
 | 41 | `41-scheduling-automation.md` | **Scheduling & time-driven automation** — schedule kind, trigger/delay vocabulary, SC1–SC4 | → 03, → 10, → 27 |
 | 42 | `42-concurrency-task-model.md` | **Concurrency & task model** — task clause, lifecycle states, CONC1–CONC5 | → 03, → 04, → 10 |
 | 43 | `43-threat-model.md` | **Threat model** — trusted/trusted-tested/proved per stage, assumption register A1–A9 | → 02, → 04, → 06, → 08, → 09, → 12 |
+| 44 | `44-glossary.md` | **Phase-0 glossary (frozen vocabulary)** — one canonical spelling per concept across types, effects, contract terms, dialects, and phase-0 deliverables | → 12, → 03, → 04, → 18 |
+| 45 | `45-deprecation-policy.md` | **Deprecation policy** — contract-derived version bumps, release channels, deprecation lifecycle with successors + migration notes | → 21, → 33, → 16, → 18 |
+
+## Root policy files
+
+Project-level policy lives in root files, not docs notes; the knowledge base
+references them rather than duplicating them:
+
+- `README.md` — repo layout + build/run entry points.
+- `CONTRIBUTING.md` — how to change the plan, code, and docs (harness eval
+  policy for syntax changes lives in → 05).
+- `SECURITY.md` — reporting + security posture (paired with the threat model,
+  → 43).
+- `RELEASE.md` — release channels; the versioning/deprecation rules that ride
+  on them are in → 45.
+- `CHANGELOG.md` — decision-log-derived change history (→ 18 is the SSOT).
+- `Makefile`, `package.quasi`, `.gitignore` — build/packaging/ignore surface;
+  generated artifacts stay ignored or deterministically committed.
 
 ## How to navigate
 
@@ -274,3 +292,7 @@ Read in this order; each note links forward and back. `→` = "see also".
   the 50-lens discovery pass: locked stances (L1–L7), decision renumbering,
   and the band/flag/obligation/verdict/ladder registries. Where a note and
   the ledger disagree, the ledger wins; fix the note.
+- **Needing a term or spelling?** → 44 (phase-0 frozen vocabulary) for
+  deliverable work; → 12 for the full knowledge-base glossary.
+- **Versioning or deprecating an API?** → 45 (deprecation policy) — bumps are
+  derived from contract deltas; removal always names a successor.
