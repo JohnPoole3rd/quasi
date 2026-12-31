@@ -35,21 +35,37 @@ cargo build --workspace   # build the 8-crate stage-0 host
 cargo test  --workspace   # unit + doc tests
 ```
 
-Repo gates — the same three jobs CI runs:
+Repo gates — the local pre-push set (CI enforces the rust baseline plus the
+harness and docs-as-data jobs):
 
 ```sh
-sh harness/run.sh          # syntax-eval harness; exit 0 = every planned
-                           # iteration recorded (protocol.md, results/)
-sh scripts/check-docs.sh   # docs-as-data: guide cards / signature files vs
-                           # the source of truth
+sh harness/run.sh                # syntax-eval harness; exit 0 = every planned
+                                 # iteration recorded (protocol.md, results/)
+sh scripts/check-docs-as-data.sh # docs-as-data: guide cards, signature files,
+                                 # and generated blocks vs the source of truth
+sh scripts/check-format.sh       # formatting per .editorconfig rules (built-in
+                                 # quasi defaults when absent); errors fail the
+                                 # gate, warnings are advisory
+sh scripts/check-links.sh        # markdown cross-links and #anchors resolve
+                                 # across docs/, guides/, and root *.md
+sh scripts/check-corpus.sh       # Layer-S corpus files vs MANIFEST
+                                 # (numbering, slugs, contract headers)
 ```
+
+The root `Makefile` wraps the same scripts (`make docs`, `make fmt-check`,
+`make harness`, `make bench`, `make fixtures`, `make spike`; `make all` runs
+the full set, `make help` lists them) — the scripts stay the source of truth.
+Gate conventions are uniform: `--report PATH` / `--log PATH` / `-q` flags;
+default reports land under `target/quasi/<gate>/` (git-ignored), ad-hoc
+scratch under `scripts/out/` (also ignored); exit 0 pass · 1 findings ·
+2 usage error.
 
 Area-specific checks:
 
 | Area | Check |
 |---|---|
 | fixtures | `sh fixtures/generate.sh` — idempotent: re-run must be byte-identical |
-| spike | `sh spikes/reproof/run.sh` — prints gate numbers; exits non-zero on a gate miss unless the fallback is logged |
+| spike | `sh spikes/reproof/run.sh` — prints gate numbers; non-zero exit unless fallback logged |
 | corpus | `corpus/layer-s/MANIFEST.md` carries per-contract decidability + discharge verdicts |
 
 Inner loop while editing compiler code: `quasi check` → `quasi test` →
@@ -94,5 +110,46 @@ rationale lint); strengthening is always safe to apply directly.
 - **Docs are data.** Guide cards (`guides/NN-<topic>.md`) are one screen,
   served by `quasi guide <topic>`; every diagnostic code is documented in its
   guide card, and codes are assigned once and never reused.
+- **Doc sync travels with the change.** A spec/syntax/contract change is not
+  done until every derived surface is synced in the same PR: the deep-dive
+  notes (`docs/03`–`docs/04` for spec and grammar), the topic's guide card
+  (registered in the `SKILL.md` §9 registry with a `> Deep dive:` line), any
+  affected examples, and the decision record (§3) when a stance moved.
+  `scripts/check-docs-as-data.sh` and `scripts/check-links.sh` fail on drift,
+  so a synced PR passes all gates.
 - **License.** Project code is GPL-3.0-or-later; code *written in* Quasi is
   unrestricted (example code is license-neutral).
+
+## 5. Starting a new package
+
+`scripts/new-package.sh <name>` scaffolds the canonical phase-0 package
+skeleton (guides/05-packages.md, docs/10-pseudocode.md §15,
+docs/20-test-and-lifecycle.md §1b). Idempotent by construction: content is
+deterministic and existing files are kept, so re-running fills in only what
+is missing and a second run produces no diff.
+
+```
+<name>/
+├── package.quasi        # manifest: name, version, toolchain pin, license,
+│                        # [deps], [project], [template]
+└── src/
+    ├── main.quasi       # binary entry stub (wiring only)
+    ├── lib.quasi        # public-surface stub (`use <name>` exposes it)
+    ├── contracts.quasi  # tier-3 requires/ensures sample + `test "it runs"`
+    └── core/mod.quasi   # module-surface stub (types + pure core)
+```
+
+Options (full list: `scripts/new-package.sh --help`):
+
+| Flag | Meaning | Default |
+|---|---|---|
+| `-k, --kind` | `lib` · `bin` · `workspace` | `lib` |
+| `-d, --dialect` | `quick` · `contracted` · `proved` | `contracted` |
+| `-V, --version` | package version | `0.1.0` |
+| `-P, --pin` | toolchain pin (`quasi = "…"`) | `1.2` |
+| `-L, --license` | SPDX license id | `GPL-3.0-or-later` |
+| `-C, --root` | parent directory for the new package | `.` |
+| `-f, --force` | overwrite scaffold-owned stubs | keep them |
+| `-n, --dry-run` | report what would be written, touch nothing | — |
+
+After scaffolding, run the §2 gates before the first push.
