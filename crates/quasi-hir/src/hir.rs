@@ -1,7 +1,8 @@
 //! HIR node vocabulary: name-resolved items carrying effects and ownership
 //! facts.
 //!
-//! Lowered from [`quasi_parse::Program`] (docs/06-compiler-architecture.md
+//! Lowered from [`super::pipeline::ParsedProgram`] — the stage-0 standalone
+//! mirror of `quasi_parse::Program` (docs/06-compiler-architecture.md
 //! §1 pipeline).
 
 /// A resolved service capability (docs/03-language-design.md §3):

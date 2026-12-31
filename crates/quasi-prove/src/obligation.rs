@@ -3,7 +3,7 @@
 //! Generation + identity per docs/06-compiler-architecture.md §3 and
 //! docs/04-verification-system.md §3b.
 
-use quasi_mir::MirFunction;
+use super::pipeline::MirFunctionInput;
 
 /// Canonical obligation kinds (docs/04 §3b step 2, docs/06 §3).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -57,14 +57,16 @@ pub fn structural_hash(statement: &str, deps: &[String]) -> String {
     format!("{statement}|{}", deps.join(","))
 }
 
-/// Generate the canonical obligation set for one MIR function.
+/// Generate the canonical obligation set for one MIR function
+/// ([`MirFunctionInput`], the stage-0 standalone mirror of
+/// `quasi_mir::MirFunction`).
 ///
 /// Stage-0: emits the six canonical per-function kinds — pre/postconditions
 /// and the four operator obligations (docs/04 §3b step 2). The remaining
 /// families (InvariantPreservation, LawSatisfaction,
 /// NoBlockingWhileHoldingLock, SchedulerTermination) enter the same pipeline
 /// step when the function's effects/derives call for them (docs/06 §3).
-pub fn obligations_for(func: &MirFunction) -> Vec<Obligation> {
+pub fn obligations_for(func: &MirFunctionInput) -> Vec<Obligation> {
     let kinds = [
         ObligationKind::Precondition,
         ObligationKind::Postcondition,
@@ -91,13 +93,12 @@ pub fn obligations_for(func: &MirFunction) -> Vec<Obligation> {
 
 #[cfg(test)]
 mod tests {
+    use crate::pipeline::MirFunctionInput;
     use super::*;
-    use quasi_mir::{MirFunction, Type};
 
-    fn sample() -> MirFunction {
-        MirFunction {
+    fn sample() -> MirFunctionInput {
+        MirFunctionInput {
             name: "page_count".to_string(),
-            ret: Type::Primitive(quasi_mir::Primitive::U64),
             needs: Vec::new(),
             fails: Vec::new(),
         }

@@ -8,7 +8,7 @@
 //! silent default.
 
 use super::obligation::Obligation;
-use quasi_store::Verdict;
+use super::pipeline::{Verdict, VerdictKind};
 
 /// Discharge verdict for one obligation.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -36,22 +36,21 @@ pub fn auto_discharge(_obligation: &Obligation) -> Discharge {
 /// fact keyed by its input hash; the obligation id *is* the content address).
 pub fn record(obligation: &Obligation, discharge: Discharge) -> Verdict {
     let kind = match discharge {
-        Discharge::AutoDischarged => quasi_store::VerdictKind::ObligationDischarge,
-        Discharge::OpenGoal => quasi_store::VerdictKind::ProofGoal,
-        Discharge::FallbackSolverOnly => quasi_store::VerdictKind::ObligationDischarge,
+        Discharge::AutoDischarged => VerdictKind::ObligationDischarge,
+        Discharge::OpenGoal => VerdictKind::ProofGoal,
+        Discharge::FallbackSolverOnly => VerdictKind::ObligationDischarge,
     };
     Verdict::new(kind, &obligation.id)
 }
 
 #[cfg(test)]
 mod tests {
+    use crate::pipeline::{MirFunctionInput, VerdictKind};
     use super::*;
-    use quasi_mir::{MirFunction, Type};
 
     fn obligation() -> Obligation {
-        let func = MirFunction {
+        let func = MirFunctionInput {
             name: "page_count".to_string(),
-            ret: Type::Primitive(quasi_mir::Primitive::U64),
             needs: Vec::new(),
             fails: Vec::new(),
         };
@@ -83,9 +82,9 @@ mod tests {
         // docs/06 §2: every proof verdict is a fact keyed by its input hash.
         let obligation = obligation();
         let verdict = record(&obligation, Discharge::AutoDischarged);
-        assert_eq!(verdict.kind, quasi_store::VerdictKind::ObligationDischarge);
+        assert_eq!(verdict.kind, VerdictKind::ObligationDischarge);
         assert_eq!(verdict.input_hash, obligation.id);
         let open = record(&obligation, Discharge::OpenGoal);
-        assert_eq!(open.kind, quasi_store::VerdictKind::ProofGoal);
+        assert_eq!(open.kind, VerdictKind::ProofGoal);
     }
 }

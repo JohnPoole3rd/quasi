@@ -6,4 +6,6 @@ edition.workspace = true
 license.workspace = true
 
 [dependencies]
-quasi-parse = { path = "../quasi-parse" }
+# Standalone-crate fallback (run plan, 05:11Z addendum): no internal path
+# deps. Pipeline wiring (source → parse → HIR) lives in the doc comments in
+# src/lib.rs; a future real implementation would import quasi-parse here.

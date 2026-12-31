@@ -1,11 +1,13 @@
 //! Name resolution: the HIR lowering boundary.
 //!
-//! `lower` turns a parsed [`quasi_parse::ast::Program`] into name-resolved
-//! HIR; `resolve` reports what could not be resolved. Diagnostics name the
+//! `lower` turns a parsed program ([`super::pipeline::ParsedProgram`], the
+//! stage-0 mirror of `quasi_parse::ast::Program`) into name-resolved HIR;
+//! `resolve` reports what could not be resolved. Diagnostics name the
 //! fix (docs/04-verification-system.md cross-cutting 4), because the reader
 //! is usually an agent in a loop.
 
 use super::hir::HirProgram;
+use super::pipeline::ParsedProgram;
 
 /// A resolution diagnostic that names the fix.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -22,7 +24,7 @@ pub struct Diagnostic {
 /// with the stage-0 compiler; the Stage-2 equivalence criterion is that both
 /// compilers emit the *same* MIR (incl. ownership facts and obligation
 /// inputs) for the reference apps (docs/15 §4 porting order).
-pub fn lower(_program: &quasi_parse::Program) -> HirProgram {
+pub fn lower(_program: &ParsedProgram) -> HirProgram {
     HirProgram::default()
 }
 
@@ -41,7 +43,7 @@ mod tests {
 
     #[test]
     fn lower_produces_a_hir_program() {
-        let program = quasi_parse::Program::default();
+        let program = ParsedProgram::default();
         let hir = lower(&program);
         assert!(hir.items.is_empty());
     }

@@ -6,7 +6,7 @@
 //! Benchmark apps ship in-repo so speed claims are reproducible by anyone —
 //! including agents.
 
-use quasi_mir::MirProgram;
+use super::pipeline::MirInput;
 
 /// Backend kinds per the pipeline (docs/06 §1).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -44,7 +44,7 @@ pub fn backend_name(kind: BackendKind) -> &'static str {
 /// with the stage-0 compiler (LLVM via `inkwell`, docs/15 §1). The backend
 /// must prove meaning preservation (refinement theorem) before proofs can be
 /// claimed to reach the executable (docs/06 §1).
-pub fn codegen(_program: &MirProgram, backend: BackendKind) -> CodeArtifact {
+pub fn codegen(_program: &MirInput, backend: BackendKind) -> CodeArtifact {
     CodeArtifact {
         backend,
         module: format!("quasi-{}", backend_name(backend)),
@@ -67,7 +67,7 @@ mod tests {
 
     #[test]
     fn stage0_codegen_returns_an_artifact_per_backend() {
-        let program = MirProgram::default();
+        let program = MirInput::default();
         for backend in [BackendKind::Native, BackendKind::Wasm, BackendKind::Gpu] {
             let artifact = codegen(&program, backend);
             assert_eq!(artifact.backend, backend);

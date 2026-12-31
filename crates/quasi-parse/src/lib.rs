@@ -12,6 +12,10 @@
 //! Dialects are a parse-level concern: `quick`, `contracted`, `proved`
 //! (docs/03 §9) — dialects call each other freely; upgrade is per function.
 //!
+//! Pipeline wiring (stage-0 standalone fallback): quasi-parse is the first
+//! stage — nothing upstream. A future real implementation would be imported
+//! by quasi-hir (AST → HIR lowering).
+//!
 //! Stage-0 scaffold — see docs/15-rust-bootstrap.md. Replace with the real
 //! implementation; the vocabulary below is the alignment contract.
 

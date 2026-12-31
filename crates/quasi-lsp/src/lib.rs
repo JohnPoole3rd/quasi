@@ -10,12 +10,18 @@
 //! (docs/04-verification-system.md cross-cutting; docs/06 §3 open-goal
 //! printing).
 //!
+//! Pipeline wiring (stage-0 standalone fallback): upstream is quasi-mir —
+//! diagnostics, open goals, and contract deltas are derived from MIR facts.
+//! A future real implementation would import `quasi-mir` in Cargo.toml.
+//!
 //! Stage-0 scaffold — see docs/15-rust-bootstrap.md. Replace with the real
 //! implementation; the vocabulary below is the alignment contract.
 
+mod pipeline;
 mod protocol;
 mod server;
 
+pub use pipeline::{CheckReport, Checker, MirInput};
 pub use protocol::{PROTOCOL_VERSION, Envelope, envelope};
 pub use server::{Editor, Feature, Server};
 

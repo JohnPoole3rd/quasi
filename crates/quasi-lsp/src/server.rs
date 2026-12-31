@@ -6,7 +6,7 @@
 //! checkers) and surfaces the verification ladder to the editor
 //! (docs/04-verification-system.md cross-cutting).
 
-use quasi_mir::{CheckReport, MirProgram, check};
+use super::pipeline::{CheckReport, MirInput, check};
 
 /// Editor matrix from day one (docs/06-compiler-architecture.md §6).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -58,7 +58,7 @@ impl Server {
     /// Serve check results from the MIR checkers
     /// (docs/15-rust-bootstrap.md §4: `check` → quasi-mir
     /// type/effect/ownership checkers).
-    pub fn check_report(&self, program: &MirProgram) -> Vec<CheckReport> {
+    pub fn check_report(&self, program: &MirInput) -> Vec<CheckReport> {
         check(program)
     }
 }
@@ -88,7 +88,7 @@ mod tests {
     fn server_serves_mir_check_results() {
         // docs/15 §4: check → quasi-mir type/effect/ownership checkers.
         let server = Server::new(Editor::Neovim);
-        let program = MirProgram::default();
+        let program = MirInput::default();
         let reports = server.check_report(&program);
         assert_eq!(reports.len(), 3);
     }

@@ -19,13 +19,20 @@
 //! track; a missed reproof gate triggers the logged D7 fallback, not
 //! silence.
 //!
+//! Pipeline wiring (stage-0 standalone fallback): upstream is quasi-mir
+//! (obligations are generated over MIR's formal semantics); verdicts are
+//! recorded via quasi-store. A future real implementation would import
+//! `quasi-mir` and `quasi-store` in Cargo.toml.
+//!
 //! Stage-0 scaffold — see docs/15-rust-bootstrap.md. Replace with the real
 //! implementation; the vocabulary below is the alignment contract.
 
 mod discharge;
 mod obligation;
+mod pipeline;
 mod proof_object;
 
+pub use pipeline::{MirFunctionInput, Verdict, VerdictKind};
 pub use discharge::{Discharge, auto_discharge, record};
 pub use obligation::{Obligation, ObligationKind, obligations_for, structural_hash};
 pub use proof_object::{ProofNode, ProofObject, RecheckVerdict, SolverConfig, recheck};

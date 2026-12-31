@@ -1,6 +1,7 @@
 //! MIR node vocabulary: the formal-semantics layer.
 //!
-//! Lowered from [`quasi_hir::HirProgram`] (docs/06-compiler-architecture.md
+//! Lowered from [`super::pipeline::HirInput`] — the stage-0 standalone mirror
+//! of `quasi_hir::HirProgram` (docs/06-compiler-architecture.md
 //! §1). The node set is normative — the trust hinge over which contracts
 //! become proof obligations (docs/06 §1, docs/15-rust-bootstrap.md §6 ledger).
 
@@ -101,7 +102,7 @@ pub struct MirProgram {
 /// Stage-0 stub: returns an empty [`MirProgram`]. The real lowering lands
 /// with the stage-0 compiler; the Stage-2 equivalence criterion is golden MIR
 /// equivalence vs `qtc0` (docs/15 §3).
-pub fn lower(_program: &quasi_hir::HirProgram) -> MirProgram {
+pub fn lower(_program: &crate::pipeline::HirInput) -> MirProgram {
     MirProgram::default()
 }
 
@@ -175,7 +176,7 @@ mod tests {
 
     #[test]
     fn lower_produces_a_mir_program() {
-        let hir = quasi_hir::HirProgram::default();
+        let hir = crate::pipeline::HirInput::default();
         let mir = lower(&hir);
         assert!(mir.functions.is_empty());
     }

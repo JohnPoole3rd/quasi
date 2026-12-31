@@ -13,12 +13,20 @@
 //! The `quasi check` verb maps to MIR's three checkers — type, effect,
 //! ownership (docs/15-rust-bootstrap.md §4 CLI verb mapping).
 //!
+//! Pipeline wiring (stage-0 standalone fallback): upstream is quasi-hir
+//! (effects + ownership facts lowered to MIR); downstream are quasi-prove
+//! (obligations over MIR semantics), quasi-codegen (MIR → artifacts), and
+//! quasi-lsp (MIR facts → editor surface). A future real implementation
+//! would import `quasi-hir` in Cargo.toml.
+//!
 //! Stage-0 scaffold — see docs/15-rust-bootstrap.md. Replace with the real
 //! implementation; the vocabulary below is the alignment contract.
 
 mod check;
 mod mir;
+mod pipeline;
 
+pub use pipeline::HirInput;
 pub use check::{CheckReport, Checker, Verdict, check};
 pub use mir::{MirFunction, MirProgram, Primitive, Refinement, Type, lower};
 

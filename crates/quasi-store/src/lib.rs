@@ -17,6 +17,11 @@
 //! types — docs/15-rust-bootstrap.md §6 guardrail), so self-hosting is never
 //! blocked by the host.
 //!
+//! Pipeline wiring (stage-0 standalone fallback): quasi-store is
+//! language-neutral and standalone — every stage (parse/hir/mir, prove,
+//! codegen, lsp) writes and reads verdict facts through it. A future real
+//! implementation needs no internal crate deps.
+//!
 //! Stage-0 scaffold — see docs/15-rust-bootstrap.md. Replace with the real
 //! implementation; the vocabulary below is the alignment contract.
 

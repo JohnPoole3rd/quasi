@@ -14,12 +14,18 @@
 //! proofs can be claimed to reach the executable (docs/06 §1 trust chain:
 //! MIR → machine code is trusted-tested until a refinement proof exists).
 //!
+//! Pipeline wiring (stage-0 standalone fallback): upstream is quasi-mir —
+//! codegen consumes MIR programs (and `@derive` expansions over them). A
+//! future real implementation would import `quasi-mir` in Cargo.toml.
+//!
 //! Stage-0 scaffold — see docs/15-rust-bootstrap.md. Replace with the real
 //! implementation; the vocabulary below is the alignment contract.
 
 mod backend;
 mod derive;
+mod pipeline;
 
+pub use pipeline::MirInput;
 pub use backend::{BackendKind, CodeArtifact, backend_name, codegen};
 pub use derive::{Derive, Expansion, FfiDirection, derive_expansion};
 
