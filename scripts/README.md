@@ -3,8 +3,8 @@
 Suite conventions: every gate is offline, deterministic, and dependency-free
 beyond coreutils/awk (node only where noted). Gates exit `0` on pass
 (warnings allowed), `1` on errors, `2` on usage errors unless a section says
-otherwise. The three doc gates (`check-format`, `check-links`,
-`check-docs-as-data`) share one flag contract:
+otherwise. The four doc gates (`check-format`, `check-links`,
+`check-corpus`, `check-docs-as-data`) share one flag contract:
 
 | flag | meaning | default report (git-ignored via `/target`) |
 | ---- | ------- | ------------------------------------------ |
@@ -64,12 +64,15 @@ headers (first non-empty line a `//` comment carrying the NNN, at least one
 `requires`/`ensures` clause), MANIFEST.md consistency (every file referenced,
 every reference resolving, spelled-out slugs matching the filename exactly,
 decidability + discharge verdict keywords on referencing lines — the last
-two warning-level), and the ≥ 30-contract size floor (warning). Console
-output only; exit 0/1/2 as per suite convention.
+two warning-level), and the ≥ 30-contract size floor (warning). Shares the
+suite flag contract (`--report`, `--log`, `-q`); default report
+`target/quasi/corpus-check/report.txt` (git-ignored via `/target`).
+Exit 0/1/2 as per suite convention.
 
 ```sh
 sh scripts/check-corpus.sh                    # default: corpus/layer-s
 sh scripts/check-corpus.sh path/to/corpus     # explicit dir (abs or cwd-relative)
+sh scripts/check-corpus.sh -q --log scripts/out/corpus-check.log
 sh scripts/check-corpus.sh --help
 ```
 

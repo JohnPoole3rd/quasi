@@ -50,6 +50,13 @@ is_uint() {
   esac
 }
 
+# The run date is embedded in every recorded artifact — pin it to a
+# YYYY-MM-DD shape so a bad HARNESS_DATE cannot corrupt the records.
+case "$RUN_DATE" in
+  [0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]) ;;
+  *) die "HARNESS_DATE must be shaped YYYY-MM-DD (got: $RUN_DATE)" ;;
+esac
+
 # --- inputs ---------------------------------------------------------------
 [ -f "$TASKS" ] || die "missing tasks file: $TASKS"
 [ -f "$BASELINE" ] || die "missing baseline file: $BASELINE"

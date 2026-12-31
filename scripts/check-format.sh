@@ -343,9 +343,10 @@ else
   emit ok "rules source: built-in quasi defaults (no .editorconfig yet)"
 fi
 
-# Text files to check: prune build output, git internals, and the generated
-# fixture tree (fixtures/generate.sh owns that formatting).
-find . \( -path ./target -o -path ./.git \
+# Text files to check: prune build output (any depth — cargo workspaces and
+# spikes each own a target/), git internals, and the generated fixture tree
+# (fixtures/generate.sh owns that formatting).
+find . \( -name target -o -name .git \
     -o -path ./fixtures/monorepo -o -path './fixtures/monorepo-*' \) \
   -prune -o -type f -print | LC_ALL=C sort > "$LIST"
 
@@ -377,7 +378,7 @@ while IFS= read -r f; do
 done < "$LIST"
 
 emit ok "checked $files_checked file(s); $files_skipped skipped as binary"
-emit ok "discovery prunes target/, .git/, and the generated fixtures/monorepo tree"
+emit ok "discovery prunes target/ trees at any depth, .git/, and the generated fixtures/monorepo tree"
 
 # ------------------------------------------------------- report violations
 
