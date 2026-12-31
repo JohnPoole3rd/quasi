@@ -42,7 +42,7 @@
 
 set -u
 
-ROOT=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
+ROOT=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd) || exit 2
 
 REPORT="$ROOT/target/quasi/link-check/report.txt"
 LOG=""
@@ -63,12 +63,20 @@ while [ $# -gt 0 ]; do
     -q|--quiet) QUIET=1; shift ;;
     -h|--help)
       cat <<USAGE
-Usage: scripts/check-links.sh [--report PATH] [--log PATH] [-q]
+usage: scripts/check-links.sh [options]
 
 Markdown cross-link gate over docs/, guides/, and repo-root *.md files:
 inline/reference/image links must resolve, #anchors must match headings.
-Exit 0 = pass, 1 = broken links found, 2 = usage error.
-Default report: target/quasi/link-check/report.txt (git-ignored).
+
+Options:
+  --report PATH   machine-readable report (default:
+                  target/quasi/link-check/report.txt, git-ignored via /target)
+  --log PATH      append a one-line run record to PATH
+  -q, --quiet     stdout shows warnings/failures/summary only
+  -h, --help      show this help
+
+Exit codes: 0 = pass (warnings allowed), 1 = broken links found,
+2 = usage error.
 USAGE
       exit 0 ;;
     *) echo "unknown option: $1 (try --help)" >&2; exit 2 ;;
@@ -81,9 +89,10 @@ REPORT_TMP=$(mktemp)
 trap 'rm -f "$REPORT_TMP"' EXIT
 
 emit() { # emit LEVEL message — recorded in the report; quiet hides ok-lines on stdout
-  printf '%s %s\n' "[$1]" "$2" >> "$REPORT_TMP"
+  if [ -n "$1" ]; then line="[$1] $2"; else line="$2"; fi
+  printf '%s\n' "$line" >> "$REPORT_TMP"
   if [ "$QUIET" -eq 0 ] || [ "$1" != "ok" ]; then
-    printf '%s %s\n' "[$1]" "$2"
+    printf '%s\n' "$line"
   fi
   return 0
 }

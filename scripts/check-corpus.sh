@@ -22,22 +22,62 @@
 #   6. Size gate: < 30 contracts is a warning (roadmap floor; a miss
 #      is logged, not absorbed — docs/46 §4).
 #
-# Usage: scripts/check-corpus.sh [corpus-dir]   (default: corpus/layer-s)
-# Exit: 0 when no errors (warnings allowed), 1 on any error.
+# Usage: scripts/check-corpus.sh [corpus-dir]   (default: corpus/layer-s
+# relative to the repo root; an explicit dir may be absolute or cwd-relative)
+# Options: -h, --help
+# Exit: 0 when no errors (warnings allowed), 1 on any error, 2 usage error.
 set -u
 
-dir=${1:-corpus/layer-s}
+ROOT=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd) || exit 2
+
+dir=""
+while [ $# -gt 0 ]; do
+    case "$1" in
+        -h|--help)
+            cat <<'USAGE'
+usage: scripts/check-corpus.sh [corpus-dir]
+
+Layer-S benchmark corpus gate: file naming (NNN-<slug>.quasi), unique
+numbering, contract headers (// comment + requires/ensures), MANIFEST.md
+consistency, and the >= 30-contract size floor (warning only).
+
+Options:
+  corpus-dir   directory to check (default: corpus/layer-s relative to the
+               repo root; may be absolute or relative to the cwd)
+  -h, --help   show this help
+
+Exit codes: 0 = pass (warnings allowed), 1 = errors found, 2 = usage error.
+USAGE
+            exit 0 ;;
+        --)
+            shift ;;
+        -*)
+            echo "check-corpus.sh: unknown option: $1 (try --help)" >&2
+            exit 2 ;;
+        *)
+            if [ -n "$dir" ]; then
+                echo "check-corpus.sh: unexpected extra argument: $1 (try --help)" >&2
+                exit 2
+            fi
+            dir=$1
+            shift ;;
+    esac
+done
+if [ -z "$dir" ]; then
+    dir="$ROOT/corpus/layer-s"
+fi
+
 manifest="$dir/MANIFEST.md"
 errors=0
 warnings=0
 
 err() {
-    echo "check-corpus.sh: error: $*"
+    echo "[FAIL] $*"
     errors=$((errors + 1))
 }
 
 warn() {
-    echo "check-corpus.sh: warning: $*"
+    echo "[warn] $*"
     warnings=$((warnings + 1))
 }
 
@@ -55,6 +95,7 @@ fi
 # --- 2-4. per-file naming, numbering, contract headers ---------------------
 
 tmp_files=$(mktemp) || exit 1
+tmp_refs=$(mktemp) || exit 1
 trap 'rm -f "$tmp_files" "$tmp_refs"' EXIT
 
 found=0
@@ -113,11 +154,13 @@ if [ -s "$tmp_files" ]; then
     if [ -n "$gaps" ]; then
         warn "numbering gap in corpus ($gaps) — reserved numbers are fine, silence is not"
     fi
+    firstnum=$(cut -d' ' -f1 "$tmp_files" | sort -u | head -n 1)
+    if [ -n "$firstnum" ] && [ "$firstnum" != "001" ]; then
+        warn "corpus numbering starts at $firstnum, not 001 — leading numbers unaccounted"
+    fi
 fi
 
 # --- 5. MANIFEST consistency ------------------------------------------------
-
-tmp_refs=$(mktemp) || exit 1
 
 # Reference shapes recognised in MANIFEST.md (slug may be empty when the
 # manifest carries number-only table rows):
@@ -125,14 +168,15 @@ tmp_refs=$(mktemp) || exit 1
 #      slug); the token may sit anywhere on a line — after ordinary
 #      punctuation, inside **bold**, or as a whole table cell
 #   b) table row:    | 001 | page-count-covers | ... |  or  | 001 | page | ... |
-#      or number-only: | 001 | ... |
+#      or number-only: | 001 | ... |  (a slug cell that re-spells the number,
+#      | 001 | 001-page-count-covers |, normalizes to the same slug)
 {
     grep -oE '(^|[^[:alnum:]])[0-9]{3}-[a-z0-9]+(-[a-z0-9]+)*' "$manifest" |
         sed 's/^[^0-9]//' |
         sed 's/-/ /'
     grep -E '^\|[[:space:]]*[0-9]{3}([[:space:]]|\|)' "$manifest" |
         sed -E '
-            s/^\|[[:space:]]*([0-9]{3})[[:space:]]*\|[[:space:]]*([a-z0-9]+(-[a-z0-9]+)*)[[:space:]]*\|.*/\1 \2/
+            s/^\|[[:space:]]*([0-9]{3})[[:space:]]*\|[[:space:]]*([0-9]{3}-)?([a-z0-9]+(-[a-z0-9]+)*)[[:space:]]*\|.*/\1 \3/
             t
             s/^\|[[:space:]]*([0-9]{3})[[:space:]]*\|.*/\1 /
         '
@@ -187,9 +231,11 @@ fi
 
 # --- summary -------------------------------------------------------------------
 
+if [ "$found" -gt 0 ] && [ "$errors" -eq 0 ]; then
+    echo "[ok] $dir: $found contract(s), naming/numbering/MANIFEST consistent"
+fi
+echo "summary: $errors error(s), $warnings warning(s)"
 if [ "$errors" -gt 0 ]; then
-    echo "check-corpus.sh: FAIL — $errors error(s), $warnings warning(s)"
     exit 1
 fi
-echo "check-corpus.sh: OK — $found contract(s), $warnings warning(s)"
 exit 0
