@@ -1,4 +1,4 @@
-// F0 — QF integer arithmetic: ceil-division pagination (docs/03 §1 example).
+// 001 — F0 — QF integer arithmetic: ceil-division pagination (docs/03 §1 example).
 // Obligation: no overflow, and every row fits on the computed pages.
 fn page_count(rows: int) -> int { (rows + 24) / 25 }
 contract page_count

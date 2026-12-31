@@ -93,7 +93,8 @@ Manual-track expectations (not failures):
 ## Adding a contract
 
 1. Name it `NNN-<slug>.quasi` (next free number), one obligation per file,
-   with a first-line comment naming its fragment (F0–F6) and shape.
+   with a first-line comment `// NNN — F<fragment> — <shape>` that carries
+   the file number, its fragment (F0–F6), and the shape of the obligation.
 2. Write the contract in the frozen Layer S grammar (docs/04 §3a-i):
    `requires`/`ensures` blocks, `forall`/`exists` binders with optional `|`
    guard and `.` body separator, ranges `..`/`..=`, library predicates

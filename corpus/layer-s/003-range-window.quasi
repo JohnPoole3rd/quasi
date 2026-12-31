@@ -1,4 +1,4 @@
-// F0 — ranges: bounded membership spelled `x in lo..=hi`.
+// 003 — F0 — ranges: bounded membership spelled `x in lo..=hi`.
 fn in_window(x: int, lo: int, hi: int) -> bool { x in lo..=hi }
 contract in_window
 requires { lo <= hi && x >= lo }

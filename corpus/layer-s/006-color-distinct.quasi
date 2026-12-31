@@ -1,4 +1,4 @@
-// F1 — equality + datatype constructors: distinct variants stay distinct.
+// 006 — F1 — equality + datatype constructors: distinct variants stay distinct.
 enum Color: Red | Green | Blue
 fn color_class(c: Color) -> bool { c == .Red || c == .Green }
 contract color_class

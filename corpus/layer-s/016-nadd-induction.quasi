@@ -1,4 +1,4 @@
-// F5 — induction-shaped contract: the law must hold at every depth.
+// 016 — F5 — induction-shaped contract: the law must hold at every depth.
 // Closes via the auto-generated structural induction principle
 // (checker-internal, docs/04 §3a-ii); the solver-alone path is the
 // manual track (docs/04 §3a-iv F5).

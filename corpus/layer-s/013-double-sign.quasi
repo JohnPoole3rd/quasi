@@ -1,4 +1,4 @@
-// F4 — unbounded forall over Int, linear body: doubling preserves sign.
+// 013 — F4 — unbounded forall over Int, linear body: doubling preserves sign.
 fn double(x: int) -> int { x * 2 }
 contract double
 requires { true }

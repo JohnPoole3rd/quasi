@@ -1,4 +1,4 @@
-// F1 — Seq theory: the last index of a non-empty vector is in range.
+// 007 — F1 — Seq theory: the last index of a non-empty vector is in range.
 fn last_idx(xs: Vec<int>) -> int { xs.len() - 1 }
 contract last_idx
 requires { NonEmpty(xs) }

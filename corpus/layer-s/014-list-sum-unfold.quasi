@@ -1,4 +1,4 @@
-// F5 — structural recursion on a datatype: lsum unfolds on Cons.
+// 014 — F5 — structural recursion on a datatype: lsum unfolds on Cons.
 enum List: Nil | Cons(head: int, tail: List)
 fn lsum(xs: List) -> int { match xs { .Nil => 0, .Cons { head, tail } => head + lsum(tail) } }
 decl h: int
