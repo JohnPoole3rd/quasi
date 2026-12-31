@@ -254,6 +254,59 @@ schedule_coverage: SC1 100%  SC2 100%  SC3 50%  SC4 50%
 Rule of thumb: declaration + correctness obligations are Quasi; strategy
 choices are harness.
 
+## 10. Phase-0 repo automation — a worked harness instance
+
+This repo's own phase-0 scheduling is harness-side tooling (§9, ledger L7):
+plain shell/Make/CI, no `schedule` artifacts required — but it maps cleanly
+onto the vocabulary above, so a package that *did* declare these can be
+checked against the same model.
+
+### 10.1 CI triggers and overlap policy
+
+`.github/workflows/ci.yml` fires on `push` + `pull_request` (event-driven
+triggers — the harness-chosen analog of `trigger`/`fires` in §1) and runs
+three jobs: **rust** (`cargo build` + `cargo test --workspace`),
+**harness** (`sh harness/run.sh`), **docs**
+(`sh scripts/check-docs-as-data.sh`). The workflow-level
+`concurrency: { group: workflow-ref, cancel-in-progress: true }` is an
+overlap policy — the harness analog of `on_conflict { skip: this }` (§1.1):
+a newer firing supersedes an in-progress one on the same scope. The docs job
+is the CI cross-check §3 promises: `check-docs-as-data.sh` validates the
+docs-as-data registry (whose item-kind vocabulary already includes
+`schedule`) against docs/06 §6, so the `--schedule-delta`/`--schedule-drift`
+flags stay registered, not aspirational.
+
+### 10.2 Makefile targets — declared entry points, harness-chosen args
+
+The root `Makefile` is the thin wrapper layer: `build` / `check` / `test` /
+`docs` / `fmt-check` / `harness` / `bench` / `fixtures` / `spike`, plus
+`all` = check + test + docs + fmt-check + harness + bench — a declared
+*firing sequence* (the `fires`-targets-a-sequence composition, §1.6).
+Pass-through variables (`BENCH_ARGS`, `HARNESS_ARGS`, `DOCS_ARGS`,
+`FMT_ARGS`, `SPIKE_ARGS`) are exactly the §9 split: the scripts own the
+correctness contract, the caller owns the values. `make spike` degrades
+gracefully when its lane is absent — tolerance for a missing declaration,
+the §1.5 ad-hoc case, handled without failing the wrapper.
+
+### 10.3 Bench/gate scheduling — bounds, repetition, verdicts
+
+`bench/run.sh` is the time-driven measurement family in miniature:
+
+| bench surface | vocab mapping (§ refs) |
+|---|---|
+| `--gate-ms 1000` wall-clock gate on the edit workload | declared delay bound → `sched-delay-bounded` (§2); the `@budget(wall_clock)` seam (§1.6) |
+| `--samples 3`, median over per-sample sums | repetition totality with noise control → `sched-repetition-total` (§2): every repetition runs, the verdict rides the median |
+| `--strict` (exit 1 on miss) vs record-only default | verdict enforcement: `delta_verdict`/`drift_verdict` semantics (§4) — record vs gate |
+| `BENCH_TAG` → `results/<tag>.tsv` + `.md` + `INDEX.md` | store-recorded, content-addressed verdicts (§4): one entry per firing, committed as baseline data |
+| `scaffold` vs `full` mode probe | eval-gated hypothesis (§1.2): verdict is structural until the real `check`/`test` verbs land, then becomes a performance claim |
+
+Generated vs recorded artifacts follow §1.5's discipline: scratch
+(`bench/.tmp/`, `bench/.cache/`, `*.log`, `scripts/out/`,
+`*.docs-check.log`) is gitignored; recorded verdicts (`bench/results/`,
+committed run logs) are kept. Nothing in this section is a Quasi
+declaration — it is the harness side of §9, shown so the declared form has a
+concrete thing to check.
+
 ## See also
 
 → 18-consolidation-ledger.md (SSOT) · → 42-concurrency-task-model.md
@@ -262,4 +315,6 @@ as `Conc.SchedulerTermination`; firings run under structured scopes) · →
 39-edge-constrained.md (serverless + `interval` triggers; shared bounded
 vocabulary) · → 40-multi-tenancy-isolation.md (schedules fire inside a tenant
 scope) · → 03 §6, → 04 §3b, → 10 §3/§9, → 11 §1/§4/§5,
-→ 36-recovery-resilience.md
+→ 36-recovery-resilience.md · repo automation surface (§10):
+`Makefile`, `.github/workflows/ci.yml`, `bench/README.md`,
+`scripts/check-docs-as-data.sh`, `docs/06-compiler-architecture.md` §6
