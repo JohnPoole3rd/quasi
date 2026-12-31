@@ -121,17 +121,18 @@ tmp_refs=$(mktemp) || exit 1
 
 # Reference shapes recognised in MANIFEST.md (slug may be empty when the
 # manifest carries number-only table rows):
-#   a) inline token: 001-page-count-covers (anywhere on a line, possibly
-#      several per line, possibly inside **bold** or a table)
-#   b) table row:    | 001 | page-count-covers | ... |  or  | 001 | ... |
+#   a) inline token: 001-page-count-covers or 001-page (one word is a valid
+#      slug); the token may sit anywhere on a line — after ordinary
+#      punctuation, inside **bold**, or as a whole table cell
+#   b) table row:    | 001 | page-count-covers | ... |  or  | 001 | page | ... |
+#      or number-only: | 001 | ... |
 {
-    sed 's/^/ /' "$manifest" |
-        grep -oE ' [0-9]{3}-[a-z0-9]+(-[a-z0-9]+)*' |
-        sed 's/^ //' |
+    grep -oE '(^|[^[:alnum:]])[0-9]{3}-[a-z0-9]+(-[a-z0-9]+)*' "$manifest" |
+        sed 's/^[^0-9]//' |
         sed 's/-/ /'
     grep -E '^\|[[:space:]]*[0-9]{3}([[:space:]]|\|)' "$manifest" |
         sed -E '
-            s/^\|[[:space:]]*([0-9]{3})[[:space:]]*\|[[:space:]]*([a-z0-9]+(-[a-z0-9]+)+)[[:space:]]*\|.*/\1 \2/
+            s/^\|[[:space:]]*([0-9]{3})[[:space:]]*\|[[:space:]]*([a-z0-9]+(-[a-z0-9]+)*)[[:space:]]*\|.*/\1 \2/
             t
             s/^\|[[:space:]]*([0-9]{3})[[:space:]]*\|.*/\1 /
         '
