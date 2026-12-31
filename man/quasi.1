@@ -99,6 +99,12 @@ Extract and check every fenced example block.
 Draft derivation candidates from contracts.
 .It Cm --policies
 Check declared policies (governance).
+.It Cm --a11y-delta
+What changed: accessibility conformance since baseline.
+.It Cm --i18n-delta
+What changed: internationalization completeness since baseline.
+.It Cm --locale-delta
+What changed: locale coverage since baseline.
 .El
 .Ss test
 Run only tests whose results can't have changed — selective; counterexamples
@@ -110,11 +116,20 @@ shrink and replay deterministically.
 .It Ar filter
 Substring or glob — runs only matching tests. Optional.
 .It Cm --seed Ar N
-Deterministic seed for property runs.
+Deterministic seed for property runs; the range form --seed START:COUNT
+runs a seeded sweep.
+.It Cm --seeds Ar N
+Fresh-seed sweep: run the suite across N independent seeds.
 .It Cm --replay Ar token
 Replay a stored counterexample token (rt-...).
 .It Cm --fuzz Ar budget
 Fuzz budget: N iterations or Ns duration.
+.It Cm --trials Ar N
+Trials per property test (repeat count).
+.It Cm --shrink-probes Ar N
+Shrink-probe budget per failing case.
+.It Cm --timeout Ar dur
+Per-test time budget (Ns duration, e.g. 30s).
 .It Cm --derive
 Draft candidate tests from contracts (covers clauses).
 .It Cm --examples
@@ -169,13 +184,13 @@ Per-verb flags: .Cm quasi <verb> --help .
 .It Cm verify
 .Cm check , Cm test , Cm prove , Cm verify ,
 .Cm axioms , Cm laws , Cm debt , Cm log ,
-.Cm docs , Cm refine
+.Cm docs , Cm refine , Cm sig
 .It Cm ship
 .Cm build , Cm run , Cm bench , Cm profile , Cm lint , Cm rewrite , Cm hot
 .It Cm packages
 .Cm pkg , Cm cache , Cm toolchain , Cm update
 .Pq pkg operations: add , remove , update , lock , fetch , why , info ,
-search , publish , refresh , yank
+search , publish , refresh , yank , deprecate
 .It Cm integration
 .Cm lsp , Cm review
 .El
@@ -187,6 +202,10 @@ Machine-readable verdict (implies .Cm --format=json).
 Output format: tty | compact | json.
 .It Cm --all-errors
 Show the full cascade instead of one-at-a-time.
+.It Cm --frozen
+Hermetic/offline run: no downloads, no catalog writes.
+.It Cm --since Ar when
+Scope verdicts/events to since a time or session token.
 .It Cm --help
 Show usage and flags for this verb. Short form: .Cm -h.
 .It Cm --version
@@ -231,7 +250,7 @@ quasi --json bench --compare main
 .Sh SEE ALSO
 .Ql quasi guide <topic>
 prints one-screen guide cards (language, ownership, effects, bytes, packages,
-concurrency, testing, ui, perf, ffi, style, naming, traps, upgrading, proofs;
-or .Ql std for everyday std signatures).
+concurrency, testing, ui, perf, ffi, style, naming, traps, upgrading, proofs,
+signature-files; or .Ql std for everyday std signatures).
 The canonical verb registry is docs/06-compiler-architecture.md §6; the
 inner-loop contract is docs/05-agent-workflow.md §3.
