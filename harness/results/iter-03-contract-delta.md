@@ -1,7 +1,7 @@
 # Syntax-eval iteration 03 — contract-delta
 
 - Candidate form: requires/ensures contract clauses with a --contract-delta review flag: weakenings and axiom additions are review events (QUASI2100), strengthenings apply directly.
-- Run date: 2026-12-30 (UTC)
+- Run date: 2026-12-31 (UTC)
 - Mode: phase-0 protocol dry-run — metric values are recorded eval inputs (protocol.md §7); the same runner scores real checker telemetry unchanged.
 - Corpus: 8/8 canonical tasks (harness/tasks.tsv) · baseline: harness/baseline.tsv
 

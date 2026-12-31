@@ -1,8 +1,12 @@
-# CI — runs the three phase-0 quality gates on every change (push / PR):
+# CI — runs the phase-0 quality gates on every change (push / PR):
 #   1. rust    — cargo build + cargo test across the workspace
 #   2. harness — syntax-eval harness records every planned iteration
-#   3. docs    — repo doc/corpus gates: docs-as-data (guide cards /
-#                signature files vs source), format, links, Layer-S corpus
+#   3. docs    — repo gates: docs-as-data (guide cards / signature files
+#                vs source), format, links, Layer-S corpus, editor assets
+#
+# Robustness: least-privilege token (contents: read only), per-job
+# timeouts so a hung step cannot burn runner minutes, and concurrency
+# cancellation of superseded runs.
 #
 # Toolchain notes (repo playbook):
 #   - gcc (C linker) is preinstalled on ubuntu-latest runners; Rust test
@@ -29,6 +33,7 @@ jobs:
   rust:
     name: cargo build + test
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
       - name: Cache cargo registry + build artifacts
@@ -51,6 +56,7 @@ jobs:
   harness:
     name: syntax-eval harness
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
       - name: Run harness (exit 0 = every planned iteration recorded)
@@ -59,6 +65,7 @@ jobs:
   docs:
     name: docs + repo gates
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
       - name: Check guide cards / signature files against source
@@ -69,3 +76,5 @@ jobs:
         run: sh scripts/check-links.sh
       - name: Layer-S corpus check (MANIFEST vs fragments)
         run: sh scripts/check-corpus.sh
+      - name: Editor assets check (npm test entry point)
+        run: sh scripts/check-editors.sh

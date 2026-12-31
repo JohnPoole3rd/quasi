@@ -1,7 +1,7 @@
 # Syntax-eval iteration 02 — intend-blocks
 
 - Candidate form: intend { goal / rationale / rejects / anchor } clause in the INTENT zone of pub fn (docs/18 zone template); required at contracted tier and above, lint-warned at quick.
-- Run date: 2026-12-30 (UTC)
+- Run date: 2026-12-31 (UTC)
 - Mode: phase-0 protocol dry-run — metric values are recorded eval inputs (protocol.md §7); the same runner scores real checker telemetry unchanged.
 - Corpus: 8/8 canonical tasks (harness/tasks.tsv) · baseline: harness/baseline.tsv
 

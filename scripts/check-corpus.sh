@@ -22,17 +22,41 @@
 #   6. Size gate: < 30 contracts is a warning (roadmap floor; a miss
 #      is logged, not absorbed — docs/46 §4).
 #
-# Usage: scripts/check-corpus.sh [corpus-dir]   (default: corpus/layer-s
-# relative to the repo root; an explicit dir may be absolute or cwd-relative)
-# Options: -h, --help
+# Usage: scripts/check-corpus.sh [corpus-dir] [options]
+#   corpus-dir    directory to check (default: corpus/layer-s relative to
+#                 the repo root; may be absolute or cwd-relative)
+# Options:
+#   --report PATH  machine-readable report (default:
+#                  target/quasi/corpus-check/report.txt, git-ignored via /target)
+#   --log PATH     append a one-line UTC-timestamped run record to PATH
+#   -q, --quiet    stdout shows warnings/failures/summary only
+#   -h, --help     show usage
 # Exit: 0 when no errors (warnings allowed), 1 on any error, 2 usage error.
 set -u
 
 ROOT=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd) || exit 2
 
 dir=""
+REPORT="$ROOT/target/quasi/corpus-check/report.txt"
+LOG=""
+QUIET=0
+
 while [ $# -gt 0 ]; do
     case "$1" in
+        --report)
+            if [ $# -lt 2 ] || [ -z "$2" ]; then
+                echo "check-corpus.sh: --report needs a path (try --help)" >&2
+                exit 2
+            fi
+            REPORT=$2; shift 2 ;;
+        --log)
+            if [ $# -lt 2 ] || [ -z "$2" ]; then
+                echo "check-corpus.sh: --log needs a path (try --help)" >&2
+                exit 2
+            fi
+            LOG=$2; shift 2 ;;
+        -q|--quiet)
+            QUIET=1; shift ;;
         -h|--help)
             cat <<'USAGE'
 usage: scripts/check-corpus.sh [corpus-dir]
@@ -44,6 +68,11 @@ consistency, and the >= 30-contract size floor (warning only).
 Options:
   corpus-dir   directory to check (default: corpus/layer-s relative to the
                repo root; may be absolute or relative to the cwd)
+  --report PATH
+               machine-readable report (default:
+               target/quasi/corpus-check/report.txt, git-ignored via /target)
+  --log PATH   append a one-line UTC-timestamped run record to PATH
+  -q, --quiet  stdout shows warnings/failures/summary only
   -h, --help   show this help
 
 Exit codes: 0 = pass (warnings allowed), 1 = errors found, 2 = usage error.
@@ -72,23 +101,50 @@ errors=0
 warnings=0
 
 err() {
-    echo "[FAIL] $*"
     errors=$((errors + 1))
+    emit FAIL "$*"
 }
 
 warn() {
-    echo "[warn] $*"
     warnings=$((warnings + 1))
+    emit warn "$*"
+}
+
+emit() { # emit LEVEL message — recorded in the report; quiet hides ok-lines
+    if [ -n "$1" ]; then line="[$1] $2"; else line="$2"; fi
+    printf '%s\n' "$line" >> "$REPORT_TMP"
+    if [ "$QUIET" -eq 0 ] || [ "$1" != "ok" ]; then
+        printf '%s\n' "$line"
+    fi
+    return 0
+}
+
+ok() { emit ok "$1"; }
+
+REPORT_TMP=$(mktemp) || exit 2
+trap 'rm -f "$REPORT_TMP"' EXIT
+
+write_outputs() { # finish: machine-readable report + one-line log record
+    mkdir -p "$(dirname "$REPORT")"
+    cp "$REPORT_TMP" "$REPORT"
+    if [ -n "$LOG" ]; then
+        mkdir -p "$(dirname "$LOG")"
+        if [ "$errors" -eq 0 ]; then verdict=PASS; else verdict=FAIL; fi
+        printf '%s corpus-check %s errors=%d warnings=%d\n' \
+            "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "$verdict" "$errors" "$warnings" >> "$LOG"
+    fi
 }
 
 # --- 1. layout ------------------------------------------------------------
 
 if [ ! -d "$dir" ]; then
     err "corpus directory '$dir' not found (expected corpus/layer-s/ per docs/08)"
+    write_outputs
     exit 1
 fi
 if [ ! -f "$manifest" ]; then
     err "MANIFEST.md not found in '$dir' (per-contract decidability + discharge verdicts required)"
+    write_outputs
     exit 1
 fi
 
@@ -96,7 +152,7 @@ fi
 
 tmp_files=$(mktemp) || exit 1
 tmp_refs=$(mktemp) || exit 1
-trap 'rm -f "$tmp_files" "$tmp_refs"' EXIT
+trap 'rm -f "$tmp_files" "$tmp_refs" "$REPORT_TMP"' EXIT
 
 found=0
 for f in "$dir"/*.quasi; do
@@ -219,7 +275,9 @@ else
         grep -vE '^[0-9]+:[[:space:]]*\|?[[:space:]]*:?-+' || true)
     if [ -n "$thin" ]; then
         warn "some MANIFEST.md contract lines lack a decidability/discharge verdict keyword (decid*, discharge*):"
-        printf '%s\n' "$thin" | sed 's/^/    /'
+        printf '%s\n' "$thin" | while IFS= read -r tl; do
+            emit "" "    $tl"
+        done
     fi
 fi
 
@@ -232,9 +290,10 @@ fi
 # --- summary -------------------------------------------------------------------
 
 if [ "$found" -gt 0 ] && [ "$errors" -eq 0 ]; then
-    echo "[ok] $dir: $found contract(s), naming/numbering/MANIFEST consistent"
+    ok "$dir: $found contract(s), naming/numbering/MANIFEST consistent"
 fi
-echo "summary: $errors error(s), $warnings warning(s)"
+emit "" "summary: $errors error(s), $warnings warning(s)"
+write_outputs
 if [ "$errors" -gt 0 ]; then
     exit 1
 fi

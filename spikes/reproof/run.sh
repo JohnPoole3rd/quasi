@@ -16,6 +16,12 @@
 # proofs cached separately). Exit is non-zero only if a gate is missed and
 # the fallback could not be logged; a reproducibility failure always exits
 # non-zero (no solver fallback papers over nondeterminism).
+#
+# Exit codes:
+#   0  gates pass, or a gate miss was logged to the D7 fallback log
+#   1  hard failure (build/test/binary error, reproducibility miss, or a
+#      gate miss whose fallback log could not be written)
+#   2  usage error (invalid REPEAT)
 set -eu
 cd "$(dirname "$0")"
 
@@ -34,8 +40,14 @@ fi
 mkdir -p .work
 
 echo "== build + unit tests =="
-cargo build --release --quiet
-cargo test --release --quiet
+if ! cargo build --release --quiet; then
+    echo "run.sh: cargo build failed" >&2
+    exit 1
+fi
+if ! cargo test --release --quiet; then
+    echo "run.sh: cargo test failed" >&2
+    exit 1
+fi
 
 BIN=target/release/quasi-reproof-spike
 
@@ -57,8 +69,16 @@ while [ "$i" -le "$REPEAT" ]; do
         echo "== gate run $i/$REPEAT (fresh work dir; key lines only) =="
     fi
 
-    PROVE_OUT=$("$BIN" prove --contracts contracts --work "$W")
-    REPROVE_OUT=$("$BIN" reprove --contracts contracts --work "$W")
+    if ! PROVE_OUT=$("$BIN" prove --contracts contracts --work "$W" 2>&1); then
+        echo "run.sh: spike binary 'prove' failed (run $i)" >&2
+        printf '%s\n' "$PROVE_OUT" >&2
+        exit 1
+    fi
+    if ! REPROVE_OUT=$("$BIN" reprove --contracts contracts --work "$W" 2>&1); then
+        echo "run.sh: spike binary 'reprove' failed (run $i)" >&2
+        printf '%s\n' "$REPROVE_OUT" >&2
+        exit 1
+    fi
 
     if [ "$i" -eq 1 ]; then
         printf '%s\n' "$PROVE_OUT"
