@@ -13,7 +13,15 @@ the two Phase-0 reproof gates from `docs/08-roadmap.md` and `docs/09` §D7:
 
 ```sh
 ./run.sh          # build + unit tests + both gates; prints the gate numbers
+REPEAT=5 ./run.sh # 5 fresh gate runs must agree (default 3)
 ```
+
+`REPEAT` (default 3) controls how many fresh gate runs must agree: each run
+uses a fresh work dir (`.work/verify-N/`), and the deterministic results
+(obligation verdicts + STATS, wall-clock number normalized) must be
+identical across all of them; wall-clock varies by machine load by design
+and is only checked against the gate threshold. A reproducibility failure
+exits non-zero — the D7 solver fallback cannot paper over nondeterminism.
 
 `run.sh` exits non-zero only if a gate is missed **and** the D7 fallback
 could not be logged. A miss appends the fallback decision (docs/09 §D7:
@@ -76,6 +84,7 @@ cargo run --release -- reprove   # baseline cache + one contract edit → re-pro
 |---|---|---|
 | auto-discharge | ≥ 60% of obligations `unsat` in Z3 | `prove` STATS line |
 | re-prove clock | < 1000 ms after one edit | `reprove` STATS line |
+| reproducibility | identical deterministic results across `REPEAT` (default 3) fresh runs | `run.sh` fingerprint diff |
 
 The edit simulated by `reprove` bumps the first integer literal in code of
 the first contract (comments skipped); unchanged contracts keep their
