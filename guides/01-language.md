@@ -61,7 +61,7 @@ pub trait Ord {
 ## Common mistakes
 
 - Attributes after the name (`pub fn … #[total]`) — attributes always precede
-  the keyword (QUASI0010 family).
+  the keyword (QUASI0### syntax family).
 - `if let` — abolished; use `if x is .Some(v)` (one pattern grammar).
 - Uninferred generics — add a bound or annotate (QUASI1012).
 - Refinement violation — the predicate is checked, not suggested (QUASI1030).
