@@ -281,6 +281,40 @@ deprecation), → 32-embedding-sdk.md (host-invariant family),
 plugins), → 29-governance-audit.md (approval records are harness-side,
 audited), → 40-multi-tenancy-isolation.md (per-tenant plugin bindings).
 
+## 10. Phase-0 extension surfaces — landed instances
+
+Phase 0 landed three concrete extension surfaces plus the shared check-gate
+contract. Each is a **seam** (§2a) with a declared **contract**, bound by
+**plugin**-shaped artifacts (§2b) and checked for **drift** (§4): the
+"declared, contract-bearing, drift-verifiable" thesis already has working
+instances before the `@extension`/`plugin` language surface ships.
+
+| Surface | Seam (open hook) | Contract (conformance substrate) | Plugin-shaped bindings | Conformance / drift |
+|---|---|---|---|---|
+| `tools/` — signature files | the machine-readable API surface | `quasi-sig v1` grammar: fixed field order, omit-empty, grep-friendly line records; committed + versioned with the compiler (→ guides/16-signature-files.md) | `tools/quasi-sig.rs` generator; the future `quasi sig` CLI wraps the same grammar | `scripts/check-docs-as-data.sh` (QUASI7010) gates record grammar, embedded blocks, and sig ↔ source cross-check |
+| `scripts/` — validation gates | the repo check-gate seam | the **check-script contract**: exit `0` pass / `1` drift / `2` usage; POSIX sh + awk, offline, deterministic; the report-writing gates add `--report`/`--log`/`-q` with reports under `target/quasi/<name>/` | `check-format`, `check-links`, `check-corpus`, `check-docs-as-data` bind the gate seam; `new-package.sh` scaffolds packages idempotently | the gates are the drift detectors; a check returning the wrong exit code or output shape is a conformance gap |
+| `editors/` — editor support | the `.quasi` highlighting/UX seam | one canonical highlighting vocabulary (TextMate grammar) mirrored by every front end; data-only — no build step, no new deps | Emacs major mode landed (`editors/emacs/quasi-mode.el`); VS Code/Vim assets follow the `editors/README.md` index; Sublime consumes the shared grammar directly (no separate asset) | frontends mirror the shared grammar's scope/keyword vocabulary; phase 0 is stub-level (convention-enforced, no automated gate yet) |
+
+Reading against the architecture above:
+
+- **Declared, not runtime.** Each surface is a committed, versioned artifact
+  (sig files, check scripts, editor assets), not a runtime registry —
+  registration-as-declared-fact (§2d) at repo scale.
+- **Contract-bearing.** Every binding must satisfy its surface's contract; a
+  check script with the wrong exit code, or a front end that diverges from
+  the shared grammar, is a conformance gap (§3) surfaced as drift (§4), not a
+  silent pass.
+- **Compatibility is derived.** The `quasi-sig v1` format version (additive
+  field = minor; remove/rename = major) is the contract-derived versioning
+  rule (§2d; → 11 §2) applied to the sig surface.
+- **Harness-side.** All three are wrapping-harness tooling (§9): Quasi stays
+  compiler/language; these are where the harness plugs in without touching
+  the language core.
+
+These are the **first** extension surfaces; the `@extension`/`plugin`
+language surface (§2) generalizes the same shape so third-party bindings get
+the same declared, contract-checked treatment.
+
 ## See also
 
 - → 18-consolidation-ledger.md (L1–L7, §2b D314–D319, §3b bands, §4a flags, §5 obligations, §6b verdicts, §7 rungs)
@@ -291,3 +325,4 @@ audited), → 40-multi-tenancy-isolation.md (per-tenant plugin bindings).
 - → 10-pseudocode.md §2 (slot pattern), §4 (service/layer/provide), §15 (manifest)
 - → 11-new-ideas.md §2 (contract-derived versioning), §5 (declared facts), §6 (fleet proofs)
 - → 12-glossary.md (`seam`, `plugin`, `plugin_registration`, `PL1–PL5`)
+- → guides/16-signature-files.md (quasi-sig v1 grammar — the `tools/` signature-file surface)
